@@ -9,6 +9,7 @@ import json
 import re
 import sys
 from datetime import datetime, timezone
+from difflib import SequenceMatcher
 
 import clip_batches
 import top5_engine
@@ -81,8 +82,10 @@ def metadata(item):
     title = (meta.get('title') or '').strip()
     if not title:
         raise ValueError('publish-metadata.json has no title')
-    description = (project / 'youtube-description.txt').read_text(encoding='utf-8-sig').strip()
-    caption = (project / 'instagram-caption.txt').read_text(encoding='utf-8-sig').strip()
+    description = (project / 'youtube-description.txt').read_text(encoding='utf-8-sig').strip() \
+        if (project / 'youtube-description.txt').exists() else ''
+    caption = (project / 'instagram-caption.txt').read_text(encoding='utf-8-sig').strip() \
+        if (project / 'instagram-caption.txt').exists() else ''
     return title, description, caption
 
 
@@ -94,10 +97,118 @@ def hashtags(description):
     return seen[:15]
 
 
-def record(item, platform, url, evidence):
+def norm(text):
+    return ' '.join((text or '').split())
+
+
+def match_video(videos, title, description, threshold=0.95):
+    """Find channel videos whose title matches exactly and description nearly matches."""
+    expected_title = norm(title).casefold()
+    matches = []
+    for video in videos:
+        snippet = video.get('snippet') or {}
+        if norm(snippet.get('title')).casefold() != expected_title:
+            continue
+        ratio = SequenceMatcher(None, norm(description), norm(snippet.get('description'))).ratio()
+        if ratio >= threshold:
+            matches.append({'ratio': round(ratio, 4), 'video': video})
+    return matches
+
+
+def channel_videos(client):
+    items, token, pages = [], None, 0
+    while pages < 10:
+        url = youtube.DATA + '/search?part=snippet&forMine=true&type=video&maxResults=50'
+        if token:
+            url += '&pageToken=' + token
+        value = api.request('GET', url, headers=client.headers()).json()
+        items.extend(value.get('items') or [])
+        token = value.get('nextPageToken')
+        pages += 1
+        if not token:
+            break
+    ids = [item['id']['videoId'] for item in items if (item.get('id') or {}).get('videoId')]
+    result = []
+    for start in range(0, len(ids), 50):
+        chunk = ids[start:start + 50]
+        value = api.request('GET', youtube.DATA + '/videos?part=snippet,status,statistics&id=' + ','.join(chunk),
+                            headers=client.headers()).json()
+        result.extend(value.get('items') or [])
+    return result
+
+
+def reconcile(args):
+    """Attach the real channel video to a receipt after a manual upload.
+
+    A human copying an id from Studio can confuse I and l; this checks the
+    channel itself, matches title plus description, and either adopts an
+    unrecorded manual upload or corrects a mistyped URL. Nothing is written
+    without --apply.
+    """
+    item = target(args)
+    title, description, _ = metadata(item)
+    if not description:
+        raise ValueError('youtube-description.txt is required to identify the channel video')
+    receipt = read(item['receipt_path']) if item['receipt_path'].exists() else {}
+    recorded = receipt.get('youtube') or {}
+    recorded_url = recorded.get('url')
+    client = youtube.YouTube(credentials.platform('youtube'))
+    videos = channel_videos(client)
+    by_id = {video.get('id'): video for video in videos}
+    if recorded_url:
+        recorded_id = canonical(recorded_url).split(':', 1)[1]
+        if recorded_id in by_id:
+            video = by_id[recorded_id]
+            return {'action': 'none', 'video_id': recorded_id,
+                    'privacy': (video.get('status') or {}).get('privacyStatus'),
+                    'title': (video.get('snippet') or {}).get('title')}
+    matches = match_video(videos, title, description)
+    if len(matches) != 1:
+        raise ValueError(f'{len(matches)} channel videos match this title and description; '
+                         'refusing to guess. Candidates: ' + json.dumps([
+                             {'id': entry['video'].get('id'), 'ratio': entry['ratio'],
+                              'title': (entry['video'].get('snippet') or {}).get('title')}
+                             for entry in matches], ensure_ascii=False))
+    candidate = matches[0]['video']
+    status = candidate.get('status') or {}
+    privacy = status.get('privacyStatus')
+    ident = candidate.get('id')
+    url = 'https://www.youtube.com/shorts/' + ident
+    action = 'correct' if recorded.get('status') == 'published' else 'adopt'
+    if action == 'adopt' and privacy == 'private' and not status.get('publishAt'):
+        raise ValueError('That video is private with no publishAt, so it is not published yet')
+    proposal = {'action': action, 'video_id': ident, 'url': url, 'privacy': privacy,
+                'publish_at': status.get('publishAt'), 'match_ratio': matches[0]['ratio'],
+                'previous_url': recorded_url, 'apply': bool(args.apply)}
+    if not args.apply:
+        return proposal
+    evidence = evidence_file(item, 'youtube-api-verification.json')
+    write(evidence, {'platform': 'youtube', 'api': 'YouTube Data API v3 videos.list',
+                     'video': candidate, 'matched_title': title,
+                     'description_similarity': matches[0]['ratio'],
+                     'recorded_at': now()})
+    if action == 'correct':
+        recorded = dict(recorded)
+        recorded['url'] = url
+        recorded['corrections'] = list(recorded.get('corrections') or []) + [{
+            'corrected_at': now(), 'from': recorded_url, 'to': url,
+            'basis': 'YouTube Data API lookup; unique exact title match and description similarity '
+                     f'{matches[0]["ratio"]}'}]
+        receipt['youtube'] = recorded
+        write(item['receipt_path'], receipt)
+        proposal['receipt'] = receipt
+    else:
+        proposal['receipt'] = record(item, 'youtube', url, str(evidence),
+                                     'YouTube Data API videos.list; unique title + description match')
+    return proposal
+
+
+def record(item, platform, url, evidence, verification=None):
     if item['kind'] == 'episode':
-        return top5_engine.record_publish(item['folder'], platform, url, handle(platform), evidence, True)
-    return clip_batches.record(item['batch_folder'], item['clip_id'], platform, url, handle(platform), evidence)
+        return top5_engine.record_publish(item['folder'], platform, url, handle(platform), evidence, True,
+                                          verification)
+    return clip_batches.record(item['batch_folder'], item['clip_id'], platform, url, handle(platform),
+                               evidence, verification)
 
 
 def evidence_file(item, name):
@@ -110,6 +221,8 @@ def youtube_upload(args):
     item = target(args)
     export, sha = reviewed(item, 'youtube')
     title, description, _ = metadata(item)
+    if not description:
+        raise ValueError('youtube-description.txt is empty; publish needs the episode caption')
     if not args.publish_at and args.privacy == 'private':
         raise ValueError('A private upload without --publish-at would never go public; '
                          'set --publish-at or choose public/unlisted')
@@ -123,7 +236,8 @@ def youtube_upload(args):
                      'export_sha256': sha,
                      'authorization': {'requested_by': 'user', 'recorded_at': now()},
                      'recorded_at': now()})
-    receipt = record(item, 'youtube', result['url'], str(evidence))
+    receipt = record(item, 'youtube', result['url'], str(evidence),
+                     'YouTube Data API videos.insert response; video id returned by the platform')
     return {'platform': 'youtube', 'video_id': result['id'], 'url': result['url'],
             'scheduled_for': result['scheduled_for'], 'receipt': receipt}
 
@@ -134,6 +248,8 @@ def instagram_publish(args):
     item = target(args)
     _, sha = reviewed(item, 'instagram')
     _, _, caption = metadata(item)
+    if not caption:
+        raise ValueError('instagram-caption.txt is empty; Instagram needs the caption')
     client = instagram.Instagram(credentials.platform('instagram'))
     account = client.account()
     expected = handle('instagram').lstrip('@').lower()
@@ -151,7 +267,8 @@ def instagram_publish(args):
                      'video_url': args.video_url,
                      'authorization': {'requested_by': 'user', 'recorded_at': now()},
                      'recorded_at': now()})
-    receipt = record(item, 'instagram', url, str(evidence))
+    receipt = record(item, 'instagram', url, str(evidence),
+                     'Instagram Graph API media_publish response; media id and permalink returned by the platform')
     return {'platform': 'instagram', 'media_id': media, 'url': url, 'receipt': receipt}
 
 
@@ -270,6 +387,12 @@ def main():
     g.add_argument('--channel', help='Expected channel id (defaults to top5/settings.json)')
     g.add_argument('--timeout', type=int, default=300)
 
+    rc = sub.add_parser('reconcile', help='Match a manual upload on the channel to this receipt')
+    rc.add_argument('--episode')
+    rc.add_argument('--batch')
+    rc.add_argument('--clip')
+    rc.add_argument('--apply', action='store_true')
+
     for name in ('check', 'sample', 'report'):
         q = sub.add_parser(name)
         q.add_argument('--episode')
@@ -305,6 +428,8 @@ def main():
             print(json.dumps(check(args), ensure_ascii=False, indent=2)); return
         if args.command == 'youtube-login':
             print(json.dumps(youtube_login(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'reconcile':
+            print(json.dumps(reconcile(args), ensure_ascii=False, indent=2)); return
         result = (youtube_upload(args) if args.command == 'youtube-upload'
                   else instagram_publish(args) if args.command == 'instagram-publish'
                   else sample(args) if args.command == 'sample' else report(args))

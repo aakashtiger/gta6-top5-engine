@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
@@ -12,7 +13,8 @@ import social.google_auth as google_auth
 import social.instagram as instagram
 import social.perf as perf
 import social.youtube as youtube
-from social_cli import reviewed
+import social_cli
+from social_cli import match_video, reviewed
 from top5_engine import digest, write
 from urllib.parse import parse_qs, urlparse
 
@@ -263,6 +265,56 @@ class GoogleLogin(unittest.TestCase):
             self.assertEqual(value['instagram']['access_token'], 'ig')
             self.assertEqual(value['youtube']['refresh_token'], 'r')
             self.assertEqual(value['youtube']['channel_id'], 'UC123')
+
+
+class Reconcile(unittest.TestCase):
+    def test_minor_description_edit_still_matches(self):
+        title = 'He Said My Bad... Then WrestleMania | GTA 6'
+        live = ' '.join(f'word{index}' for index in range(60))
+        local = live + ' Source window: 0.0-30.0s'
+        videos = [{'id': 'gULUw2lVTvI', 'snippet': {'title': title, 'description': live}}]
+        matches = match_video(videos, title, local)
+        self.assertEqual(len(matches), 1)
+        self.assertGreaterEqual(matches[0]['ratio'], 0.95)
+
+    def test_different_title_or_description_is_not_matched(self):
+        videos = [{'id': 'a', 'snippet': {'title': 'A different title', 'description': 'x y z'}}]
+        self.assertEqual(match_video(videos, 'Expected title', 'x y z'), [])
+        self.assertEqual(match_video(videos, 'A different title', 'completely other words here'), [])
+
+    def test_ambiguous_match_refuses_to_guess(self):
+        video = {'id': 'a', 'snippet': {'title': 'Same title', 'description': 'same words here'}}
+        self.assertEqual(len(match_video([video, dict(video, id='b')], 'Same title', 'same words here')), 2)
+
+    def test_corrects_a_mistyped_id_and_keeps_the_correction_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            project = root / 'project'
+            project.mkdir()
+            title = 'He Said My Bad... Then WrestleMania | GTA 6'
+            live = ' '.join(f'word{index}' for index in range(60))
+            description = live + ' Source window: 0.0-30.0s'
+            write(project / 'publish-metadata.json', {'title': title})
+            (project / 'youtube-description.txt').write_text(description, encoding='utf-8')
+            write(root / 'publication-receipt.json', {'youtube': {
+                'status': 'published', 'url': 'https://youtube.com/shorts/gULUw2IVTvI',
+                'account': '@AAKASHTIGER', 'evidence': 'proof.png'}})
+            item = {'kind': 'episode', 'folder': root, 'project': project,
+                    'state_path': root / 'state.json', 'receipt_path': root / 'publication-receipt.json'}
+            video = {'id': 'gULUw2lVTvI', 'snippet': {'title': title, 'description': live},
+                     'status': {'privacyStatus': 'private', 'publishAt': '2026-11-21T07:30:00Z'}}
+            args = SimpleNamespace(episode='episode', batch=None, clip=None, apply=True)
+            with patch.object(social_cli, 'target', return_value=item), \
+                 patch.object(social_cli, 'channel_videos', return_value=[video]), \
+                 patch.object(social_cli.credentials, 'platform', return_value={
+                     'client_id': 'a', 'client_secret': 'b', 'refresh_token': 'c'}):
+                result = social_cli.reconcile(args)
+            self.assertEqual(result['action'], 'correct')
+            receipt = json.loads((root / 'publication-receipt.json').read_text())
+            self.assertEqual(receipt['youtube']['url'], 'https://www.youtube.com/shorts/gULUw2lVTvI')
+            self.assertEqual(receipt['youtube']['corrections'][0]['from'],
+                             'https://youtube.com/shorts/gULUw2IVTvI')
+            self.assertEqual(receipt['youtube']['evidence'], 'proof.png')
 
 
 if __name__ == '__main__':

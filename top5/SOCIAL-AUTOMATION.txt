@@ -48,6 +48,11 @@ COMMANDS
       One-time consent in the user's browser using the Desktop-app OAuth
       client JSON. Stores only the refresh token in secrets/social.json and
       refuses a token for any channel other than settings.json's channel id.
+  .venv\Scripts\python.exe top5.py social reconcile --episode ID [--apply]
+      (or --batch B --clip C) Matches a manual upload on the channel by exact
+      title plus at least 95% description similarity. --apply adopts an
+      unrecorded upload or corrects a mistyped URL; an ambiguous match is
+      refused. Without --apply it only prints the proposal.
   .venv\Scripts\python.exe top5.py social doctor [--check]
       credential readiness; --check proves the authorised channel/account.
   .venv\Scripts\python.exe top5.py social check --episode ID
@@ -70,7 +75,11 @@ so the CLI cannot create a duplicate. Receipts are written only from the real
 API response, which is saved next to the export; authorization is recorded from
 --authorized, not assumed. A missing receipt is not proof that nothing was
 posted: when a manual upload happened but its URL was not recorded, inspect the
-channel and record the real URL before running any API upload.
+channel and record the real URL before running any API upload. `social
+reconcile` does that from the channel's own data: it adopts an unrecorded
+manual upload or corrects a mistyped short id (I and l are easy to confuse) and
+keeps a from/to/basis correction record. It refuses to guess when more than one
+video matches.
 
 KNOWN LIMITS (kept visible)
 - Instagram has no native schedule: run the command at the target time.

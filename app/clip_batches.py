@@ -142,7 +142,7 @@ def review(p,clip_id,file):
     if r.get('export_sha256')!=sha or r.get('passed') is not True or not r.get('observation'):raise ValueError('Observe the actual final export')
     write(project/'visual-review.json',r);state.update(status='ready',export_sha256=sha,updated_at=now());write(q/'state.json',state);return status(p)
 
-def record(p,clip_id,platform,url,account,evidence):
+def record(p,clip_id,platform,url,account,evidence,verification=None):
     d=read(p/'batch.json');auth=d.get('publication_authorization',{})
     if auth.get('requested_by')!='user' or not auth.get('scope'):raise ValueError('Current batch publication request required')
     c=next(c for c in d['clips'] if c['id']==clip_id);q=clip_folder(p,clip_id);project=q/'project';state=read(q/'state.json');sha=digest(project/'short.mp4')
@@ -156,7 +156,9 @@ def record(p,clip_id,platform,url,account,evidence):
         if not r.get('passed') or r.get('export_sha256')!=sha:raise ValueError('Stale export review')
     receipt=read(q/'publication-receipt.json')
     if receipt[platform].get('status')=='published' and receipt[platform].get('url')!=url:raise ValueError('Already published; do not duplicate')
-    receipt[platform]={'status':'published','url':url,'account':account,'verified_at':now(),'evidence':str(Path(evidence).resolve()),'export_sha256':sha};write(q/'publication-receipt.json',receipt)
+    receipt[platform]={'status':'published','url':url,'account':account,'verified_at':now(),'evidence':str(Path(evidence).resolve()),'export_sha256':sha}
+    if verification:receipt[platform]['verification']=verification
+    write(q/'publication-receipt.json',receipt)
     complete=all(receipt[x]['status']=='published' for x in ('youtube','instagram'));state.update(status='published' if complete else 'publishing',updated_at=now());write(q/'state.json',state)
     if complete:
         with lock('history'):

@@ -70,7 +70,11 @@ recorded URL is the one Studio shows for the scheduled video.
 Record using the local CLI with --verified --account and --evidence. These are
 agent attestations backed by the saved confirmation; the CLI does not log into
 platforms or independently prove a URL is public. Never fabricate a receipt.
-For planned API automation (posting + performance) see top5/SOCIAL-AUTOMATION.txt.
+Short ids copied by hand can confuse I and l; if a recorded URL 404s, run
+top5.py social reconcile --episode ID --apply (or --batch B --clip C) instead
+of retyping the id.
+For API posting, one-time Google login, reconcile and performance see
+top5/SOCIAL-AUTOMATION.txt.
 After one platform succeeds, retry only the unfinished destination.
 If a capability is missing, keep the verified export ready and report the exact
 missing capability; do not claim that a local file was published.
