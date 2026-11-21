@@ -44,6 +44,10 @@ IMPLEMENTED (app/social/ + top5.py social)
 - social_cli.py: commands below, wired as `top5.py social ...`.
 
 COMMANDS
+  .venv\Scripts\python.exe top5.py social youtube-login --client PATH
+      One-time consent in the user's browser using the Desktop-app OAuth
+      client JSON. Stores only the refresh token in secrets/social.json and
+      refuses a token for any channel other than settings.json's channel id.
   .venv\Scripts\python.exe top5.py social doctor [--check]
       credential readiness; --check proves the authorised channel/account.
   .venv\Scripts\python.exe top5.py social check --episode ID

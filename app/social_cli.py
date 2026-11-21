@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 import clip_batches
 import top5_engine
-from social import api, credentials, instagram, perf, youtube
+from social import api, credentials, google_auth, instagram, perf, youtube
 from top5_engine import ROOT, canonical, digest, folder, now, read, runtime_environment, write
 
 SETTINGS = ROOT / 'top5' / 'settings.json'
@@ -229,6 +229,13 @@ def check(args):
     return {'target': item['kind'], 'export_sha256': sha, 'platforms': platforms}
 
 
+def youtube_login(args):
+    expected = args.channel or settings()['youtube'].get('channel_id')
+    result = google_auth.authorize(args.client, expected_channel=expected, timeout=args.timeout)
+    return {'saved': result['saved'],
+            'channel': {key: result['channel'].get(key) for key in ('id', 'title', 'handle')}}
+
+
 def doctor(args):
     result = {'credentials': credentials.presence(), 'path': str(credentials.path())}
     if not args.check:
@@ -257,6 +264,11 @@ def main():
 
     d = sub.add_parser('doctor', help='Show credential readiness; --check verifies the signed-in accounts')
     d.add_argument('--check', action='store_true')
+
+    g = sub.add_parser('youtube-login', help='One-time browser consent; stores only a refresh token')
+    g.add_argument('--client', required=True, help='Desktop-app OAuth client JSON from Google Cloud')
+    g.add_argument('--channel', help='Expected channel id (defaults to top5/settings.json)')
+    g.add_argument('--timeout', type=int, default=300)
 
     for name in ('check', 'sample', 'report'):
         q = sub.add_parser(name)
@@ -291,6 +303,8 @@ def main():
             print(json.dumps(doctor(args), ensure_ascii=False, indent=2)); return
         if args.command == 'check':
             print(json.dumps(check(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'youtube-login':
+            print(json.dumps(youtube_login(args), ensure_ascii=False, indent=2)); return
         result = (youtube_upload(args) if args.command == 'youtube-upload'
                   else instagram_publish(args) if args.command == 'instagram-publish'
                   else sample(args) if args.command == 'sample' else report(args))

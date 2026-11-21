@@ -66,6 +66,7 @@ Commands (from this workspace, prefix with .venv\Scripts\python.exe):
    --verified --evidence Y:\path\publication-confirmation.jpg
  top5.py finish ID                 finish an export-only ready episode
  top5.py social doctor            ready? official API credentials in secrets/
+ top5.py social youtube-login --client FILE   one-time Google consent, refresh token
  top5.py social youtube-upload ID --publish-at 2026-11-21T13:00:00+05:30 --authorized
  top5.py social instagram-publish ID --video-url https://public/export.mp4 --authorized
  top5.py social sample ID         append raw counters from the official APIs

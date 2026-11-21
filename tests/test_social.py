@@ -8,11 +8,13 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
 import social.api as api
 import social.credentials as credentials
+import social.google_auth as google_auth
 import social.instagram as instagram
 import social.perf as perf
 import social.youtube as youtube
 from social_cli import reviewed
 from top5_engine import digest, write
+from urllib.parse import parse_qs, urlparse
 
 
 def response(status=200, body=None, headers=None):
@@ -73,6 +75,9 @@ class YouTubeUpload(unittest.TestCase):
         put = next(kwargs for method, url, kwargs in self.calls if method == 'PUT')
         self.assertEqual(put['body'], b'video-bytes')
         self.assertEqual(put['headers']['Content-Range'], 'bytes 0-10/11')
+        token = next(kwargs for method, url, kwargs in self.calls if url == youtube.TOKEN_URL)
+        self.assertEqual(token['headers']['Content-Type'], 'application/x-www-form-urlencoded')
+        self.assertIn(b'grant_type=refresh_token', token['body'])
         self.assertEqual(result['id'], 'gULUw2IVTvI')
         self.assertEqual(result['url'], 'https://www.youtube.com/shorts/gULUw2IVTvI')
 
@@ -217,6 +222,47 @@ class ReviewGate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'do not duplicate'):
             reviewed(self.item, 'youtube')
         self.assertEqual(reviewed(self.item, 'instagram')[1], self.sha)
+
+
+class GoogleLogin(unittest.TestCase):
+    def test_desktop_client_parsing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            good = Path(folder) / 'client.json'
+            good.write_text(json.dumps({'installed': {'client_id': 'a', 'client_secret': 'b', 'project_id': 'p'}}))
+            self.assertEqual(google_auth.client(good)['project_id'], 'p')
+            web = Path(folder) / 'web.json'
+            web.write_text(json.dumps({'web': {'client_id': 'a'}}))
+            with self.assertRaisesRegex(ValueError, 'Desktop app'):
+                google_auth.client(web)
+            with self.assertRaisesRegex(ValueError, 'not found'):
+                google_auth.client(Path(folder) / 'missing.json')
+
+    def test_auth_url_requests_offline_consent_with_pkce(self):
+        url = google_auth.auth_url({'client_id': 'cid', 'client_secret': 'cs'},
+                                   'http://127.0.0.1:5555/', 'state-1', 'challenge-1')
+        query = parse_qs(urlparse(url).query)
+        self.assertEqual(query['access_type'], ['offline'])
+        self.assertEqual(query['prompt'], ['consent'])
+        self.assertEqual(query['code_challenge_method'], ['S256'])
+        self.assertIn('youtube.upload', query['scope'][0])
+        self.assertEqual(query['redirect_uri'], ['http://127.0.0.1:5555/'])
+
+    def test_missing_refresh_token_is_an_error(self):
+        with patch('social.api.request', return_value=response(body={'access_token': 'a'})):
+            with self.assertRaisesRegex(ValueError, 'no refresh token'):
+                google_auth.exchange({'client_id': 'a', 'client_secret': 'b'}, 'code',
+                                     'verifier', 'http://127.0.0.1:1/')
+
+    def test_save_preserves_other_platforms(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / 'social.json'
+            file.write_text(json.dumps({'instagram': {'access_token': 'ig', 'ig_user_id': '9'}}))
+            google_auth.save({'client_id': 'a', 'client_secret': 'b'},
+                             {'refresh_token': 'r'}, {'id': 'UC123'}, path=file)
+            value = json.loads(file.read_text())
+            self.assertEqual(value['instagram']['access_token'], 'ig')
+            self.assertEqual(value['youtube']['refresh_token'], 'r')
+            self.assertEqual(value['youtube']['channel_id'], 'UC123')
 
 
 if __name__ == '__main__':

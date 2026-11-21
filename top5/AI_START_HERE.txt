@@ -207,7 +207,9 @@ working on the other. Ready is not published.
 
 API PUBLISHING AND PERFORMANCE (only when credentials exist)
 top5.py social doctor shows readiness; top5.py social check EPISODE reports
-whether the reviewed export may publish. top5.py social youtube-upload and
+whether the reviewed export may publish. One-time Google consent:
+top5.py social youtube-login --client <desktop-app-client.json>. Then
+top5.py social youtube-upload and
 social instagram-publish use the user's own app credentials and write receipts
 from the real API response; they refuse a changed export or an already
 published platform. top5.py social sample appends raw counters, and

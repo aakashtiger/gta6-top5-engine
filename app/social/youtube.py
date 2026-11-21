@@ -8,6 +8,7 @@ a browser session: it needs an OAuth refresh token the user created themselves.
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlencode
 
 from . import api
 
@@ -54,12 +55,14 @@ class YouTube:
     def access_token(self, force=False):
         if self._token and not force and time.time() < self._expires - 60:
             return self._token
-        response = api.request('POST', TOKEN_URL, json_body={
+        response = api.request('POST', TOKEN_URL, headers={
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }, body=urlencode({
             'client_id': self.credentials['client_id'],
             'client_secret': self.credentials['client_secret'],
             'refresh_token': self.credentials['refresh_token'],
             'grant_type': 'refresh_token',
-        })
+        }).encode())
         value = response.json()
         token = value.get('access_token')
         if not token:
