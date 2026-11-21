@@ -429,6 +429,14 @@ class InstagramLogin(unittest.TestCase):
 
 
 class InstagramMedia(unittest.TestCase):
+    def test_account_reads_id_and_username_without_removed_fields(self):
+        def fake(method, url, **kwargs):
+            self.assertNotIn('account_type', url)
+            return response(body={'id': '1789', 'username': 'aakashtiger10'})
+        with patch('social.api.request', side_effect=fake):
+            client = instagram.Instagram({'access_token': 't', 'ig_user_id': '1789'})
+            self.assertEqual(client.account(), {'id': '1789', 'username': 'aakashtiger10'})
+
     def test_shortcode_resolves_to_the_numeric_media_id(self):
         def fake(method, url, **kwargs):
             if '/media?' in url:

@@ -53,9 +53,8 @@ class Instagram:
         return api.request('POST', self._url(path), json_body=params).json()
 
     def account(self):
-        value = self._get(self.user, fields='id,username,account_type')
-        return {'id': value.get('id'), 'username': value.get('username'),
-                'account_type': value.get('account_type')}
+        value = self._get(self.user, fields='id,username')
+        return {'id': value.get('id'), 'username': value.get('username')}
 
     def create_reel(self, video_url, caption, share_to_feed=True):
         caption = caption or ''

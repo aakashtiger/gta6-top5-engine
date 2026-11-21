@@ -68,7 +68,10 @@ COMMANDS
       Reads app_id, app_secret and short_token from a small JSON file you
       create; exchanges the short-lived token for a 60-day token, confirms the
       expected Instagram handle, and stores the Page access token plus the user
-      token in secrets/social.json. Delete the setup file afterwards.
+      token in secrets/social.json. Delete the setup file afterwards. The token
+      must be able to see the Facebook Page linked to the Instagram account;
+      a Page managed through a business portfolio also needs
+      business_management in the token.
   .venv\Scripts\python.exe top5.py social instagram-refresh
       Extends the stored 60-day user token and re-fetches the linked Page
       token; run monthly, or when doctor shows the token nearing expiry.
@@ -119,8 +122,10 @@ Credentials this needs, owned by the user, never committed:
 - Meta app (Business type) with the Instagram product and instagram_basic,
   instagram_content_publish, instagram_manage_insights, pages_show_list and
   pages_read_engagement, for the professional account aakashtiger10 linked to a
-  Facebook Page. `social instagram-login` exchanges the short-lived token for a
-  60-day Page token; `doctor` shows the days left.
+  Facebook Page. Add business_management too when the Page is owned by a
+  business portfolio; without it /me/accounts hides the Page even though the
+  Facebook UI lists it. `social instagram-login` exchanges the short-lived token
+  for a 60-day Page token; `doctor` shows the days left.
 
 Until those exist, `social doctor` reports not ready and publishing stays on
 the documented Studio/Instagram flow; the receipts in publication-receipt.json
