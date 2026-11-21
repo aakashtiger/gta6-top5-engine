@@ -314,6 +314,20 @@ class ReviewGate(unittest.TestCase):
             reviewed(self.item, 'youtube')
         self.assertEqual(reviewed(self.item, 'instagram')[1], self.sha)
 
+    def test_publishing_state_can_resume_the_unfinished_destination(self):
+        write(self.root / 'state.json', {'status': 'publishing', 'export_sha256': self.sha})
+        write(self.root / 'publication-receipt.json',
+              {'youtube': {'status': 'published', 'url': 'https://youtube.com/shorts/abc123'},
+               'instagram': {'status': 'not_published'}})
+        self.assertEqual(reviewed(self.item, 'instagram')[1], self.sha)
+        with self.assertRaisesRegex(ValueError, 'do not duplicate'):
+            reviewed(self.item, 'youtube')
+
+    def test_fully_published_state_is_not_reopened(self):
+        write(self.root / 'state.json', {'status': 'published', 'export_sha256': self.sha})
+        with self.assertRaisesRegex(ValueError, 'awaiting publication'):
+            reviewed(self.item, 'instagram')
+
 
 class GoogleLogin(unittest.TestCase):
     def test_desktop_client_parsing(self):

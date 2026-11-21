@@ -55,10 +55,15 @@ def target(args):
 
 
 def reviewed(item, platform):
-    """Refuse to publish anything except the exact reviewed export."""
+    """Refuse to publish anything except the exact reviewed export.
+
+    A clip or episode that already published on one destination is in
+    'publishing', not 'ready'; the remaining destination may still publish as
+    long as its own receipt is not already marked published.
+    """
     state = read(item['state_path'])
-    if state.get('status') != 'ready':
-        raise ValueError('Only a reviewed, ready export can be published (current status: '
+    if state.get('status') not in ('ready', 'publishing'):
+        raise ValueError('Only a reviewed export awaiting publication can be published (current status: '
                          + str(state.get('status')) + ')')
     export = item['project'] / 'short.mp4'
     if not export.is_file():
@@ -334,7 +339,7 @@ def check(args):
     platforms = {}
     for platform in ('youtube', 'instagram'):
         issues = []
-        if state.get('status') != 'ready':
+        if state.get('status') not in ('ready', 'publishing'):
             issues.append('state is ' + str(state.get('status')))
         if not sha or state.get('export_sha256') != sha:
             issues.append('export hash missing or changed since review')
