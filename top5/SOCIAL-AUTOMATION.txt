@@ -113,8 +113,10 @@ video matches.
 KNOWN LIMITS (kept visible)
 - Instagram has no native schedule: run the command at the target time.
 - Resumable upload records the exact bytes it sent. For masters that exceed the
-  ingest budget that is the derived 720x1280 copy, not the reviewed master; the
-  receipt keeps master_sha256 and variant_sha256 so the difference is explicit.
+  ingest budget that is the derived 720x1280 copy, not the reviewed master; both
+  instagram-publish-response.json and the platform entry in
+  publication-receipt.json keep master_sha256 and variant_sha256 so the
+  difference is explicit.
   The hosted --video-url path cannot prove the remote file is the same bytes as
   the local export, so host exactly the reviewed file if you use it.
 - Instagram API publishing is capped at 100 posts per rolling 24 hours.

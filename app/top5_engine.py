@@ -599,7 +599,7 @@ def archive(p):
     with lock('history'):
         h=history();h['episodes']=[x for x in h['episodes'] if x['id']!=d['id']]+[row];write(HISTORY,h)
 
-def record_publish(p,platform,url,account,evidence,verified,verification=None):
+def record_publish(p,platform,url,account,evidence,verified,verification=None,delivery=None):
     c=read(CONFIG);expected=c[platform]['handle'];expected=expected.lstrip('@').lower()
     if account.lstrip('@').lower()!=expected:raise ValueError('Wrong publishing account')
     host=(urlparse(url).hostname or '').lower()
@@ -619,6 +619,7 @@ def record_publish(p,platform,url,account,evidence,verified,verification=None):
     saved=p/f'{platform}-publication-confirmation{Path(evidence).suffix.lower()}'
     if Path(evidence).resolve()!=saved.resolve():shutil.copy2(evidence,saved)
     receipt[platform]={'status':'published','url':url,'account':account,'verified_at':now(),'export_sha256':sha,'evidence':str(saved),'verification':verification or 'Agent attestation with saved platform confirmation; not an automated API assertion.'}
+    if delivery:receipt[platform]['delivery']=delivery
     write(p/'publication-receipt.json',receipt)
     complete=all(receipt[x]['status']=='published' for x in ('youtube','instagram'))
     state(p,'published' if complete else 'publishing','Both platforms published.' if complete else 'One platform published. Resume only the unfinished destination.',export_sha256=sha)

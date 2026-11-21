@@ -208,12 +208,12 @@ def reconcile(args):
     return proposal
 
 
-def record(item, platform, url, evidence, verification=None):
+def record(item, platform, url, evidence, verification=None, delivery=None):
     if item['kind'] == 'episode':
         return top5_engine.record_publish(item['folder'], platform, url, handle(platform), evidence, True,
-                                          verification)
+                                          verification, delivery)
     return clip_batches.record(item['batch_folder'], item['clip_id'], platform, url, handle(platform),
-                               evidence, verification)
+                               evidence, verification, delivery)
 
 
 def evidence_file(item, name):
@@ -310,7 +310,8 @@ def instagram_publish(args):
                      'authorization': {'requested_by': 'user', 'recorded_at': now()},
                      'recorded_at': now()})
     receipt = record(item, 'instagram', url, str(evidence),
-                     'Instagram Graph API media_publish response; media id and permalink returned by the platform')
+                     'Instagram Graph API media_publish response; media id and permalink returned by the platform',
+                     delivery=delivery_record)
     result = {'platform': 'instagram', 'method': method, 'media_id': media, 'url': url,
               'receipt': receipt}
     if delivery_record.get('variant'):
