@@ -32,18 +32,38 @@ class CaptionChunks(unittest.TestCase):
     def test_missing_speech_returns_nothing_instead_of_inventing_timings(self):
         self.assertEqual(style_reference.align_words('one two', []), [])
 
-    def test_a_too_quick_line_is_merged_so_it_can_be_read(self):
-        words = [{'text': 'A', 'start': 0.0, 'end': 0.12},
-                 {'text': 'LOT', 'start': 0.12, 'end': 0.9}]
+    def test_a_quick_line_is_held_instead_of_folded_into_a_wide_line(self):
+        words = [{'text': 'A', 'start': 0.0, 'end': 0.1},
+                 {'text': 'LOT', 'start': 0.1, 'end': 0.18},
+                 {'text': 'HERE', 'start': 0.18, 'end': 1.2}]
         rows = style_reference.caption_chunks(words)
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['text'], 'A LOT')
-        self.assertGreaterEqual(rows[0]['end'] - rows[0]['start'],
-                                style_reference.CAPTION_MIN_SECONDS)
+        self.assertEqual([row['text'] for row in rows], ['A LOT', 'HERE'])
+        self.assertAlmostEqual(rows[0]['end'] - rows[0]['start'],
+                               style_reference.CAPTION_MIN_SECONDS, places=3)
+        self.assertGreaterEqual(rows[1]['start'] - rows[0]['end'], 0.04)
+
+    def test_fast_words_keep_the_measured_width_band(self):
+        tokens = ['Number', 'three:', 'Speed', 'throws', 'a', 'girl', 'out',
+                  'of', 'a', 'plane', 'mid-heist.']
+        words = [{'text': token, 'start': index * 0.25, 'end': index * 0.25 + 0.2}
+                 for index, token in enumerate(tokens)]
+        rows = style_reference.caption_chunks(words)
+        self.assertTrue(all(len(row['text'].split()) <= 3 for row in rows))
+        self.assertTrue(all(style_reference.estimate_width(row['text'])
+                            <= style_reference.CAPTION_MAX_WIDTH for row in rows))
+
+    def test_a_lowercase_connector_may_join_a_third_word(self):
+        words = [{'text': 'GIRL', 'start': 0.0, 'end': 0.3},
+                 {'text': 'OUT', 'start': 0.3, 'end': 0.6},
+                 {'text': 'OF', 'start': 0.6, 'end': 0.9},
+                 {'text': 'A', 'start': 0.9, 'end': 1.2},
+                 {'text': 'PLANE', 'start': 1.2, 'end': 1.8}]
+        rows = style_reference.caption_chunks(words)
+        self.assertEqual([row['text'] for row in rows], ['GIRL OUT OF', 'A PLANE'])
 
     def test_chunks_stay_at_two_words_and_hard_cut(self):
         words = [{'text': token, 'start': index * 0.3, 'end': index * 0.3 + 0.25}
-                 for index, token in enumerate(['this', 'is', 'a', 'longer', 'line'])]
+                 for index, token in enumerate(['this', 'is', 'one', 'longer', 'line'])]
         rows = style_reference.caption_chunks(words)
         self.assertTrue(all(len(row['text'].split()) <= 2 for row in rows))
         self.assertEqual(rows[0]['text'], 'THIS IS')

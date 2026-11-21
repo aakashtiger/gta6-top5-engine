@@ -189,7 +189,7 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
 .facecam{position:absolute;right:30px;top:315px;width:330px;height:255px;object-fit:cover;z-index:4;border:3px solid #ff202f;border-radius:12px}
 .facecam.split{left:0;right:auto;top:260px;bottom:auto;width:1080px;height:720px;border:0;border-radius:0;object-fit:cover}
 .gameplay.split{top:980px;height:940px}
-.scrim{position:absolute;inset:0;z-index:3;background:linear-gradient(#0006 0%,#0000 35%,#0000 88%,#0005 100%);pointer-events:none}
+.scrim{position:absolute;inset:0;z-index:3;background:linear-gradient(#000d 0%,#0008 14%,#0000 34%,#0000 88%,#0005 100%);pointer-events:none}
 .heading{position:absolute;left:30px;right:30px;top:42px;z-index:5;text-align:center;font-family:ArchivoBlack,Arial,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.5px;color:#ffffff;-webkit-text-stroke:10px #050505;paint-order:stroke fill;text-shadow:0 7px 10px rgba(0,0,0,.8);line-height:1}
 .heading .kicker{display:block;font-size:96px;color:#ffffff;margin-bottom:4px}
 .heading .line{display:block;font-size:74px;color:#ffffff}

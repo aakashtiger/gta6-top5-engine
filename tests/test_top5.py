@@ -41,7 +41,7 @@ class PortableTop5(unittest.TestCase):
     def ready_fixture(self):
         project=self.p/'project';project.mkdir();(project/'short.mp4').write_bytes(b'TEST EXPORT NOT VIDEO');sha=top5.digest(project/'short.mp4')
         top5.write(project/'audio-review.json',{'passed':True,'export_sha256':sha})
-        top5.write(self.p/'state.json',{'status':'needs_visual_review','input_sha256':top5.digest(self.p/'episode.json')})
+        top5.write(self.p/'state.json',{'status':'needs_visual_review','input_sha256':top5.digest(self.p/'episode.json'),'render_fingerprint':top5.render_fingerprint()})
         report=self.p/'test-review.json';top5.write(report,{'passed':True,'export_sha256':sha,'scenes':[{'rank':r,'observation':'Test observation.'} for r in [5,4,3,2,1]]});top5.review(self.p,report)
         evidence=self.p/'test-confirmation.jpg';evidence.write_bytes(b'CONFIRMATION FIXTURE');return evidence
 
@@ -85,6 +85,20 @@ class PortableTop5(unittest.TestCase):
     def test_low_traction_not_rescued_by_editorial_scores(self):
         d=self.load();d['sources'][0]['metrics']['views']=1;self.save(d)
         with self.assertRaisesRegex(ValueError,'traction'):top5.validate(self.p)
+    def test_single_subject_episode_can_use_one_performer(self):
+        d=self.load();d.update(single_subject='IShowSpeed',single_subject_reason='User asked for one creator')
+        for s in d['sources']:s['performer']='IShowSpeed'
+        self.save(d);self.assertTrue(top5.validate(self.p)['passed'])
+    def test_single_subject_rejects_a_different_performer(self):
+        d=self.load();d.update(single_subject='IShowSpeed',single_subject_reason='User asked for one creator')
+        for s in d['sources']:s['performer']='IShowSpeed'
+        d['sources'][0]['performer']='Someone Else';self.save(d)
+        with self.assertRaisesRegex(ValueError,'single subject'):top5.validate(self.p)
+    def test_single_subject_needs_a_reason(self):
+        d=self.load();d['single_subject']='IShowSpeed'
+        for s in d['sources']:s['performer']='IShowSpeed'
+        self.save(d)
+        with self.assertRaisesRegex(ValueError,'why one performer'):top5.validate(self.p)
     def test_single_platform_scope_covers_only_that_platform(self):
         d=self.load()
         for s in d['sources']:s['platform']='twitch'

@@ -40,6 +40,18 @@ if __name__=='__main__':
         narrated=item.get('narration_present',True)
         heard=model.transcribe(fragment,language='en',fp16=False,temperature=0,condition_on_previous_text=False)['text'].strip() if narrated else None
         score=SequenceMatcher(None,words(item['narration']),words(heard)).ratio() if narrated else None
+        row={'rank':item['rank'],'name':item['name'],'expected_narration':item['narration'],'recognized_from_final_mix':heard,'narration_present':narrated,
+             'narration_word_match':score}
+        if item.get('cold_open'):
+            # The 3 s hook has no post-narration window left to correlate. Check
+            # that the whole hook is audible at native level instead; the mix
+            # already keeps cold-open game audio un-ducked by design.
+            length=min(3.0,item['duration'])
+            row.update(original_sound_correlation=None,original_sound_window_sec=0,
+                       cold_open_check='Whole-hook audibility; no post-narration gap for waveform correlation')
+            row['finished_payoff_audibility']=profile(mixed_wav,item['timeline_start'],item['timeline_start']+length-.02)
+            report['moments'].append(row);print(json.dumps(row),flush=True)
+            continue
         game=decode(item['game_track'])
         point=max(offset+item['narration_duration']+.7,item['duration']*.52)
         length=min(3,item['duration']-point-.15)
@@ -48,8 +60,7 @@ if __name__=='__main__':
         match=correlate(actual,expected,mode='full',method='fft')
         center=len(expected)-1;max_lag=int(.06*RATE)
         similarity=float(np.max(match[max(0,center-max_lag):center+max_lag+1])/(np.linalg.norm(actual)*np.linalg.norm(expected)+1e-12))
-        row={'rank':item['rank'],'name':item['name'],'expected_narration':item['narration'],'recognized_from_final_mix':heard,'narration_present':narrated,
-             'narration_word_match':score,'original_sound_correlation':similarity,'original_sound_window_sec':length}
+        row.update(original_sound_correlation=similarity,original_sound_window_sec=length)
         row['finished_payoff_audibility']=profile(mixed_wav,item['timeline_start']+offset+item['narration_duration']+.3,item['timeline_start']+item['duration']-.1)
         report['moments'].append(row);print(json.dumps(row),flush=True)
     print('Transcribing complete finished soundtrack',flush=True)
@@ -60,7 +71,9 @@ if __name__=='__main__':
     complete=' '.join(words(transcript['text']))
     for row in report['moments']:
         row['exact_narration_in_full_transcript']=(' '.join(words(row['expected_narration'])) in complete) if row['narration_present'] else None
-    report['passed']=all((not x['narration_present'] or x['narration_word_match']>=.72 or x['exact_narration_in_full_transcript']) and x['original_sound_correlation']>=.75 and x['finished_payoff_audibility']['passed'] for x in report['moments']) and report['peak']<.9999
+    report['passed']=all((not x['narration_present'] or x['narration_word_match']>=.72 or x['exact_narration_in_full_transcript'])
+                         and (x['original_sound_correlation'] is None or x['original_sound_correlation']>=.75)
+                         and x['finished_payoff_audibility']['passed'] for x in report['moments']) and report['peak']<.9999
     workflow.save(PROJECT/'audio-review.json',report)
     print('Final mixed-audio checks:',report['passed'],flush=True)
     if not report['passed']:raise SystemExit(1)

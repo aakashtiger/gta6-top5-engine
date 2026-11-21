@@ -41,6 +41,21 @@ def digest(path):
         for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
     return h.hexdigest()
 
+def render_fingerprint():
+    """Hash the code and style inputs that determine the exported frames.
+
+    Without this a manifest-only freshness check resumes a stale export after a
+    caption or layout change, and the review would inspect the old video.
+    """
+    app=Path(__file__).resolve().parent
+    parts=('composition.py','editor.py','style_reference.py','voice_runtime.py',
+           'audio_quality.py','source_audio_level.py','speech_evidence.py')
+    h=hashlib.sha256()
+    for relative in parts:
+        h.update(digest(app/relative).encode())
+    h.update(digest(app.parent/'house-style.json').encode())
+    return h.hexdigest()
+
 def runtime_environment():
     for key,relative in {'TEMP':'.render-temp','TMP':'.render-temp','PIP_CACHE_DIR':'.runtime-cache/pip','npm_config_cache':'.runtime-cache/npm','HF_HOME':'.runtime-cache/huggingface','TORCH_HOME':'.runtime-cache/torch','HYPERFRAMES_CACHE_DIR':'.hyperframes-cache'}.items():
         folder=ROOT/relative;folder.mkdir(parents=True,exist_ok=True);os.environ[key]=str(folder)
@@ -384,7 +399,13 @@ def validate(p,at=None):
         seen_urls.add(url);seen_events.add(key);seen_hashes.add(actual_hash)
         creator=(s.get('performer') or s['creator']).strip().lower()
         creators[creator]=creators.get(creator,0)+1
-        if creators[creator]>c['max_same_creator']:raise ValueError('Too many clips from one creator/performer')
+        subject=style_reference.clean_topic(d.get('single_subject')).lower()
+        if subject:
+            if creator!=subject:
+                raise ValueError('This episode is limited to its recorded single subject: '+subject)
+            if not d.get('single_subject_reason'):
+                raise ValueError('Single-subject episodes must record why one performer fills the list')
+        elif creators[creator]>c['max_same_creator']:raise ValueError('Too many clips from one creator/performer')
         if 'UNKNOWN' in s['creator']:raise ValueError('Resolve the creator before selecting')
         if s.get('content_type') not in ('gameplay','official','fan_made','generated'):raise ValueError('Verify whether the source is actual gameplay, official material or a fan-made/generated scene')
         if not s.get('has_audio') or not probe(file)['has_audio']:raise ValueError('Missing original audio')
@@ -493,7 +514,9 @@ def episode_opening(d,mode='each_moment'):
     original sound at full level, while the narrator says "Top 5 GTA 6 X
     moments." inside those three seconds. Only the topic word is red.
     """
-    topic=style_reference.topic_from_title(d['title'])
+    # A spoken alias keeps the title line inside three seconds without changing
+    # the on-screen keyword, e.g. heading ISHOWSPEED but "Top 5 GTA 6 Speed moments."
+    topic=style_reference.clean_topic(d.get('opening_topic') or style_reference.topic_from_title(d['title']))
     best=min(d['moments'],key=lambda m:m.get('rank',5))
     window=style_reference.cold_open_window(best,style_reference.OPENING_SECONDS)
     cold={'source':best['source'],'cuts':[window],
@@ -543,7 +566,8 @@ def build_episode(p):
     with lock('production'):
         try:
             saved=read(p/'state.json');video=p/'project'/'short.mp4';audio=p/'project'/'audio-review.json'
-            if saved['status'] in ('ready','needs_visual_review') and saved.get('input_sha256')==digest(p/'episode.json') and video.exists() and audio.exists():
+            fingerprint=render_fingerprint()
+            if saved['status'] in ('ready','needs_visual_review') and saved.get('input_sha256')==digest(p/'episode.json') and saved.get('render_fingerprint')==fingerprint and video.exists() and audio.exists():
                 sha=digest(video);report=read(audio)
                 if sha==saved.get('export_sha256')==report.get('export_sha256') and report.get('passed'):
                     print('Existing checked export is unchanged; resuming its review/publication stage.',flush=True);return p/'project'
@@ -563,7 +587,7 @@ def build_episode(p):
             final_frames(p);sha=digest(project/'short.mp4')
             if digest(p/'episode.json')!=input_hash:raise ValueError('Episode changed during render; rebuild the updated inputs before review.')
             if any(digest(sources[m['source']]['file'])!=sources[m['source']]['sha256'] for m in d['moments']):raise ValueError('A selected source changed during rendering; re-inspect and rebuild.')
-            state(p,'needs_visual_review','Inspect all five final exported scene frames and play the final video; submit visual-review.json.',export_sha256=sha,input_sha256=input_hash)
+            state(p,'needs_visual_review','Inspect all five final exported scene frames and play the final video; submit visual-review.json.',export_sha256=sha,input_sha256=input_hash,render_fingerprint=fingerprint)
             return project
         except Exception as exc:
             state(p,'needs_attention',str(exc));raise

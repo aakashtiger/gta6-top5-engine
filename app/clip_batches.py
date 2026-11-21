@@ -75,8 +75,10 @@ def validate(p,clip_id=None):
         if not info.get('has_audio') or not s.get('has_audio'):raise ValueError('Native audio required')
         verification=s.get('game_verification',{})
         if verification.get('status')!='verified' or verification.get('game')!='GTA6' or not verification.get('evidence'):raise ValueError('Verify actual GTA 6 footage, not the upload title')
-        if not s.get('published_at'):raise ValueError('Source needs a real publication timestamp inside the 3–24 hour window: '+s['id'])
-        check_source_policy(s,config)
+        override=s.get('selection_override') or {}
+        override_ok=override.get('requested_by')=='user' and bool(override.get('instruction'))
+        if not override_ok and not s.get('published_at'):raise ValueError('Source needs a real publication timestamp inside the 3–24 hour window: '+s['id'])
+        check_source_policy(s,config,window=not override_ok)
         if not s.get('reuse_basis',{}).get('reference'):raise ValueError('Record actual editorial reuse basis; no invented permission')
         e=Path(c['inspection']);inspection=read(e/'inspection.json')
         if inspection.get('source_sha256')!=s['sha256'] or not (e/'frames.jpg').exists() or not (e/'speech.json').exists():raise ValueError('Inspection evidence missing/stale')
@@ -113,7 +115,7 @@ def manifest_hash(p,c):
 def standalone_config(c):
     """Hook-first config shared by the CLI build and the style preview."""
     hook=style_reference.cold_open_window({**c,'rank':1},style_reference.OPENING_SECONDS)
-    cold={'source':c['source'],'cuts':[hook],'narration':c['narration'],'narration_offset':.06,
+    cold={'source':c['source'],'cuts':[hook],'narration':c['narration'],'narration_offset':c.get('cold_open_offset',.06),
           'focus':c.get('focus',50),'framing':c.get('framing','cover')}
     for key in ('layout','crop','face_crop'):
         if c.get(key) is not None:cold[key]=c[key]
