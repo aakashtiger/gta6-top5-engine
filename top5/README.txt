@@ -69,7 +69,9 @@ Commands (from this workspace, prefix with .venv\Scripts\python.exe):
  top5.py social youtube-login --client FILE   one-time Google consent, refresh token
  top5.py social reconcile --episode ID --apply   adopt/correct a manual upload from channel data
  top5.py social youtube-upload ID --publish-at 2026-11-21T13:00:00+05:30 --authorized
- top5.py social instagram-publish ID --video-url https://public/export.mp4 --authorized
+ top5.py social instagram-login --file secrets/ig-setup.json   one-time 60-day token
+ top5.py social instagram-refresh  extend the stored token and Page token
+ top5.py social instagram-publish ID --authorized   resumable upload of the reviewed export
  top5.py social sample ID         append raw counters from the official APIs
  top5.py social report --episode ID   measured growth, not a guess
  See top5/SOCIAL-AUTOMATION.txt for gates, limits and the credential template.

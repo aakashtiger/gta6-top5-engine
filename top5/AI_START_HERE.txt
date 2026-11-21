@@ -215,8 +215,14 @@ the channel's own data decide; never retype a short id from memory. Then
 top5.py social youtube-upload and
 social instagram-publish use the user's own app credentials and write receipts
 from the real API response; they refuse a changed export or an already
-published platform. top5.py social sample appends raw counters, and
-top5.py social report shows measured growth. Read top5/SOCIAL-AUTOMATION.txt.
+published platform. Instagram setup is one-time:
+top5.py social instagram-login --file secrets/ig-setup.json exchanges a
+short-lived Meta token for a 60-day Page token and confirms @aakashtiger10;
+top5.py social instagram-refresh extends it and re-fetches the Page token.
+instagram-publish uploads the reviewed local export through Meta's resumable
+upload, so no public hosting is needed. top5.py social sample appends raw
+counters, and top5.py social report shows measured growth. Read
+top5/SOCIAL-AUTOMATION.txt.
 Do not claim a post or a metric that the platform did not return.
 
 FINISH / HAND OFF

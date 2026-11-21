@@ -1,10 +1,17 @@
 """Minimal JSON transport with bounded retries and explicit failures."""
 import json
+import re
 import time
 
 import requests
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
+SENSITIVE = re.compile(r'(access_token|client_secret|refresh_token|fb_exchange_token|code_verifier|code)=([^&\s]+)')
+
+
+def redact(text):
+    """Keep bearer tokens out of terminal output and error messages."""
+    return SENSITIVE.sub(r'\1=REDACTED', str(text))
 
 
 class HttpError(ValueError):
@@ -67,7 +74,7 @@ def request(method, url, headers=None, json_body=None, body=None, expected=(200,
         if response.status in expected:
             return response
         text = response.body[:800].decode('utf-8', 'replace')
-        last = HttpError(f'{method} {url} returned {response.status}: {text}', response.status, text, response.headers)
+        last = HttpError(redact(f'{method} {url} returned {response.status}: {text}'), response.status, text, response.headers)
         if response.status in RETRY_STATUS and attempt < retries:
             time.sleep(_delay(response, attempt))
             continue

@@ -1,20 +1,23 @@
 """Instagram Graph API publishing and insights for the professional account.
 
-The Graph API pulls the video from a public HTTPS URL; it cannot accept a local
-file. This module therefore refuses local paths instead of pretending an upload
-happened. The user hosts the exact reviewed export somewhere stable, passes
-that URL, and the receipt keeps the local export hash separately.
+Two publishing paths are supported: a hosted HTTPS video URL that Meta pulls,
+or a resumable upload of the local reviewed export to rupload.facebook.com.
+The CLI prefers the local file so the exact reviewed bytes are what gets posted;
+a local path is never passed as video_url.
 
 There is no native scheduling in the Graph API, so our CLI holds the target
 time and publishes when due.
 """
 import re
 import time
+from pathlib import Path
+from urllib.parse import urlencode
 
 from . import api
 
 GRAPH = 'https://graph.facebook.com'
-DEFAULT_VERSION = 'v23.0'
+UPLOAD_HOST = 'https://rupload.facebook.com'
+DEFAULT_VERSION = 'v27.0'
 INSIGHT_METRICS = ('views', 'reach', 'likes', 'comments', 'shares', 'saved')
 LOCAL_HOSTS = re.compile(r'^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|169\.254\.|\[::1\]$|.*\.local$)', re.I)
 
@@ -43,8 +46,7 @@ class Instagram:
 
     def _get(self, path, **params):
         params['access_token'] = self.credentials['access_token']
-        query = '&'.join(f'{key}={value}' for key, value in params.items())
-        return api.request('GET', self._url(path) + '?' + query).json()
+        return api.request('GET', self._url(path) + '?' + urlencode(params)).json()
 
     def _post(self, path, **params):
         params['access_token'] = self.credentials['access_token']
@@ -66,6 +68,33 @@ class Instagram:
         if not ident:
             raise api.HttpError('Instagram did not return a container id')
         return ident
+
+    def create_reel_upload(self, caption, share_to_feed=True):
+        """Open a resumable session so the local reviewed file can be uploaded."""
+        caption = caption or ''
+        if len(caption) > 2200:
+            raise ValueError('Instagram captions are limited to 2200 characters')
+        value = self._post(self.user + '/media', media_type='REELS', upload_type='resumable',
+                           caption=caption, share_to_feed='true' if share_to_feed else 'false')
+        ident = value.get('id')
+        if not ident:
+            raise api.HttpError('Instagram did not return a resumable container id')
+        return ident
+
+    def upload_video(self, container, path, timeout=900):
+        file = Path(path)
+        if not file.is_file() or not file.stat().st_size:
+            raise ValueError('Upload file is missing or empty: ' + str(file))
+        size = file.stat().st_size
+        response = api.request('POST', f'{UPLOAD_HOST}/ig-api-upload/{self.version}/{container}',
+                               headers={'Authorization': 'OAuth ' + self.credentials['access_token'],
+                                        'offset': '0', 'file_size': str(size)},
+                               body=file.read_bytes(), expected=(200,), timeout=timeout)
+        value = response.json()
+        if value.get('success') is not True:
+            raise api.HttpError('Instagram resumable upload did not report success',
+                                response.status, str(value)[:800])
+        return value
 
     def status(self, container):
         return self._get(container, fields='status_code,status')
@@ -95,6 +124,33 @@ class Instagram:
         if not value.get('permalink'):
             raise api.HttpError('Instagram returned no permalink for media ' + media)
         return value
+
+    def media(self, limit=50, pages=5):
+        """Recent media with numeric ids; insights need the id, not the shortcode."""
+        result, after = [], None
+        for _ in range(pages):
+            params = {'fields': 'id,permalink,shortcode,caption,timestamp,media_type,media_product_type',
+                      'limit': limit}
+            if after:
+                params['after'] = after
+            value = self._get(self.user + '/media', **params)
+            result.extend(value.get('data') or [])
+            paging = value.get('paging') or {}
+            after = (paging.get('cursors') or {}).get('after')
+            if not paging.get('next') or not after:
+                break
+        return result
+
+    def find_media(self, url):
+        """Resolve a Reel permalink to the numeric media id insights require."""
+        from top5_engine import canonical
+        ident = canonical(url).split(':', 1)[1]
+        for item in self.media():
+            if item.get('shortcode') == ident:
+                return item
+            if (item.get('permalink') or '').rstrip('/').endswith('/' + ident):
+                return item
+        raise ValueError('No Instagram media on this account matches ' + url)
 
     def insights(self, media):
         params = {'metric': ','.join(INSIGHT_METRICS)}

@@ -35,9 +35,12 @@ IMPLEMENTED (app/social/ + top5.py social)
   HttpError. No silent fallback to another provider.
 - youtube.py: OAuth refresh, resumable videos.insert with status.publishAt
   (channel offset required), videos.list statistics, Analytics API metrics.
-- instagram.py: Graph API REELS container -> wait -> media_publish, permalink
-  and insights. The Graph API cannot take a local file, so a public HTTPS URL
-  of the exact export is required; a local path is refused, never faked.
+- instagram.py: Graph API v27.0 REELS container -> wait -> media_publish,
+  permalink and insights. Two paths: a resumable upload of the reviewed local
+  export to rupload.facebook.com (default, so the exact reviewed bytes are
+  posted) or a public HTTPS --video-url that Meta pulls. A local path is never
+  passed off as video_url, and insights resolve the Reel shortcode to the
+  numeric media id through /{ig-user-id}/media.
 - perf.py: append-only sample store in data/social-performance.json. One
   sample is a snapshot, two are measured growth. A counter the platform did
   not return stays absent; negative/NaN/unknown metrics are refused.
@@ -61,8 +64,19 @@ COMMANDS
       --publish-at 2026-11-21T13:00:00+05:30 --authorized
       Uploads the reviewed export; default privacy is private, so a private
       upload needs --publish-at or an explicit --privacy public/unlisted.
+  .venv\Scripts\python.exe top5.py social instagram-login --file PATH
+      Reads app_id, app_secret and short_token from a small JSON file you
+      create; exchanges the short-lived token for a 60-day token, confirms the
+      expected Instagram handle, and stores the Page access token plus the user
+      token in secrets/social.json. Delete the setup file afterwards.
+  .venv\Scripts\python.exe top5.py social instagram-refresh
+      Extends the stored 60-day user token and re-fetches the linked Page
+      token; run monthly, or when doctor shows the token nearing expiry.
   .venv\Scripts\python.exe top5.py social instagram-publish --episode ID \
-      --video-url https://public-host/export.mp4 --authorized
+      --authorized
+      Uploads the reviewed local export through Meta's resumable upload and
+      publishes the Reel. Pass --video-url https://public-host/export.mp4 only
+      when the exact export is already hosted publicly.
   .venv\Scripts\python.exe top5.py social sample --episode ID
       Appends YouTube statistics/analytics and Instagram insights.
   .venv\Scripts\python.exe top5.py social report --episode ID | --all
@@ -83,8 +97,12 @@ video matches.
 
 KNOWN LIMITS (kept visible)
 - Instagram has no native schedule: run the command at the target time.
-- The Graph API pulls a URL, so this tool cannot prove the hosted file is the
-  same bytes as the local export. Host exactly the reviewed file.
+- Resumable upload posts the exact local review hash and records it. The
+  hosted --video-url path cannot prove the remote file is the same bytes as the
+  local export, so host exactly the reviewed file if you use it.
+- Instagram API publishing is capped at 100 posts per rolling 24 hours.
+- The stored Instagram token lasts about 60 days; `instagram-refresh` extends
+  it. An expired token needs `instagram-login` again.
 - YouTube Analytics can lag; statistics still record when analytics is denied.
 - There is no background daemon. `sample` and scheduled publishing are run by
   the agent or the user; nothing pretends to have run on its own.
@@ -96,8 +114,11 @@ vendor/README.md. Read AGPL projects for API coverage only, no code copying.
 Credentials this needs, owned by the user, never committed:
 - Google Cloud project with YouTube Data API v3 + YouTube Analytics API, OAuth
   desktop client, refresh token for UCpyr4KrsPFcwJzJ2VpXUQ9Q
-- Meta app with Instagram Graph API publishing + insights permissions for the
-  professional account aakashtiger10
+- Meta app (Business type) with the Instagram product and instagram_basic,
+  instagram_content_publish, instagram_manage_insights, pages_show_list and
+  pages_read_engagement, for the professional account aakashtiger10 linked to a
+  Facebook Page. `social instagram-login` exchanges the short-lived token for a
+  60-day Page token; `doctor` shows the days left.
 
 Until those exist, `social doctor` reports not ready and publishing stays on
 the documented Studio/Instagram flow; the receipts in publication-receipt.json

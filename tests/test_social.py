@@ -11,6 +11,7 @@ import social.api as api
 import social.credentials as credentials
 import social.google_auth as google_auth
 import social.instagram as instagram
+import social.instagram_auth as instagram_auth
 import social.perf as perf
 import social.youtube as youtube
 import social_cli
@@ -96,7 +97,7 @@ class InstagramContract(unittest.TestCase):
 
         def fake(method, url, **kwargs):
             calls.append((method, url, kwargs))
-            if '/v23.0/123/media?' in url or url.endswith('/v23.0/123/media'):
+            if '/v27.0/123/media?' in url or url.endswith('/v27.0/123/media'):
                 return response(body={'id': 'container-1'})
             if 'fields=status_code' in url:
                 return response(body={'status_code': 'FINISHED'})
@@ -119,8 +120,96 @@ class InstagramContract(unittest.TestCase):
             media = client.publish(container)
             self.assertEqual(media, 'media-9')
             self.assertEqual(client.insights(media), {'views': 1200, 'reach': 900})
-        create = next(kwargs for method, url, kwargs in calls if url.endswith('/v23.0/123/media'))
+        create = next(kwargs for method, url, kwargs in calls if url.endswith('/v27.0/123/media'))
         self.assertEqual(create['json_body']['media_type'], 'REELS')
+
+    def test_resumable_upload_sends_the_local_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            video = Path(folder) / 'short.mp4'
+            video.write_bytes(b'local-reel-bytes')
+            calls = []
+
+            def fake(method, url, **kwargs):
+                calls.append((method, url, kwargs))
+                if url.endswith('/v27.0/123/media'):
+                    return response(body={'id': 'container-2'})
+                if url.startswith(instagram.UPLOAD_HOST):
+                    return response(body={'success': True, 'message': 'uploaded'})
+                raise AssertionError(f'unexpected {method} {url}')
+
+            with patch('social.api.request', side_effect=fake):
+                client = instagram.Instagram({'access_token': 't', 'ig_user_id': '123'})
+                container = client.create_reel_upload('caption')
+                client.upload_video(container, video)
+            create = next(kwargs for method, url, kwargs in calls if url.endswith('/v27.0/123/media'))
+            self.assertEqual(create['json_body']['upload_type'], 'resumable')
+            self.assertNotIn('video_url', create['json_body'])
+            upload = next(kwargs for method, url, kwargs in calls
+                          if url.startswith(instagram.UPLOAD_HOST))
+            self.assertEqual(upload['body'], b'local-reel-bytes')
+            self.assertEqual(upload['headers']['Authorization'], 'OAuth t')
+            self.assertEqual(upload['headers']['file_size'], str(len(b'local-reel-bytes')))
+            self.assertEqual(upload['headers']['offset'], '0')
+
+
+class InstagramPublish(unittest.TestCase):
+    def test_default_publishes_the_local_export_through_a_resumable_upload(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            project = root / 'project'
+            project.mkdir()
+            export = project / 'short.mp4'
+            export.write_bytes(b'reviewed-bytes')
+            item = {'kind': 'episode', 'folder': root, 'project': project,
+                    'state_path': root / 'state.json', 'receipt_path': root / 'publication-receipt.json'}
+            calls = {}
+
+            class FakeInstagram:
+                def __init__(self, value):
+                    pass
+
+                def account(self):
+                    return {'username': 'aakashtiger10'}
+
+                def create_reel(self, *args, **kwargs):
+                    raise AssertionError('hosted path must not be used by default')
+
+                def create_reel_upload(self, caption):
+                    calls['caption'] = caption
+                    return 'container-1'
+
+                def upload_video(self, container, path):
+                    calls['upload'] = (container, Path(path))
+                    return {'success': True}
+
+                def wait(self, container, timeout):
+                    calls['wait'] = (container, timeout)
+
+                def publish(self, container):
+                    return 'media-1'
+
+                def permalink(self, media):
+                    return {'permalink': 'https://www.instagram.com/reel/media-1/'}
+
+            args = SimpleNamespace(authorized=True, video_url=None, wait=60, episode='e',
+                                   batch=None, clip=None)
+            with patch.object(social_cli, 'target', return_value=item), \
+                 patch.object(social_cli, 'reviewed', return_value=(export, 'sha')), \
+                 patch.object(social_cli, 'metadata', return_value=('title', 'desc', 'caption')), \
+                 patch.object(social_cli, 'handle', return_value='@aakashtiger10'), \
+                 patch.object(social_cli, 'record', return_value={'status': 'published'}), \
+                 patch.object(social_cli.credentials, 'platform',
+                              return_value={'access_token': 't', 'ig_user_id': '1'}), \
+                 patch.object(social_cli.instagram, 'Instagram', FakeInstagram):
+                result = social_cli.instagram_publish(args)
+            self.assertEqual(result['method'], 'resumable-upload')
+            self.assertEqual(calls['caption'], 'caption')
+            self.assertEqual(calls['upload'], ('container-1', export))
+            self.assertEqual(calls['wait'], ('container-1', 60))
+            evidence = json.loads((project / 'instagram-publish-response.json').read_text())
+            self.assertEqual(evidence['method'], 'resumable-upload')
+            self.assertEqual(evidence['export_sha256'], 'sha')
+            self.assertIsNone(evidence['video_url'])
 
 
 class PerformanceStore(unittest.TestCase):
@@ -265,6 +354,84 @@ class GoogleLogin(unittest.TestCase):
             self.assertEqual(value['instagram']['access_token'], 'ig')
             self.assertEqual(value['youtube']['refresh_token'], 'r')
             self.assertEqual(value['youtube']['channel_id'], 'UC123')
+
+
+class InstagramLogin(unittest.TestCase):
+    def setUp(self):
+        def fake(method, url, **kwargs):
+            if '/oauth/access_token?' in url:
+                return response(body={'access_token': 'long-token', 'expires_in': 5184000})
+            if '/me/accounts?' in url:
+                return response(body={'data': [
+                    {'id': 'page1', 'access_token': 'page-token',
+                     'instagram_business_account': {'id': '1789', 'username': 'aakashtiger10'}},
+                    {'id': 'page2', 'access_token': 'other-page-token',
+                     'instagram_business_account': {'id': '1790', 'username': 'someoneelse'}},
+                ]})
+            raise AssertionError(url)
+        self.patch = patch('social.api.request', side_effect=fake)
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+
+    def test_login_matches_username_and_preserves_youtube(self):
+        with tempfile.TemporaryDirectory() as folder:
+            setup = Path(folder) / 'setup.json'
+            setup.write_text(json.dumps({'app_id': '1', 'app_secret': 's', 'short_token': 'short'}))
+            file = Path(folder) / 'social.json'
+            file.write_text(json.dumps({'youtube': {'refresh_token': 'y'}}))
+            result = instagram_auth.login(setup, '@aakashtiger10')
+            instagram_auth.save(result, path=file)
+            value = json.loads(file.read_text())
+            self.assertEqual(value['instagram']['ig_user_id'], '1789')
+            self.assertEqual(value['instagram']['access_token'], 'page-token')
+            self.assertEqual(value['instagram']['user_access_token'], 'long-token')
+            self.assertEqual(value['instagram']['page_id'], 'page1')
+            self.assertTrue(value['instagram']['token_expires_at'])
+            self.assertEqual(value['youtube']['refresh_token'], 'y')
+
+    def test_unlinked_account_refuses_to_save_a_guess(self):
+        with tempfile.TemporaryDirectory() as folder:
+            setup = Path(folder) / 'setup.json'
+            setup.write_text(json.dumps({'app_id': '1', 'app_secret': 's', 'short_token': 'short'}))
+            with self.assertRaisesRegex(ValueError, 'Found 0'):
+                instagram_auth.login(setup, '@nobody')
+
+    def test_refresh_extends_the_user_token_and_relinks_the_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / 'social.json'
+            file.write_text(json.dumps({'youtube': {'refresh_token': 'y'}, 'instagram': {
+                'access_token': 'old-page-token', 'user_access_token': 'old-user-token',
+                'ig_user_id': '1789', 'page_id': 'page1', 'username': 'aakashtiger10',
+                'app_id': '1', 'app_secret': 's'}}))
+            result = instagram_auth.refresh(path=file)
+            value = json.loads(file.read_text())
+            self.assertEqual(value['instagram']['access_token'], 'page-token')
+            self.assertEqual(value['instagram']['user_access_token'], 'long-token')
+            self.assertEqual(value['youtube']['refresh_token'], 'y')
+            self.assertEqual(result['account']['username'], 'aakashtiger10')
+            self.assertTrue(result['expires_at'])
+
+
+class InstagramMedia(unittest.TestCase):
+    def test_shortcode_resolves_to_the_numeric_media_id(self):
+        def fake(method, url, **kwargs):
+            if '/media?' in url:
+                return response(body={'data': [
+                    {'id': '1789', 'shortcode': 'ABC123', 'permalink': 'https://www.instagram.com/reel/ABC123/'},
+                ]})
+            raise AssertionError(url)
+        with patch('social.api.request', side_effect=fake):
+            client = instagram.Instagram({'access_token': 't', 'ig_user_id': '42'})
+            self.assertEqual(client.find_media('https://www.instagram.com/reel/ABC123/')['id'], '1789')
+            with self.assertRaisesRegex(ValueError, 'No Instagram media'):
+                client.find_media('https://www.instagram.com/reel/ZZZ999/')
+
+    def test_tokens_are_redacted_from_errors(self):
+        text = api.redact('GET https://graph.example/x?access_token=SECRET&id=1')
+        self.assertNotIn('SECRET', text)
+        self.assertIn('access_token=REDACTED', text)
 
 
 class Reconcile(unittest.TestCase):

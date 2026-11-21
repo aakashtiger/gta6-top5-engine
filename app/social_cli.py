@@ -13,7 +13,7 @@ from difflib import SequenceMatcher
 
 import clip_batches
 import top5_engine
-from social import api, credentials, google_auth, instagram, perf, youtube
+from social import api, credentials, google_auth, instagram, instagram_auth, perf, youtube
 from top5_engine import ROOT, canonical, digest, folder, now, read, runtime_environment, write
 
 SETTINGS = ROOT / 'top5' / 'settings.json'
@@ -246,7 +246,7 @@ def instagram_publish(args):
     if not args.authorized:
         raise ValueError('Pass --authorized only when the current user request approves this post')
     item = target(args)
-    _, sha = reviewed(item, 'instagram')
+    export, sha = reviewed(item, 'instagram')
     _, _, caption = metadata(item)
     if not caption:
         raise ValueError('instagram-caption.txt is empty; Instagram needs the caption')
@@ -255,21 +255,28 @@ def instagram_publish(args):
     expected = handle('instagram').lstrip('@').lower()
     if (account.get('username') or '').lower() != expected:
         raise ValueError(f'Authorised Instagram account is @{account.get("username")}, expected @{expected}')
-    container = client.create_reel(args.video_url, caption)
+    if args.video_url:
+        method = 'hosted-video-url'
+        container = client.create_reel(args.video_url, caption)
+        uploaded = None
+    else:
+        method = 'resumable-upload'
+        container = client.create_reel_upload(caption)
+        uploaded = client.upload_video(container, export)
     client.wait(container, timeout=args.wait)
     media = client.publish(container)
     info = client.permalink(media)
     url = info['permalink']
     evidence = evidence_file(item, 'instagram-publish-response.json')
     write(evidence, {'platform': 'instagram', 'api': 'Instagram Graph API media_publish',
-                     'container_id': container, 'media_id': media, 'url': url,
+                     'method': method, 'container_id': container, 'media_id': media, 'url': url,
                      'account': account.get('username'), 'export_sha256': sha,
-                     'video_url': args.video_url,
+                     'video_url': args.video_url, 'upload': uploaded,
                      'authorization': {'requested_by': 'user', 'recorded_at': now()},
                      'recorded_at': now()})
     receipt = record(item, 'instagram', url, str(evidence),
                      'Instagram Graph API media_publish response; media id and permalink returned by the platform')
-    return {'platform': 'instagram', 'media_id': media, 'url': url, 'receipt': receipt}
+    return {'platform': 'instagram', 'method': method, 'media_id': media, 'url': url, 'receipt': receipt}
 
 
 def sample(args):
@@ -294,8 +301,8 @@ def sample(args):
                                    observed_at=now(), note=note))
     if published_instagram:
         client = instagram.Instagram(credentials.platform('instagram'))
-        ident = canonical(published_instagram)
-        values = client.insights(ident.split(':', 1)[1])
+        media = client.find_media(published_instagram)
+        values = client.insights(media['id'])
         results.append(perf.record('instagram', published_instagram, values, 'instagram-graph-api',
                                    observed_at=now()))
     if not results:
@@ -346,6 +353,20 @@ def check(args):
     return {'target': item['kind'], 'export_sha256': sha, 'platforms': platforms}
 
 
+def instagram_login(args):
+    expected = args.username or settings()['instagram']['handle']
+    result = instagram_auth.login(args.file, expected)
+    saved = instagram_auth.save(result)
+    return {'saved': str(saved),
+            'account': {'id': result['id'], 'username': result.get('username')},
+            'expires_at': result.get('expires_at'),
+            'note': 'Delete the setup file now; the token is stored in secrets/social.json.'}
+
+
+def instagram_refresh(args):
+    return instagram_auth.refresh()
+
+
 def youtube_login(args):
     expected = args.channel or settings()['youtube'].get('channel_id')
     result = google_auth.authorize(args.client, expected_channel=expected, timeout=args.timeout)
@@ -355,6 +376,13 @@ def youtube_login(args):
 
 def doctor(args):
     result = {'credentials': credentials.presence(), 'path': str(credentials.path())}
+    try:
+        expiry = (credentials.load().get('instagram') or {}).get('token_expires_at')
+        if expiry:
+            left = (datetime.fromisoformat(expiry) - datetime.now(timezone.utc)).total_seconds() / 86400
+            result['instagram_token_days_left'] = round(left, 1)
+    except (ValueError, TypeError):
+        pass
     if not args.check:
         return result
     checks = {}
@@ -393,6 +421,11 @@ def main():
     rc.add_argument('--clip')
     rc.add_argument('--apply', action='store_true')
 
+    il = sub.add_parser('instagram-login', help='Exchange a short-lived Meta token for a 60-day token')
+    il.add_argument('--file', required=True, help='JSON with app_id, app_secret and short_token')
+    il.add_argument('--username', help='Expected Instagram handle (defaults to top5/settings.json)')
+    sub.add_parser('instagram-refresh', help='Extend the stored 60-day token')
+
     for name in ('check', 'sample', 'report'):
         q = sub.add_parser(name)
         q.add_argument('--episode')
@@ -412,7 +445,8 @@ def main():
     i.add_argument('--episode')
     i.add_argument('--batch')
     i.add_argument('--clip')
-    i.add_argument('--video-url', required=True, help='Public HTTPS URL of the exact reviewed export')
+    i.add_argument('--video-url',
+                   help='Optional public HTTPS URL; default uploads the reviewed local export')
     i.add_argument('--wait', type=int, default=900)
     i.add_argument('--authorized', action='store_true')
 
@@ -430,6 +464,10 @@ def main():
             print(json.dumps(youtube_login(args), ensure_ascii=False, indent=2)); return
         if args.command == 'reconcile':
             print(json.dumps(reconcile(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'instagram-login':
+            print(json.dumps(instagram_login(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'instagram-refresh':
+            print(json.dumps(instagram_refresh(args), ensure_ascii=False, indent=2)); return
         result = (youtube_upload(args) if args.command == 'youtube-upload'
                   else instagram_publish(args) if args.command == 'instagram-publish'
                   else sample(args) if args.command == 'sample' else report(args))
