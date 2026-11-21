@@ -21,7 +21,7 @@ START / ROTATE
 SEPARATE STREAM CLIPS: A request for five separate videos means five independent
 single-event exports, not one Top5 compilation. Use the stable entry point
 top5.py clips new BATCH --request "CURRENT REQUEST" [--publish-authorized].
-Add --single to make one standalone 30–60 second best moment instead of five.
+Add --single to make one continuous 45–90 second best moment instead of five.
 Only add publication authorization when the current user explicitly requests it.
 The batch manifest lives at outputs/clips/BATCH/batch.json; keep the target at5
 and all10 destination receipts visible until every requested post is completed.
@@ -35,13 +35,22 @@ Use top5.py clips inspect BATCH --source SOURCE, then populate five distinct cli
 Each gets a concrete title, setup/payoff, brief opening narration, native audio,
 inspected portrait framing and optionally a separate facecam crop. Do not add
 TOP1 or pretend the five separate videos are a ranking compilation.
+Every separate video now opens with the new hook: 2–3 seconds of the event's own
+payoff and original audio, with a 12-word-or-fewer summary landing inside those
+3 seconds, then the continuous 45–90 second cut. The narration field is that
+summary; validation refuses more than 12 words or a total outside 45–90 seconds.
+In practice the local voice speaks about 6–8 words in 3 seconds, and the build
+measures the rendered line, so a 10–12 word summary is rejected as too long for
+the hook rather than silently overrunning it. The hook repeats the payoff later
+inside the continuous clip; it is not a second edit, a stinger or a fabricated
+gunshot.
 Run top5.py clips validate BATCH; clips build BATCH --clip ID; inspect the final
 export and audio report, then clips review BATCH --clip ID --file REVIEW.json.
 Publish only checked hashes to the verified accounts. Instagram must explicitly
-use9:16, sound on and captions. Save success evidence and actual post URLs with
+use 9:16, sound on and captions. Save success evidence and actual post URLs with
 clips record-publish BATCH --clip ID --platform PLATFORM --url URL --account HANDLE
---evidence PATH. Never retry a successful platform. clips status BATCH shows all5
-videos and10 receipts. This explicit mode does not change Top5's exact-five rule.
+--evidence PATH. Never retry a successful platform. clips status BATCH shows all 5
+videos and 10 receipts. This explicit mode does not change Top5's exact-five rule.
 
 EXPLICIT EXISTING-COMPILATION EDITS: When the user supplies one compilation and
 asks to reorder its five events, use top5.py reedit outputs/reedits/ID/reedit.json.
@@ -55,11 +64,14 @@ Every video needs a short bright spoken opening. Do not interpret a simple
 reorder/graphics request as permission to omit the established opening narration.
 Choose its title from the inspected events (e.g. glitches/physics fails), rather
 than automatically calling every compilation funny or crazy moments.
-For a five-source episode, set opening_narration to the brief theme introduction.
-The shared compositor speaks it immediately before the first clip description.
-Each of the five clips also needs a short descriptive narration at its beginning.
-Keep the combined first introduction and every other voice line clear of the
-actual payoff_window; shorten the words or retain more setup if necessary.
+For a five-source episode the cold open handles the introduction automatically
+("Top 5 GTA 6 TOPIC moments.") and the shared compositor also derives the red-keyword
+heading from the episode title. Each of the five ranked clips still needs a short
+descriptive narration at its beginning. Keep every ranked-clip voice line clear of
+the actual payoff_window; shorten the words or retain more setup if necessary.
+For a five-things listicle, set content_type to five_things (top5.py new
+--theme five-things) and fill the listicle block. Items are ranked 1–5, start with
+their number word, run 8–18 seconds each, and total 58–75 seconds with the hook.
 When the user explicitly supplies all five source URLs, selection_mode can be
 user_supplied with the exact selection_instruction and per-source user overrides.
 Record only the source inspection actually performed; do not fabricate four-platform
@@ -75,10 +87,26 @@ Theme is a coherent editorial promise, not just a different title. The next vide
 needs different events, narration and punchlines. Read history before selecting.
 For a request for multiple videos, complete that many distinct episodes; one
 successful export does not complete a multi-video request.
-TWO CONTENT TYPES from a research pass: (1) the ranked Top 5 episode, and (2) one
-standalone 30–60 second best moment cut from the same primary source set. The
-single-best cut uses the same original audio, brief narration and split/full framing
-rules; it is not a second upload of the Top 5 export.
+THREE CONTENT TYPES from a research pass:
+(1) the ranked Top 5 episode. It opens with a 2–3 second native-audio cold open
+    from the rank-1 payoff. The narrator says exactly "Top 5 GTA 6 TOPIC moments."
+    inside those 3 seconds, and the heading shows the same words with only TOPIC
+    in red; the rest is white with the creator's black stroke. TOPIC is whatever
+    the episode is about, not always "crazy".
+(2) one standalone continuous 45–90 second cut from the same primary source set,
+    opened by a 2–3 second hook and a 12-word summary. It is not a second upload
+    of the Top 5 export.
+(3) the reference creator's five-things listicle: exactly five numbered things,
+    58–75 seconds, no title card, checklist, source label or end card on screen.
+    It opens with a real gunshot moment, copied from the reference. Use
+    top5.py new --theme five-things. The episode must record listicle.opening_line
+    ("In GTA 6 ... five things ...") and listicle.cold_open {source, cuts,
+    gunshot:true, observation}. Without observed real gunfire the build is
+    blocked; never add a stock gunshot, muzzle-flash overlay or fake SFX.
+All three use the measured caption system: Archivo Black oblique, all caps, white,
+12 px black stroke, 62.6% height, 1–2 words per chunk, 0.14 s pop. No music bed,
+no item SFX and no end card. Source credits and the AI/fan-edit disclosure stay in
+the platform caption, not on screen.
 The default is export/review only. Publish only when the current user's request
 explicitly asks for publication; authorization for an earlier video is not a
 standing authorization to publish every future video.
@@ -174,8 +202,10 @@ On failure read state.json and build.log; fix the underlying problem. Never
 disable a check, lower a threshold or set passed=true to force a delivery.
 Run top5.py preview EPISODE for the official persistent local Hyperframes UI.
 Inspect final-frames.jpg and play the completed MP4/preview with audio if tools
-support playback. Check ALL FIVE scenes, crop subjects, checklist progression,
-title, source labels, dialogue clarity and final fan-made labels when applicable.
+support playback. Check the first 3 seconds first: it must be the real payoff with
+its own audio and the opening line must finish inside it. Then check ALL FIVE
+scenes, crop subjects, checklist progression, title, red keyword, captions,
+source labels, dialogue clarity and final fan-made labels when applicable.
 Never claim you listened if you only used ASR or cannot hear the tool output.
 Write visual-review.json with export_sha256 and five scene observations keyed
 by rank, describing what you actually saw. Run top5.py review EPISODE --file PATH.
@@ -222,9 +252,11 @@ short-lived Meta token for a 60-day Page token and confirms @aakashtiger10
 otherwise /me/accounts hides it).
 top5.py social instagram-refresh extends it and re-fetches the Page token.
 instagram-publish uploads the reviewed local export through Meta's resumable
-upload, so no public hosting is needed. top5.py social sample appends raw
-counters, and top5.py social report shows measured growth. Read
-top5/SOCIAL-AUTOMATION.txt.
+upload, so no public hosting is needed. A master longer than about 45 seconds at
+1080x1920 exceeds Meta's single-request ingest budget; the CLI then derives a
+720x1280 delivery copy, records both hashes, and retries ingest failures with a
+fresh container. top5.py social sample appends raw counters, and top5.py social
+report shows measured growth. Read top5/SOCIAL-AUTOMATION.txt.
 Do not claim a post or a metric that the platform did not return.
 
 FINISH / HAND OFF

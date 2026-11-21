@@ -2,15 +2,39 @@
   "version": 2,
   "title": {
     "alignment": "center",
-    "first_line": "TOP {count}",
-    "first_fill": "#050505",
-    "first_stroke": "#ff202f",
-    "second_line": "GTA 6 CRAZY MOMENTS",
-    "second_fill": "#ff202f",
-    "second_stroke": "#050505",
-    "boundary": true,
+    "first_line": "TOP 5 GTA 6",
+    "first_fill": "#ffffff",
+    "first_stroke": "#050505",
+    "second_line": "<red>TOPIC</red> MOMENTS",
+    "keyword_fill": "#ff202f",
+    "font": "Archivo Black",
+    "style": "italic",
+    "all_caps": true,
+    "stroke_px": 10,
+    "shadow": "0 7px 10px rgba(0,0,0,.8)",
+    "boundary": false,
     "panel_fill": "transparent",
-    "top_px": 38
+    "top_px": 42,
+    "rule": "The spoken line is 'Top 5 GTA 6 TOPIC moments.' The heading uses the same words; only TOPIC is red."
+  },
+  "captions": {
+    "font": "Archivo Black",
+    "style": "oblique",
+    "all_caps": true,
+    "size_px": 65,
+    "top_px": 1160,
+    "fill": "#ffffff",
+    "stroke_px": 12,
+    "shadow": "0 7px 10px rgba(0,0,0,.8)",
+    "words_per_chunk": [1, 2],
+    "max_chars": 11,
+    "pop_seconds": 0.14,
+    "pop_from": {"scale": 0.85, "color": "#a0a0a0"},
+    "exit": "hard cut to the next chunk",
+    "music_bed": false,
+    "item_sfx": false,
+    "end_card": false,
+    "source": "Measured from the six JayWayyGaming references."
   },
   "checklist": {
     "placement": "top-left over the moving footage",
@@ -56,21 +80,45 @@
     "gameplay_description": "Gameplay-only captures stay full-frame with the action subject centred and unclipped."
   },
   "content_types": [
-    {"id": "top5", "format": "Five distinct ranked primary-capture moments, 35–60 seconds total."},
-    {"id": "single_best", "format": "One standalone 30–60 second cut of the strongest moment from the same research pass."}
+    {"id": "top5", "format": "Five distinct ranked primary-capture moments. A 2–3 second native-audio cold open comes first, then the ranked list; 60–90 seconds total."},
+    {"id": "single_best", "format": "One continuous 45–90 second cut of the strongest moment, opened by a 2–3 second native-audio hook."},
+    {"id": "five_things", "format": "The reference creator's format: a real gunshot cold open, then exactly five numbered things; 58–75 seconds total, no heading, checklist or credits on screen."}
   ],
+  "cold_open": {
+    "required_for": ["top5", "single_best", "five_things"],
+    "seconds": [2, 3],
+    "audio": "the clip's own original audio at full level; never a stock gunshot, whoosh or music stinger",
+    "narration": "one line that lands inside those 3 seconds",
+    "top5_line": "Top 5 GTA 6 TOPIC moments.",
+    "single_best_line": "a very short summary, 12 words or fewer (about 6–8 in practice) that the local voice finishes inside 3 seconds",
+    "five_things_line": "the reference creator's own opening promise, starting 'In GTA 6' and containing 'five things'",
+    "five_things_gunshot": "Only use a real firearm discharge observed in the actual source footage; record the source, cuts and observation in episode.json. Never fabricate muzzle flash or a gunshot sound."
+  },
   "opening_narration": {
     "required": true,
-    "placement": "start of every video, including edits of supplied compilations",
+    "placement": "inside the 2–3 second cold open of every video",
     "voice": "use the approved voice settings",
     "content": "short spoken introduction accurately naming this compilation theme",
-    "mix": "duck original audio only while narration speaks, then restore native sound; finish before the first payoff"
+    "mix": "the cold open is never ducked under the line; the native hit stays at full level"
   },
   "clip_narration": {
-    "required": true,
-    "placement": "beginning of each of the five clips",
+    "required_for": ["top5"],
+    "placement": "beginning of each of the five ranked clips",
     "content": "brief concrete description of the event actually visible in that clip, with matching rank",
     "mix": "native audio remains underneath and returns to the foreground before payoff"
+  },
+  "listicle": {
+    "items": 5,
+    "order": [1, 2, 3, 4, 5],
+    "item_seconds": [8, 18],
+    "opening_reference": "In GTA 6, I won't spoil anything, but here's five things I learned.",
+    "also_used_by_reference": [
+      "In GTA 6, I'm not gonna spoil anything, but here's 5 things I learned in the game.",
+      "In GTA 6, I won't spoil anything, but here's five things I've learned so far.",
+      "In GTA 6, I won't spoil anything, but here's my 5 favorite things to do so far."
+    ],
+    "on_screen": "no title card, no checklist, no source label and no end card, exactly like the reference",
+    "caption_credits": "source credits and the AI/fan-edit disclosure still go in the platform caption, never on screen"
   },
   "instagram_upload": {
     "crop": "9:16",

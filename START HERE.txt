@@ -50,9 +50,14 @@ captures published 3–24 hours ago. Use the streamer's own stream/highlight upl
 or original gameplay; reject third-party compilations/reposts, GTA V/5, leaks,
 concepts, generated footage and silent sources. Verify GTA 6 from the actual frames.
 Streamer clips are split top-half facecam / bottom-half gameplay; gameplay-only
-clips keep a correctly framed full-screen view. Produce either the ranked Top 5 or
-one standalone 30–60 second best moment from the strongest source.
-Both formats keep original audio and add only brief local narration.
+clips keep a correctly framed full-screen view. Three formats are supported: the
+ranked Top 5, one continuous 45–90 second standalone best moment, and the
+reference creator's five-things listicle. Every format opens with 2–3 seconds of
+the event's own payoff and original audio; the narrator line lands inside those
+3 seconds. Top 5 says "Top 5 GTA 6 TOPIC moments." and shows only TOPIC in red.
+The listicle needs a real observed gunshot moment; never fake one.
+All formats keep original audio, use the measured Archivo Black captions, and add
+no music bed, item SFX or end card.
 The complete research/fetch/inspect/narrate/build/review/publish command sequence
 is in top5/README.txt. The current style and voice are in house-style.json.
 

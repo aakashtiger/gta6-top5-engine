@@ -13,7 +13,7 @@ from difflib import SequenceMatcher
 
 import clip_batches
 import top5_engine
-from social import api, credentials, google_auth, instagram, instagram_auth, perf, youtube
+from social import api, credentials, delivery, google_auth, instagram, instagram_auth, perf, youtube
 from top5_engine import ROOT, canonical, digest, folder, now, read, runtime_environment, write
 
 SETTINGS = ROOT / 'top5' / 'settings.json'
@@ -247,6 +247,30 @@ def youtube_upload(args):
             'scheduled_for': result['scheduled_for'], 'receipt': receipt}
 
 
+def upload_with_retry(client, caption, source, attempts=3):
+    """Meta's ingest endpoint intermittently rejects a valid file; retry cleanly.
+
+    ProcessingFailedError leaves no bytes behind in the container, so a retry
+    must open a fresh container rather than resuming the failed one.
+    """
+    last = None
+    for attempt in range(attempts):
+        container = client.create_reel_upload(caption)
+        try:
+            return client.upload_video(container, source), container
+        except api.HttpError as error:
+            last = error
+            retriable = ('ProcessingFailedError' in str(error)
+                         or 'FILE_NOT_FOUND' in str(error)
+                         or error.status in (429, 500, 502, 503, 504))
+            print(f'Instagram upload attempt {attempt + 1} failed'
+                  + ('; retrying with a fresh container' if retriable and attempt + 1 < attempts else ''),
+                  file=sys.stderr, flush=True)
+            if not retriable or attempt + 1 >= attempts:
+                raise
+    raise last
+
+
 def instagram_publish(args):
     if not args.authorized:
         raise ValueError('Pass --authorized only when the current user request approves this post')
@@ -262,12 +286,16 @@ def instagram_publish(args):
         raise ValueError(f'Authorised Instagram account is @{account.get("username")}, expected @{expected}')
     if args.video_url:
         method = 'hosted-video-url'
+        delivery_record = {'variant': False, 'master_sha256': sha, 'upload_sha256': sha}
+        source = None
         container = client.create_reel(args.video_url, caption)
         uploaded = None
     else:
         method = 'resumable-upload'
-        container = client.create_reel_upload(caption)
-        uploaded = client.upload_video(container, export)
+        source, delivery_record = delivery.instagram_source(export, item['project'])
+        print(f'Instagram upload source: {source} ({source.stat().st_size} bytes)', file=sys.stderr,
+              flush=True)
+        uploaded, container = upload_with_retry(client, caption, source)
     client.wait(container, timeout=args.wait)
     media = client.publish(container)
     info = client.permalink(media)
@@ -276,12 +304,19 @@ def instagram_publish(args):
     write(evidence, {'platform': 'instagram', 'api': 'Instagram Graph API media_publish',
                      'method': method, 'container_id': container, 'media_id': media, 'url': url,
                      'account': account.get('username'), 'export_sha256': sha,
+                     'upload_source': str(source) if source else None,
+                     'delivery': delivery_record,
                      'video_url': args.video_url, 'upload': uploaded,
                      'authorization': {'requested_by': 'user', 'recorded_at': now()},
                      'recorded_at': now()})
     receipt = record(item, 'instagram', url, str(evidence),
                      'Instagram Graph API media_publish response; media id and permalink returned by the platform')
-    return {'platform': 'instagram', 'method': method, 'media_id': media, 'url': url, 'receipt': receipt}
+    result = {'platform': 'instagram', 'method': method, 'media_id': media, 'url': url,
+              'receipt': receipt}
+    if delivery_record.get('variant'):
+        result['delivery'] = {key: delivery_record[key]
+                              for key in ('reason', 'master_sha256', 'variant_sha256')}
+    return result
 
 
 def sample(args):
@@ -354,7 +389,12 @@ def check(args):
         status = (receipt.get(platform) or {}).get('status', 'not_published')
         if status == 'published':
             issues.append('already published; record a new post only for a new export')
-        platforms[platform] = {'ready': not issues, 'issues': issues, 'status': status}
+        detail = {'ready': not issues, 'issues': issues, 'status': status}
+        if platform == 'instagram' and export.is_file():
+            info = delivery.probe(export)
+            detail['delivery'] = ({'variant': True, 'reason': delivery.reason(info)}
+                                  if delivery.needs_variant(info) else {'variant': False})
+        platforms[platform] = detail
     return {'target': item['kind'], 'export_sha256': sha, 'platforms': platforms}
 
 

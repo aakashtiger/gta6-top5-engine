@@ -35,9 +35,18 @@
     "split_gameplay_top_px": 980,
     "split_gameplay_height_px": 940
   },
-  "content_types": ["top5", "single_best"],
-  "single_clip_seconds": [30, 60],
+  "content_types": ["top5", "single_best", "five_things"],
+  "single_clip_seconds": [45, 90],
+  "listicle_seconds": [58, 75],
+  "listicle_item_seconds": [8, 18],
+  "style_reference": {
+    "cold_open_seconds": 3,
+    "cold_open_minimum_seconds": 2,
+    "opening_summary_max_words": 12,
+    "listicle_items": 5
+  },
   "themes": [
+    {"id": "five-things", "title": "5 THINGS I LEARNED", "content_type": "five_things", "test": "Five separate surprising GTA 6 details, each shown by its own primary capture. The opening must be a real firearm discharge with original audio, copied from the reference creator's format.", "auto": false},
     {"id": "crazy", "title": "GTA 6 CRAZY MOMENTS", "test": "Unexpected reversal or escalation with a visible consequence; ordinary crashes do not qualify.", "auto": true},
     {"id": "npc-roasts", "title": "GTA 6 NPC ROASTS", "test": "Five different NPC dialogue exchanges with a clear insult, comeback or unexpected response; original speech must be intelligible.", "auto": true},
     {"id": "physics", "title": "GTA 6 PHYSICS FAILS", "test": "Five genuinely unusual physics interactions, each with a different cause and payoff; not five generic ragdolls.", "auto": true},

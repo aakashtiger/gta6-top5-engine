@@ -82,9 +82,14 @@ highlight upload, or original gameplay footage. Do not build from third-party
 compilation/fails/reaction-roundup channels, reposts, GTA V/5 footage, leaks,
 concepts or silent sources. Sources must be 3–24 hours old with real counters.
 Streamer clips render as a top-half facecam / bottom-half gameplay split; gameplay
-captures keep a properly framed full-frame view. Two outputs are supported from
-the same research: the Top 5 and one standalone 30–60 second best clip
-(top5.py clips new ID --request "..." --single).
+captures keep a properly framed full-frame view. Three outputs are supported: the
+ranked Top 5, one continuous 45–90 second best clip
+(top5.py clips new ID --request "..." --single), and the reference creator's
+five-things listicle (top5.py new --theme five-things). Every format starts with
+2–3 seconds of the event's own payoff and original audio and puts the narrator
+line inside those 3 seconds. Top 5 narrates "Top 5 GTA 6 TOPIC moments." and
+shows only TOPIC in red. The listicle needs observed real gunfire; it is blocked
+rather than faked when that footage is absent.
 Theme rotation is least-recently-used with a three-episode cooldown. The theme
 catalog is top5/settings.json. No automatic erotic/pornographic theme exists.
 Freshness/traction gates require recorded evidence, with user-selected exceptions

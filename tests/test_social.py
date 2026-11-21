@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
 import social.api as api
 import social.credentials as credentials
+import social.delivery as delivery
 import social.google_auth as google_auth
 import social.instagram as instagram
 import social.instagram_auth as instagram_auth
@@ -200,6 +201,9 @@ class InstagramPublish(unittest.TestCase):
                  patch.object(social_cli, 'record', return_value={'status': 'published'}), \
                  patch.object(social_cli.credentials, 'platform',
                               return_value={'access_token': 't', 'ig_user_id': '1'}), \
+                 patch.object(social_cli.delivery, 'instagram_source',
+                              return_value=(export, {'variant': False, 'master_sha256': 'sha',
+                                                     'upload_sha256': 'sha'})), \
                  patch.object(social_cli.instagram, 'Instagram', FakeInstagram):
                 result = social_cli.instagram_publish(args)
             self.assertEqual(result['method'], 'resumable-upload')
@@ -209,7 +213,35 @@ class InstagramPublish(unittest.TestCase):
             evidence = json.loads((project / 'instagram-publish-response.json').read_text())
             self.assertEqual(evidence['method'], 'resumable-upload')
             self.assertEqual(evidence['export_sha256'], 'sha')
+            self.assertEqual(evidence['delivery']['upload_sha256'], 'sha')
             self.assertIsNone(evidence['video_url'])
+
+
+class DeliveryCopy(unittest.TestCase):
+    def test_short_master_is_uploaded_unchanged(self):
+        info = {'seconds': 30.0, 'width': 1080, 'height': 1920, 'bytes': 40_000_000}
+        self.assertFalse(delivery.needs_variant(info))
+
+    def test_long_master_needs_the_downscaled_copy(self):
+        info = {'seconds': 85.5, 'width': 1080, 'height': 1920, 'bytes': 100_000_000}
+        self.assertTrue(delivery.needs_variant(info))
+        self.assertIn('720x1280', delivery.reason(info))
+
+    def test_oversized_frame_needs_the_downscaled_copy(self):
+        info = {'seconds': 20.0, 'width': 2160, 'height': 3840, 'bytes': 10}
+        self.assertTrue(delivery.needs_variant(info))
+
+    def test_source_returns_master_when_no_variant_is_needed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            export = Path(folder) / 'short.mp4'
+            export.write_bytes(b'master')
+            with patch.object(delivery, 'probe',
+                              return_value={'seconds': 30.0, 'width': 1080, 'height': 1920,
+                                            'bytes': 6}):
+                source, record = delivery.instagram_source(export, Path(folder))
+            self.assertEqual(source, export)
+            self.assertFalse(record['variant'])
+            self.assertEqual(record['upload_sha256'], record['master_sha256'])
 
 
 class PerformanceStore(unittest.TestCase):

@@ -4,7 +4,9 @@ import json,shutil,subprocess,wave
 import numpy as np
 import soundfile as sf
 import imageio_ffmpeg
+import speech_evidence
 import storage as workflow
+import style_reference
 from audio_quality import profile
 from voice_runtime import narrate
 from source_audio_level import lift_quiet_ambience
@@ -58,6 +60,11 @@ def build_single(project,moment,source,config=None,title='STREAM MOMENT'):
  """Explicit single-event format; never weakens the Top 5 entry contract."""
  return _build(project,[moment],{moment['source']:source},config,title,single=True)
 
+def build_listicle(project,moments,sources,config=None,title='5 THINGS I LEARNED'):
+ """Reference-creator format: five items, no heading, no checklist, no credits."""
+ if len(moments)!=5:raise ValueError('The listicle format requires exactly five items')
+ return _build(project,moments,sources,{**(config or {}),'format':'listicle'},title)
+
 def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',single=False):
  PROJECT=Path(project);ASSETS=PROJECT/'assets'
  style=workflow.load(ROOT/'house-style.json');voice_style=style['voice'];audio_style=style['audio']
@@ -65,12 +72,23 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
  ASSETS.mkdir(parents=True,exist_ok=True)
  shutil.copy2(ROOT/'node_modules'/'gsap'/'dist'/'gsap.min.js',ASSETS/'gsap.min.js')
  shutil.copy2(Path('C:/Windows/Fonts/impact.ttf'),ASSETS/'impact.ttf')
+ shutil.copy2(ROOT/'assets'/'archivo-black.ttf',ASSETS/'archivo-black.ttf')
  if len(moments)!=(1 if single else 5):raise ValueError('Invalid moment count for selected format')
  if not sources:raise ValueError('Explicit inspected sources are required')
  ffmpeg=imageio_ffmpeg.get_ffmpeg_exe()
  html=[];timeline=[];edl=[];position=0
- for i,m in enumerate(moments):
-  m={**m,'narration':moment_script(m,i,config)}
+ cold=dict((config or {}).get('cold_open') or {})
+ listicle=(config or {}).get('format')=='listicle'
+ opening=(config or {}).get('opening_narration','').strip()
+ segments=[{**cold,'rank':0,'name':'Cold open','cold_open':True}] if cold else []
+ segments+=list(moments)
+ for i,m in enumerate(segments):
+  is_cold=bool(m.get('cold_open'))
+  extra=opening if (i==0 and not cold and not listicle) else ''
+  m={**m,'narration':(extra+' '+m.get('narration','')).strip()}
+  if m.get('cuts') and 'start' not in m:
+   # Cold-open segments carry only explicit cuts, never a looser full-source trim.
+   m={**m,'start':m['cuts'][0][0],'end':m['cuts'][-1][1]}
   source_only=not narration_enabled(narration_mode,i)
   if not source_only and not m.get('narration','').strip():raise ValueError('Required opening/moment narration is missing')
   s=sources[m['source']];length=round(sum(b-a for a,b in m['cuts']) if m.get('cuts') else m['end']-m['start'],3)
@@ -109,19 +127,28 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
   full,sr=sf.read(str(normalized));full=lift_quiet_ambience(full,sr);t=np.arange(len(full))/sr
   # Keep game sound present under the intro, then return it to the foreground.
   voice_offset=m.get('narration_offset',.06);voice_end=voice_offset+voice_duration
+  if is_cold and not source_only and voice_end>length+.05:
+   raise ValueError(f'Cold-open line runs {voice_end:.2f}s over {length:.2f}s of footage; shorten it so the line lands inside the hook')
   payoff_gain=audio_style.get('payoff_game_gain',.95);intro_gain=audio_style.get('intro_game_gain',.12)
   envelope=np.ones(len(t))*payoff_gain
   window=(t>=voice_offset-.06)&(t<voice_end+.26) if not source_only else np.zeros(len(t),dtype=bool)
-  envelope[window]=np.clip((t[window]-(voice_end+.10))/.16,0,1)*(payoff_gain-intro_gain)+intro_gain
+  if is_cold:
+   # The cold open exists for the native hit: never duck it under the title line.
+   envelope[:]=payoff_gain
+  else:
+   envelope[window]=np.clip((t[window]-(voice_end+.10))/.16,0,1)*(payoff_gain-intro_gain)+intro_gain
   fade=np.minimum(1,t/.018)*np.minimum(1,(length-t)/.025)
   # Quiet-ambience gain can lift a nearby transient above full scale. Preserve
   # it in float until a real limiter acts; PCM conversion must never clip it.
   unlimited=ASSETS/f'{m["rank"]}-game-audio-unlimited.wav'
   sf.write(str(unlimited),full*(envelope*np.maximum(0,fade))[:,None],sr,subtype='FLOAT')
   run([ffmpeg,'-y','-v','error','-i',unlimited,'-af','alimiter=limit=0.89:attack=3:release=80:level=0:latency=1','-ar','48000','-ac','2',game])
-  sound_check=profile(game,voice_end+.3,length-.1)
-  if not sound_check['passed']:raise ValueError(f'Clip {m["name"]} failed audible-source checks: {sound_check}')
-  if voice_end+.3>=length:raise ValueError('Narration leaves no room for the original payoff')
+  if is_cold:
+   sound_check={'passed':True,'cold_open':True,'native_audio':True}
+  else:
+   sound_check=profile(game,voice_end+.3,length-.1)
+   if not sound_check['passed']:raise ValueError(f'Clip {m["name"]} failed audible-source checks: {sound_check}')
+   if voice_end+.3>=length:raise ValueError('Narration leaves no room for the original payoff')
   timing=f'data-start="{position:.3f}" data-duration="{length:.3f}"'
   framing='object-fit:contain;' if m.get('framing')=='contain' else ''
   layout=layout_for(m)
@@ -137,17 +164,25 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
    html.append(f'<div id="content-label-{i}" class="clip content-label" {timing} data-track-index="4">{label}</div>')
   html.append(f'<audio id="original-game-audio-{i}" src="assets/{game.name}" {timing} data-track-index="1" data-volume="0.9"></audio>')
   if not source_only:html.append(f'<audio id="clear-narration-{i}" src="assets/{voice.name}" data-start="{position+voice_offset:.3f}" data-duration="{voice_duration:.3f}" data-track-index="2" data-volume="0.9"></audio>')
-  panel_duration=length-0.5 if i==len(moments)-1 else length
+  if not source_only:
+   heard=speech_evidence.words(voice)
+   for j,chunk in enumerate(style_reference.caption_chunks(style_reference.align_words(m['narration'],heard))):
+    start=position+voice_offset+chunk['start'];duration=max(.18,chunk['end']-chunk['start'])
+    cap_top=style_reference.caption_top(layout=='split')
+    html.append(f'<div id="caption-{i}-{j}" class="clip wordcap" style="top:{cap_top}px" data-start="{start:.3f}" data-duration="{duration:.3f}" data-track-index="6">{__import__("html").escape(chunk["text"])}</div>')
+    timeline.append(f'tl.fromTo("#caption-{i}-{j}",{{scale:.85,opacity:.45,color:"#a0a0a0"}},{{scale:1,opacity:1,color:"#ffffff",duration:.14,ease:"power2.out"}},{start:.3f});')
+  panel_duration=length-0.5 if i==len(segments)-1 else length
   panel_top=checklist_top(m,s,(config or {}).get('checklist_top_px',style['checklist'].get('top_px',325)))
-  if not single:html.append(f'<div id="checklist-{i}" class="clip checklist" style="top:{panel_top}px" data-start="{position:.3f}" data-duration="{panel_duration:.3f}" data-track-index="3">{checklist(i,moments=moments)}</div>')
-  html.append(f'<div id="source-{i}" class="clip source" {timing} data-track-index="4">Clip: {s["creator"]}</div>')
-  if not single:timeline.append(f'tl.fromTo("#checklist-{i} .active",{{x:-12}},{{x:0,duration:0.16,ease:"power2.out"}},{position:.3f});')
-  edl.append({**m,'timeline_start':position,'duration':length,'narration_duration':voice_duration,'narration_offset':voice_offset,'narration_present':not source_only,'creator':s['creator'],'source_url':s['url'],
+  if not single and not listicle and not is_cold:html.append(f'<div id="checklist-{i}" class="clip checklist" style="top:{panel_top}px" data-start="{position:.3f}" data-duration="{panel_duration:.3f}" data-track-index="3">{checklist(i-1,moments=moments)}</div>')
+  if not listicle and not is_cold:html.append(f'<div id="source-{i}" class="clip source" {timing} data-track-index="4">Clip: {s["creator"]}</div>')
+  if not single and not listicle and not is_cold:timeline.append(f'tl.fromTo("#checklist-{i} .active",{{x:-12}},{{x:0,duration:0.16,ease:"power2.out"}},{position:.3f});')
+  edl.append({**m,'cold_open':is_cold,'timeline_start':position,'duration':length,'narration_duration':voice_duration,'narration_offset':voice_offset,'narration_present':not source_only,'creator':s['creator'],'source_url':s['url'],
               'original_audio_rms':rms,'original_audio_file':str(raw),'game_track':str(game),'narration_track':str(voice) if not source_only else None,'source_metadata':s.get('metadata',{}),'sound_check':sound_check})
   position+=length
- if not single:html.append(f'<div id="checklist-complete" class="clip checklist" style="top:{panel_top}px" data-start="{position-.5:.3f}" data-duration="0.5" data-track-index="3">{checklist(len(moments)-1,True,moments)}</div>')
+ if not single and not listicle:html.append(f'<div id="checklist-complete" class="clip checklist" style="top:{panel_top}px" data-start="{position-.5:.3f}" data-duration="0.5" data-track-index="3">{checklist(len(moments)-1,True,moments)}</div>')
  document='''<!doctype html><html lang="en"><head><meta charset="utf-8"><script src="assets/gsap.min.js"></script><style>
 @font-face{font-family:TigerDisplay;src:url('assets/impact.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:ArchivoBlack;src:url('assets/archivo-black.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:block}
 *{box-sizing:border-box;margin:0}html,body,#root{width:1080px;height:1920px;overflow:hidden;background:#090b0e;font-family:Arial,sans-serif;color:#fff}#root{position:relative}
 .backdrop{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;filter:blur(26px);opacity:.28;z-index:0}
 .gameplay{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;z-index:2}
@@ -155,28 +190,49 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
 .facecam.split{left:0;right:auto;top:260px;bottom:auto;width:1080px;height:720px;border:0;border-radius:0;object-fit:cover}
 .gameplay.split{top:980px;height:940px}
 .scrim{position:absolute;inset:0;z-index:3;background:linear-gradient(#0006 0%,#0000 35%,#0000 88%,#0005 100%);pointer-events:none}
-.heading{position:absolute;left:60px;right:60px;top:38px;z-index:5;text-align:center;font-family:TigerDisplay,Arial,sans-serif;font-size:72px;line-height:1.05;font-weight:900;letter-spacing:0;color:#ff202f;-webkit-text-stroke:9px #050505;paint-order:stroke fill;border:4px solid #ff202f;border-radius:18px;padding:12px 8px 17px;background:transparent;box-shadow:0 0 0 4px #050505}
-.heading .kicker{display:block;color:#050505;font-size:116px;-webkit-text-stroke:8px #ff202f;paint-order:stroke fill;letter-spacing:1px;margin-bottom:8px}
+.heading{position:absolute;left:30px;right:30px;top:42px;z-index:5;text-align:center;font-family:ArchivoBlack,Arial,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.5px;color:#ffffff;-webkit-text-stroke:10px #050505;paint-order:stroke fill;text-shadow:0 7px 10px rgba(0,0,0,.8);line-height:1}
+.heading .kicker{display:block;font-size:96px;color:#ffffff;margin-bottom:4px}
+.heading .line{display:block;font-size:74px;color:#ffffff}
+.heading .kw{color:#ff202f}
 .checklist{position:absolute;left:36px;top:325px;width:470px;padding:10px 13px;border:0;border-radius:0;background:transparent;z-index:5}
 .row{display:flex;align-items:center;gap:9px;height:47px;font-size:32px;white-space:nowrap;color:#fff;font-weight:700;text-shadow:0 2px 4px #000;-webkit-text-stroke:4px #000;paint-order:stroke fill}
 .box{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border:2px solid #79818e;border-radius:5px;font-size:19px}.number{width:28px;color:#c2cbd8}
 .row.active{color:#ffd447;font-weight:900}.active .box{border-color:#ffd447;background:#ffd447;color:#111}.active .number{color:#ffd447}.done{color:#c6e9d9}.done .box{border-color:#68d69e;color:#68d69e}
 .source{position:absolute;left:44px;bottom:42px;padding:7px 11px;border-radius:5px;background:#080b10cb;z-index:4;font-size:28px;color:#fff}
 .content-label{position:absolute;left:44px;top:620px;z-index:5;font-size:36px;font-weight:900;color:#fff;-webkit-text-stroke:5px #000;paint-order:stroke fill}
+.wordcap{position:absolute;left:0;right:0;top:1160px;height:86px;display:flex;align-items:center;justify-content:center;white-space:nowrap;z-index:6;font-family:ArchivoBlack,Arial,sans-serif;font-style:italic;font-weight:900;font-size:65px;line-height:1;letter-spacing:-.5px;color:#ffffff;text-transform:uppercase;-webkit-text-stroke:12px #000000;paint-order:stroke fill;text-shadow:0 7px 10px rgba(0,0,0,.8);transform-origin:center center;pointer-events:none}
 </style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="DURATION" data-width="1080" data-height="1920" data-fps="30">
-CONTENTS<div class="scrim"></div><div id="compilation-title" class="heading"><span class="kicker">TOP COUNT</span>TITLE</div></div>
+CONTENTS<div class="scrim"></div>HEADING</div>
 <script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});ANIMATIONS window.__timelines.main=tl;tl.seek(0);</script></body></html>'''
  if config and 'checklist_top_px' in config:document=document.replace('left:36px;top:325px','left:36px;top:'+str(config['checklist_top_px'])+'px')
  if config and 'checklist_row_height_px' in config:document=document.replace('height:47px;font-size:32px','height:'+str(config['checklist_row_height_px'])+'px;font-size:32px')
- if single:document=document.replace('TOP COUNT',__import__('html').escape((config or {}).get('brand_kicker','GTA 6')))
+ escape=__import__('html').escape
+ heading=(config or {}).get('heading')
+ if heading:
+  line=style_reference.heading_html('',heading.get('keyword','CRAZY'),heading.get('suffix','MOMENTS')).strip()
+  line_chars=len(heading.get('keyword','CRAZY'))+len(heading.get('suffix','MOMENTS'))+1
+  line_size=74 if line_chars<=16 else (64 if line_chars<=21 else 54)
+  head=('<div id="compilation-title" class="heading"><span class="kicker">'
+        +escape(heading.get('prefix','TOP 5 GTA 6'))+f'</span><span class="line" style="font-size:{line_size}px">'
+        +line+'</span></div>')
+ elif listicle:
+  head=''
+ elif single:
+  head=('<div id="compilation-title" class="heading"><span class="kicker">'
+        +escape((config or {}).get('brand_kicker','GTA 6'))+'</span><span class="line">'
+        +escape(title)+'</span></div>')
+ else:
+  head=('<div id="compilation-title" class="heading"><span class="kicker">TOP '
+        +str(len(moments))+'</span><span class="line">'+escape(title)+'</span></div>')
+ document=document.replace('HEADING',head)
  if single and layout_for(moments[0])!='split':
   document=document.replace('.gameplay{position:absolute;inset:0;width:1080px;height:1920px;', '.gameplay{position:absolute;left:0;top:300px;width:1080px;height:1620px;')
   document=document.replace('right:30px;top:315px;width:330px;height:255px','right:30px;top:auto;bottom:180px;width:330px;height:255px')
- (PROJECT/'index.html').write_text(document.replace('DURATION',f'{position:.3f}').replace('CONTENTS','\n'.join(html)).replace('ANIMATIONS','\n'.join(timeline)).replace('COUNT',str(len(moments))).replace('TITLE',__import__('html').escape(title)),encoding='utf-8')
- display_title=title.title() if single else f'Top {len(moments)} {title.title()}'
+ (PROJECT/'index.html').write_text(document.replace('DURATION',f'{position:.3f}').replace('CONTENTS','\n'.join(html)).replace('ANIMATIONS','\n'.join(timeline)),encoding='utf-8')
+ display_title=title.title() if (single or listicle) else f'Top {len(moments)} {title.title()}'
  workflow.save(PROJECT/'meta.json',{'id':PROJECT.parent.name,'name':display_title+' — Local Review','width':1080,'height':1920,'fps':30,'duration':position})
  workflow.save(PROJECT/'hyperframes.json',{'media':{'autoProxy':True}})
- workflow.save(PROJECT/'edit-plan.json',{'title':display_title,'format':'single_clip' if single else 'top5','duration':position,'moments':edl,'private_review_only':True,'published':False,
+ workflow.save(PROJECT/'edit-plan.json',{'title':display_title,'format':'listicle' if listicle else ('single_clip' if single else 'top5'),'duration':position,'moments':edl,'private_review_only':True,'published':False,
                                       'audio_design':'Short foreground narration, original audio retained underneath, original sound at full focus for each payoff.'})
  (PROJECT/'sources.txt').write_text('\n'.join(f'{x["rank"]}. {x["name"]}\n{x["creator"]}\n{x["source_url"]}\nSource trim: {x["start"]}–{x["end"]} seconds\n' for x in edl),encoding='utf-8')
  print('Project ready:',PROJECT,'duration',position,flush=True)

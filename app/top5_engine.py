@@ -15,6 +15,7 @@ from urllib.parse import urlparse, parse_qs
 from urllib.parse import quote_plus
 from zoneinfo import ZoneInfo
 
+import style_reference
 from workspace import ROOT
 RUNS = ROOT/'outputs'/'top5'
 HISTORY = ROOT/'data'/'top5-history.json'
@@ -184,7 +185,7 @@ def new(theme_id=None,extra=False):
         theme=themes.get(theme_id) if theme_id else next_theme(c,used_rows())
         if not theme:raise ValueError('Unknown theme: '+str(theme_id))
         ident=datetime.now(ZoneInfo(c['timezone'])).strftime('%Y%m%d-%H%M%S-%f')+'-'+theme['id'];p=RUNS/ident;p.mkdir(parents=True)
-        write(p/'episode.json',{'version':1,'id':ident,'theme':theme['id'],'title':theme['title'],'theme_test':theme['test'],'created_at':now(),'sources':[],'moments':[]})
+        write(p/'episode.json',{'version':1,'id':ident,'theme':theme['id'],'content_type':theme.get('content_type','top5'),'title':theme['title'],'theme_test':theme['test'],'created_at':now(),'sources':[],'moments':[]})
         write(p/'research.json',{'platforms':{x:{'status':'pending','checked_at':None,'urls':[],'detail':''} for x in PLATFORMS},'rejected':[]})
         write(p/'publication-receipt.json',{'episode':ident,'youtube':{'status':'not_published'},'instagram':{'status':'not_published'}})
         state(p,'needs_sources','Research the selected theme across all four platforms; acquire and inspect five distinct events.')
@@ -220,7 +221,9 @@ def research_plan(p):
         'twitch':{'urls':['https://www.twitch.tv/directory/category/grand-theft-auto-vi','https://www.twitch.tv/directory/category/grand-theft-auto-vi?filter=clips&range=24hr'],'instructions':'Use a signed-in browser to read the Clips directory sorted by views within 24 hours. Record the actual clip URL, channel, created time, view count and the source stream. Twitch clip search has no anonymous collector; a blocked result must say so.'},
         'official':{'urls':['https://www.rockstargames.com/VI','https://www.rockstargames.com/newswire','https://www.youtube.com/@RockstarGames'],'instructions':'Verify characters/world facts here. Do not infer release dates or live features from the system clock.'},
         'known_rejections':['Third-party "GTA 6 FAILS/BEST MOMENTS #" compilations','Reposts of an already used stream or event','GTA V/5 footage labelled as GTA 6','Movie memes or concept/leak footage','Music/blurred menus with no intelligible punchline','Silent uploads','Undated search results'],
-        'content_outputs':['top5: five distinct ranked primary-capture moments','single_best: one standalone 30–60 second clip of the strongest moment'],
+        'content_outputs':['top5: five distinct ranked primary-capture moments with a 3 second native-audio cold open',
+                           'single_best: one continuous 45–90 second clip with a 12-word summary inside a 3 second cold open',
+                           'five_things: the reference creator format, exactly five numbered things and a real gunshot cold open'],
         'note':'Search plan only. URLs are not evidence of visited pages or working connections.'}
     write(p/'research-plan.json',result);return result
 
@@ -349,8 +352,10 @@ def validate(p,at=None):
     from moment_quality import evaluate as editorial
     from traction import evaluate as traction
     c=read(CONFIG);d=read(p/'episode.json');research=read(p/'research.json');at=at or datetime.now(timezone.utc)
+    listicle=d.get('content_type')=='five_things'
     if len(d['moments'])!=5:raise ValueError('Exactly FIVE moments required. Keep this episode unfinished and continue research.')
-    if [m.get('rank') for m in d['moments']]!=[5,4,3,2,1]:raise ValueError('Moments must be ordered 5,4,3,2,1')
+    order=[1,2,3,4,5] if listicle else [5,4,3,2,1]
+    if [m.get('rank') for m in d['moments']]!=order:raise ValueError('Moments must be ordered '+','.join(map(str,order)))
     if d['theme'] not in {t['id'] for t in c['themes']}:raise ValueError('Theme is not in the catalog')
     if not 1<=len(d.get('title',''))<=40 or re.search(r'^top\s*5',d['title'],re.I):raise ValueError('Use a short second title line; TOP 5 is added automatically')
     supplied=d.get('selection_mode')=='user_supplied'
@@ -407,7 +412,13 @@ def validate(p,at=None):
         if not 0<=a<b<=length:raise ValueError('Define the actual payoff_window relative to edited clip')
         if not m.get('narration') or len(m['narration'].split())>15:raise ValueError('Use a short, clear narrator line, at most 15 words')
         numeral={5:'five',4:'four',3:'three',2:'two',1:'one'}[m['rank']]
-        if not re.match(r'^(?:number\s+)?(?:'+numeral+'|'+str(m['rank'])+r')\b',m['narration'],re.I):raise ValueError('Narration numeral does not match rank')
+        lead=r'^(?:number\s+)?(?:'+numeral+'|'+str(m['rank'])+r')\b'
+        if listicle:
+            lead=r'^(?:and\s+)?(?:the\s+)?(?:number\s+)?(?:'+numeral+'|'+str(m['rank'])+r'|first|second|third|fourth|fifth)\b'
+        if not re.match(lead,m['narration'],re.I):raise ValueError('Narration numeral does not match rank')
+        if listicle:
+            low_item,high_item=c.get('listicle_item_seconds',[8,18])
+            if not low_item<=length<=high_item:raise ValueError(f'Listicle items run {low_item}–{high_item} seconds: '+m['name'])
         if not 0<=m.get('focus',50)<=100:raise ValueError('Invalid crop focus')
         if m.get('framing','cover') not in ('cover','contain'):raise ValueError('Invalid framing')
         streamer=bool(s.get('streamer'))
@@ -423,8 +434,25 @@ def validate(p,at=None):
         if s.get('content_type') in ('fan_made','generated'):
             if d['theme']!='fan-memes' and not override_ok:raise ValueError('Fan-made footage cannot stand in for gameplay')
             if 'FAN-MADE' not in m.get('content_label','').upper():raise ValueError('Fan-made scene needs persistent visible label')
-    if not 15<=duration<=c['max_seconds']:raise ValueError('Total duration must be 15–90 seconds; target 35–60 without cutting payoffs')
-    return {'passed':True,'moments':5,'duration':round(duration,3),'sources':len(seen_urls),'theme':d['theme']}
+    total=duration
+    if listicle:
+        config=composition_config(d,'each_moment')
+        cold=config['cold_open'];hook=sum(b-a for a,b in cold['cuts'])
+        hook_source=sources.get(cold['source'])
+        if not hook_source:raise ValueError('Listicle cold open must use an inspected source in this episode')
+        if hook_source.get('content_type') not in ('gameplay','official'):raise ValueError('Listicle gunshot hook must be real gameplay, not fan-made or generated footage')
+        if any(not 0<=a<b<=hook_source['duration']+.1 for a,b in cold['cuts']):raise ValueError('Listicle cold-open cut falls outside its source')
+        total=duration+hook
+        low,high=c.get('listicle_seconds',[58,75])
+        if not low<=total<=high:raise ValueError(f'Listicle must run {low}–{high} seconds including the hook; this edit is {total:.1f}s')
+    else:
+        # The rendered video includes the cold open, so the ceiling applies to
+        # the whole export rather than to the ranked segments alone.
+        hook=sum(b-a for a,b in episode_opening(d,'each_moment')['cold_open']['cuts'])
+        total=duration+hook
+        if not 15<=duration:raise ValueError('Total duration must be at least 15 seconds of ranked clips')
+        if total>c['max_seconds']:raise ValueError(f'Total duration including the {hook:.1f}s cold open must stay under {c["max_seconds"]} seconds; this edit is {total:.1f}s')
+    return {'passed':True,'moments':5,'duration':round(total,3),'sources':len(seen_urls),'theme':d['theme'],'content_type':d.get('content_type','top5')}
 
 def invoke(args):
     result=subprocess.run([str(a) for a in args],cwd=ROOT,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=1800)
@@ -437,23 +465,78 @@ def captions(p,d):
         s=sources[m['source']];line=f'{m["rank"]}. {m["name"]} — {s["platform"].upper()}: {s["creator"]}\n{s["url"]}'
         credits.append(line);ig.append(line.replace('@',''))
     label='\nFan-made scenes are labelled on screen; they are not genuine gameplay.' if any(m.get('content_label') for m in d['moments']) else ''
-    intro=d.get('caption_hook') or f'Top 5 {d["title"].title()}.'
+    listicle=d.get('content_type')=='five_things'
+    intro=d.get('caption_hook') or ((d.get('listicle') or {}).get('opening_line') if listicle else f'Top 5 {d["title"].title()}.')
     tags=d.get('hashtags',['#GTA6','#GTAVI','#GamingClips'])
     footer='\n\nSynthetic narration. Fan edit; not affiliated with Rockstar Games.\n'+' '.join(tags)
     yt=intro+label+'\n\nOriginal sources and credits:\n'+'\n\n'.join(credits)+footer
     insta=intro+label+'\n\nSources (original platforms):\n'+'\n\n'.join(ig)+footer
     if len(insta)>2200:raise ValueError('Instagram caption exceeds 2,200 characters; shorten the caption hook/credit labels')
     (p/'project'/'youtube-description.txt').write_text(yt,encoding='utf-8');(p/'project'/'instagram-caption.txt').write_text(insta,encoding='utf-8')
-    write(p/'project'/'publish-metadata.json',{'title':d.get('publish_title',f'Top 5 {d["title"].title()}'),'youtube':read(CONFIG)['youtube'],'instagram':read(CONFIG)['instagram'],'audience':'not_made_for_kids','ai_disclosure':'Synthetic narration; disclose generated scenes truthfully.','published':False})
+    default_title=d['title'].title() if listicle else f'Top 5 {d["title"].title()}'
+    write(p/'project'/'publish-metadata.json',{'title':d.get('publish_title',default_title),'youtube':read(CONFIG)['youtube'],'instagram':read(CONFIG)['instagram'],'audience':'not_made_for_kids','ai_disclosure':'Synthetic narration; disclose generated scenes truthfully.','published':False})
 
 def final_frames(p):
     from PIL import Image,ImageDraw
     project=p/'project';plan=read(project/'edit-plan.json');sheet=Image.new('RGB',(1080,410),'#111');draw=ImageDraw.Draw(sheet)
-    for i,m in enumerate(plan['moments']):
+    moments=[m for m in plan['moments'] if not m.get('cold_open')]
+    for i,m in enumerate(moments):
         a,b=m['payoff_window'];t=m['timeline_start']+(a+b)/2;frame=project/f'final-rank-{m["rank"]}.jpg'
         invoke([ROOT/'runtime-bin/ffmpeg.exe','-y','-v','error','-ss',t,'-i',project/'short.mp4','-frames:v','1','-vf','scale=216:384',frame])
         sheet.paste(Image.open(frame),(i*216,0));draw.text((i*216+5,389),f'Rank {m["rank"]} / {t:.2f}s',fill='white')
     sheet.save(project/'final-frames.jpg')
+
+def episode_opening(d,mode='each_moment'):
+    """Three-second native-audio cold open plus the creator's heading format.
+
+    The best-ranked moment donates its real payoff as the opening banger, with
+    original sound at full level, while the narrator says "Top 5 GTA 6 X
+    moments." inside those three seconds. Only the topic word is red.
+    """
+    topic=style_reference.topic_from_title(d['title'])
+    best=min(d['moments'],key=lambda m:m.get('rank',5))
+    window=style_reference.cold_open_window(best,style_reference.OPENING_SECONDS)
+    cold={'source':best['source'],'cuts':[window],
+          'narration':style_reference.opening_line(topic.lower()),'narration_offset':.06,
+          'focus':best.get('focus',50),'framing':best.get('framing','cover')}
+    for key in ('layout','crop','face_crop'):
+        if best.get(key) is not None:cold[key]=best[key]
+    return {'cold_open':cold,'narration_mode':mode,
+            'heading':{'prefix':'TOP 5 GTA 6','keyword':topic.upper(),'suffix':'MOMENTS'}}
+
+def listicle_opening(d,mode='each_moment'):
+    """Reference-creator format: gunshot hook, then five numbered things.
+
+    The reference shows a real firearm discharge at 0.6-1.2 s in five of six
+    videos and cuts away in about a second. We only reproduce that when the
+    episode records the actual footage and what was observed in it; a fabricated
+    muzzle flash or a stock gunshot sound is never substituted.
+    """
+    spec=d.get('listicle') or {}
+    cold_spec=spec.get('cold_open') or {}
+    narration=spec.get('opening_line') or ''
+    style_reference.check_listicle_intro(narration)
+    if cold_spec.get('gunshot') is not True or not str(cold_spec.get('observation') or '').strip():
+        raise ValueError('Listicle cold open needs recorded evidence of a real firearm discharge; never fabricate a gunshot')
+    cuts=cold_spec.get('cuts')
+    if not cuts or any(len(cut)!=2 for cut in cuts):raise ValueError('Listicle cold open needs exact source cuts')
+    span=sum(b-a for a,b in cuts)
+    if not style_reference.OPENING_MIN_SECONDS<=span<=style_reference.OPENING_SECONDS+.2:
+        raise ValueError(f'Listicle gunshot cold open must run {style_reference.OPENING_MIN_SECONDS:.0f}–3 seconds')
+    cold={'source':cold_spec['source'],'cuts':cuts,'narration':narration,'narration_offset':.06,
+          'focus':cold_spec.get('focus',50),'framing':cold_spec.get('framing','cover')}
+    for key in ('layout','crop','face_crop'):
+        if cold_spec.get(key) is not None:cold[key]=cold_spec[key]
+    return {'cold_open':cold,'narration_mode':mode,'format':'listicle'}
+
+def composition_config(d,mode='each_moment'):
+    return listicle_opening(d,mode) if d.get('content_type')=='five_things' else episode_opening(d,mode)
+
+def compose(project,d,config):
+    from composition import build,build_listicle
+    sources={s['id']:s for s in d['sources']}
+    if d.get('content_type')=='five_things':return build_listicle(project,d['moments'],sources,config=config,title=d['title'])
+    return build(project,d['moments'],sources,config=config,title=d['title'])
 
 def build_episode(p):
     if read(p/'state.json')['status'] in ('published','publishing','finished'):raise ValueError('This episode is immutable; start a new one.')
@@ -467,11 +550,11 @@ def build_episode(p):
             input_hash=digest(p/'episode.json');check=validate(p)
             if digest(p/'episode.json')!=input_hash:raise ValueError('Episode changed during validation; retry with a stable manifest.')
             write(p/'validation.json',check);state(p,'building','Building the shared Hyperframes composition; see build.log.')
-            from composition import build
             from editor import render
             d=read(p/'episode.json');sources={s['id']:s for s in d['sources']};project=p/'project'
-            build(project,d['moments'],sources,config={'opening_narration':d.get('opening_narration','')},title=d['title']);plan=read(project/'edit-plan.json')
+            compose(project,d,composition_config(d,'each_moment'));plan=read(project/'edit-plan.json')
             for m in plan['moments']:
+                if m.get('cold_open'):continue
                 a,b=m['payoff_window'];n=m['narration_offset'];end=n+m['narration_duration']
                 if max(a,n)<min(b,end):raise ValueError('Narration covers the original payoff: '+m['name']+'; adjust narration_offset or shorten voice.')
             captions(p,d);render(ROOT,project)
@@ -487,14 +570,14 @@ def build_episode(p):
 
 def narrate_episode(p):
     """Prepare the same local voice + original-sound mix without an expensive render."""
-    from composition import build
     with lock('production'):
         try:
             validate(p);d=read(p/'episode.json');project=p/'project'
             state(p,'preparing','Preparing local narration and five original-audio tracks.')
-            build(project,d['moments'],{s['id']:s for s in d['sources']},config={'opening_narration':d.get('opening_narration','')},title=d['title']);captions(p,d)
+            compose(project,d,composition_config(d,'each_moment'));captions(p,d)
             plan=read(project/'edit-plan.json')
             for m in plan['moments']:
+                if m.get('cold_open'):continue
                 a,b=m['payoff_window'];start=m['narration_offset'];end=start+m['narration_duration']
                 if max(a,start)<min(b,end):raise ValueError('Narration overlaps original payoff: '+m['name'])
             state(p,'prepared','Narration and native-sound tracks prepared; run build for the checked final export.')

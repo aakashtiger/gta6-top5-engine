@@ -37,10 +37,20 @@ IMPLEMENTED (app/social/ + top5.py social)
   (channel offset required), videos.list statistics, Analytics API metrics.
 - instagram.py: Graph API v27.0 REELS container -> wait -> media_publish,
   permalink and insights. Two paths: a resumable upload of the reviewed local
-  export to rupload.facebook.com (default, so the exact reviewed bytes are
-  posted) or a public HTTPS --video-url that Meta pulls. A local path is never
-  passed off as video_url, and insights resolve the Reel shortcode to the
-  numeric media id through /{ig-user-id}/media.
+  export to rupload.facebook.com (default) or a public HTTPS --video-url that
+  Meta pulls. A local path is never passed off as video_url, and insights
+  resolve the Reel shortcode to the numeric media id through
+  /{ig-user-id}/media.
+- delivery.py: Meta's resumable ingest gives one request a fixed processing
+  budget. A 1080x1920 export longer than about 45 seconds fails with
+  ProcessingFailedError / FILE_NOT_FOUND even at a tiny bitrate, and the
+  failed container stores 0 bytes, so retrying the same container cannot work.
+  For those masters the CLI derives a 720x1280 H.264 copy at 1.8 Mbps, checks
+  that its duration matches the master within 1.5 s, and records both hashes
+  in instagram-source.json. The reviewed master, its review hashes and the
+  YouTube upload are never modified. The ingest error is also intermittent on
+  files that do fit, so upload_with_retry opens a fresh container up to three
+  times; a non-retriable platform error is surfaced immediately.
 - perf.py: append-only sample store in data/social-performance.json. One
   sample is a snapshot, two are measured growth. A counter the platform did
   not return stays absent; negative/NaN/unknown metrics are refused.
@@ -102,9 +112,11 @@ video matches.
 
 KNOWN LIMITS (kept visible)
 - Instagram has no native schedule: run the command at the target time.
-- Resumable upload posts the exact local review hash and records it. The
-  hosted --video-url path cannot prove the remote file is the same bytes as the
-  local export, so host exactly the reviewed file if you use it.
+- Resumable upload records the exact bytes it sent. For masters that exceed the
+  ingest budget that is the derived 720x1280 copy, not the reviewed master; the
+  receipt keeps master_sha256 and variant_sha256 so the difference is explicit.
+  The hosted --video-url path cannot prove the remote file is the same bytes as
+  the local export, so host exactly the reviewed file if you use it.
 - Instagram API publishing is capped at 100 posts per rolling 24 hours.
 - The stored Instagram token lasts about 60 days; `instagram-refresh` extends
   it. An expired token needs `instagram-login` again.

@@ -7,9 +7,33 @@
     "version": {"const": 1},
     "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,100}$"},
     "theme": {"type": "string", "description": "An ID from top5/settings.json"},
-    "title": {"type": "string", "description": "Second title line, e.g. GTA 6 NPC ROASTS; TOP 5 is automatic."},
+    "content_type": {"enum": ["top5", "five_things"], "description": "Defaults to top5. five_things uses the reference creator's listicle format and requires the listicle block."},
+    "title": {"type": "string", "description": "Second title line, e.g. GTA 6 NPC ROASTS; TOP 5 is automatic. For five_things the title is the topic, e.g. 5 THINGS I LEARNED."},
     "caption_hook": {"type": "string"},
-    "opening_narration": {"type": "string", "description": "Short whole-video theme introduction, spoken before the first clip description in the same voice track; must finish before that clip's payoff."},
+    "opening_narration": {"type": "string", "description": "Optional legacy whole-video introduction. Top 5 and five_things derive their cold-open line from the title/listicle block instead."},
+    "listicle": {
+      "type": "object",
+      "description": "Required when content_type is five_things.",
+      "required": ["opening_line", "cold_open"],
+      "properties": {
+        "opening_line": {"type": "string", "description": "Reference line starting 'In GTA 6', containing 'spoil' and 'five things'."},
+        "cold_open": {
+          "type": "object",
+          "required": ["source", "cuts", "gunshot", "observation"],
+          "properties": {
+            "source": {"type": "string", "description": "An inspected source id in this episode."},
+            "cuts": {"type": "array", "minItems": 1, "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "description": "2–3 total seconds of the real shot."},
+            "gunshot": {"const": true, "description": "Only true after observing an actual firearm discharge in these frames/audio."},
+            "observation": {"type": "string", "description": "What was actually seen, e.g. muzzle flash at 10.8s."},
+            "focus": {"type": "number", "minimum": 0, "maximum": 100},
+            "framing": {"enum": ["cover", "contain"]},
+            "layout": {"enum": ["split", "full"]},
+            "crop": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}},
+            "face_crop": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}}
+          }
+        }
+      }
+    },
     "selection_mode": {"enum": ["discovery", "user_supplied"], "description": "User-supplied requires the actual selection_instruction plus explicit user overrides on all supplied sources. Never claim cross-platform research for these supplied-URL edits."},
     "selection_instruction": {"type": "string"},
     "publish_title": {"type": "string", "maxLength": 100},
@@ -38,7 +62,7 @@
     },
     "moments": {
       "type": "array", "minItems": 5, "maxItems": 5,
-      "description": "Exactly five, in rank order 5,4,3,2,1. Enforced by top5.py validate.",
+      "description": "Exactly five. Ranked Top 5 uses 5,4,3,2,1; the five_things listicle uses 1,2,3,4,5. Enforced by top5.py validate.",
       "items": {
         "type": "object",
         "required": ["rank", "name", "source", "event_key", "start", "end", "narration", "payoff_window", "theme_fit", "inspection", "visual_observation", "quality"],

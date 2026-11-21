@@ -19,9 +19,14 @@ generated footage, undated results and silent sources. Verify GTA 6 from frames,
 not the upload title. Every streamer clip uses a top-half facecam / bottom-half
 gameplay split; gameplay-only clips keep a properly framed full-frame view.
 
-Each research pass supports two content types: the ranked Top 5 and one standalone
-30–60 second best moment from the same sources. Use `top5.py clips new BATCH
---request "..." --single` for the single best cut.
+Each research pass supports three content types: the ranked Top 5, one standalone
+45–90 second best moment from the same sources (`top5.py clips new BATCH
+--request "..." --single`), and the reference creator's five-things listicle
+(`top5.py new --theme five-things`). Every format opens on 2–3 seconds of the
+event's own payoff with original audio and lands the narrator line inside those
+3 seconds. Top 5 says "Top 5 GTA 6 TOPIC moments." and colours only TOPIC red.
+The listicle needs observed real gunfire recorded in `listicle.cold_open`; never
+fake the gunshot, and leave the episode blocked when that footage is absent.
 
 Use Y: for production files, caches and render intermediates. Do not install paid
 services or export browser credentials. Publication needs the user's current request

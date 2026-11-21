@@ -3,6 +3,7 @@ import argparse,json,sys,re
 from pathlib import Path
 from top5_engine import ROOT,read,write,now,digest,runtime_environment,probe,lock,history,check_source_policy
 from editor import render,run
+import style_reference
 
 RUNS=ROOT/'outputs/clips'
 
@@ -27,7 +28,7 @@ def new_batch(ident,request,publish=False,target=5):
     if target not in (1,5):raise ValueError('Use one standalone best clip or a five-clip batch')
     mode='single_best' if target==1 else 'single_clip_batch'
     write(p/'batch.json',{'version':1,'id':ident,'mode':mode,'target_count':target,'request':request,'created_at':now(),'publication_authorization':{'requested_by':'user','scope':request} if publish else {},'sources':[],'clips':[]})
-    write(p/'state.json',{'status':'researching','target_clips':target,'target_posts':2*target if publish else 0,'next_action':'Inspect the actual original stream/gameplay footage and select '+(('the single strongest 30–60 second moment') if target==1 else 'five distinct events')+'.'});return str(p)
+    write(p/'state.json',{'status':'researching','target_clips':target,'target_posts':2*target if publish else 0,'next_action':'Inspect the actual original stream/gameplay footage and select '+(('the single strongest 45–90 second moment') if target==1 else 'five distinct 45–90 second events')+'.'});return str(p)
 
 def inspect_source(p,source_id):
     import cv2,numpy as np
@@ -62,7 +63,7 @@ def validate(p,clip_id=None):
     if mode not in ('single_clip_batch','single_best'):raise ValueError('Unknown clip mode')
     if int(d.get('target_count',expected))!=expected:raise ValueError('Mode and target count disagree')
     clips=d.get('clips',[])
-    if len(clips)!=expected:raise ValueError(('Select exactly one 30–60 second best moment' if expected==1 else 'Select exactly five distinct events')+'; unfinished work remains visible')
+    if len(clips)!=expected:raise ValueError(('Select exactly one 45–90 second best moment' if expected==1 else 'Select exactly five distinct events')+'; unfinished work remains visible')
     if len({c['id'] for c in clips})!=expected or len({c['event_key'] for c in clips})!=expected:raise ValueError('Batch IDs/events must be distinct')
     prior=historical_events(history()['episodes'],d['id'])
     sources={s['id']:s for s in d.get('sources',[])}
@@ -82,9 +83,12 @@ def validate(p,clip_id=None):
         cuts=c.get('cuts') or [[c['start'],c['end']]]
         if any(not 0<=a<b<=s['duration']+.05 for a,b in cuts):raise ValueError('Invalid source trim')
         length=sum(b-a for a,b in cuts)
-        low,high=config.get('single_clip_seconds',[30,60])
-        if not low<=length<=high:raise ValueError(f'Standalone clip must be {low}–{high} seconds with setup/payoff')
-        if not c.get('narration','').strip() or len(c['narration'].split())>18:raise ValueError('Use a brief concrete opening narration')
+        low,high=config.get('single_clip_seconds',[45,90])
+        hook=style_reference.cold_open_window({**c,'rank':1},style_reference.OPENING_SECONDS)
+        hook_seconds=hook[1]-hook[0]
+        total=length+hook_seconds
+        if not low<=total<=high:raise ValueError(f'Standalone video must run {low}–{high} seconds including its cold open; this edit is {total:.1f}s')
+        if not c.get('narration','').strip() or len(c['narration'].split())>12:raise ValueError('Opening summary must be 12 words or fewer so it lands inside the 3 second hook; the voice usually needs 6–8')
         a,b=c['payoff_window']
         if not 0<=a<b<=length:raise ValueError('Define payoff relative to edited clip')
         if not c.get('visual_observation') or not c.get('setup') or not c.get('payoff'):raise ValueError('Record actual observed setup and consequence')
@@ -106,6 +110,15 @@ def manifest_hash(p,c):
     d=read(p/'batch.json');s=next(s for s in d['sources'] if s['id']==c['source'])
     return hashlib.sha256(json.dumps({'clip':c,'source':s,'style':read(ROOT/'house-style.json')},sort_keys=True).encode()).hexdigest()
 
+def standalone_config(c):
+    """Hook-first config shared by the CLI build and the style preview."""
+    hook=style_reference.cold_open_window({**c,'rank':1},style_reference.OPENING_SECONDS)
+    cold={'source':c['source'],'cuts':[hook],'narration':c['narration'],'narration_offset':.06,
+          'focus':c.get('focus',50),'framing':c.get('framing','cover')}
+    for key in ('layout','crop','face_crop'):
+        if c.get(key) is not None:cold[key]=c[key]
+    return {'brand_kicker':'GTA 6','narration_mode':'opening_only','cold_open':cold}
+
 def build(p,clip_id):
     validate(p,clip_id);d=read(p/'batch.json');c=next(c for c in d['clips'] if c['id']==clip_id);s=next(s for s in d['sources'] if s['id']==c['source']);q=clip_folder(p,clip_id);project=q/'project';q.mkdir(parents=True,exist_ok=True)
     prior=read(q/'state.json') if (q/'state.json').exists() else {}
@@ -116,9 +129,15 @@ def build(p,clip_id):
     try:
         from composition import build_single
         m={**c,'rank':1,'name':c['title'],'focus':c.get('focus',50),'framing':c.get('framing','cover'),'narration_offset':.06}
-        build_single(project,m,s,config={'brand_kicker':'GTA 6'},title=c['title'])
-        plan=read(project/'edit-plan.json');voice=plan['moments'][0];a,b=c['payoff_window'];start=voice['narration_offset'];end=start+voice['narration_duration']
-        if max(a,start)<min(b,end):raise ValueError('Narration overlaps native payoff; shorten words or retain setup')
+        build_single(project,m,s,config=standalone_config(c),title=c['title'])
+        plan=read(project/'edit-plan.json')
+        opener=plan['moments'][0]
+        if opener.get('cold_open') and opener['narration_offset']+opener['narration_duration']>opener['duration']+.05:
+            raise ValueError('Opening summary does not land inside the cold open; shorten it')
+        voice=plan['moments'][-1];a,b=c['payoff_window'];start=voice['narration_offset'];end=start+voice['narration_duration']
+        if voice.get('narration_present') and max(a,start)<min(b,end):raise ValueError('Narration overlaps native payoff; shorten words or retain setup')
+        low,high=read(ROOT/'top5'/'settings.json').get('single_clip_seconds',[45,90])
+        if not low<=plan['duration']<=high:raise ValueError(f'Rendered standalone is {plan["duration"]:.1f}s; it must run {low}–{high}s including the cold open')
         tags='#GTA6 #GamingClips'
         performer=re.sub(r'[^A-Za-z0-9]','',(s.get('performer') or s['creator']).split('/')[0])
         if performer:tags='#GTA6 #'+performer+' #GamingClips'
@@ -166,7 +185,7 @@ def record(p,clip_id,platform,url,account,evidence,verification=None):
     return status(p)
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['new','inspect','status','validate','build','review','record-publish']);parser.add_argument('batch');parser.add_argument('--request');parser.add_argument('--publish-authorized',action='store_true');parser.add_argument('--single',action='store_true',help='One standalone 30–60 second best moment instead of a five-clip batch');parser.add_argument('--source');parser.add_argument('--clip');parser.add_argument('--file');parser.add_argument('--platform',choices=['youtube','instagram']);parser.add_argument('--url');parser.add_argument('--account');parser.add_argument('--evidence');a=parser.parse_args();runtime_environment()
+    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['new','inspect','status','validate','build','review','record-publish']);parser.add_argument('batch');parser.add_argument('--request');parser.add_argument('--publish-authorized',action='store_true');parser.add_argument('--single',action='store_true',help='One standalone 45–90 second best moment instead of a five-clip batch');parser.add_argument('--source');parser.add_argument('--clip');parser.add_argument('--file');parser.add_argument('--platform',choices=['youtube','instagram']);parser.add_argument('--url');parser.add_argument('--account');parser.add_argument('--evidence');a=parser.parse_args();runtime_environment()
     if a.command=='new':print(new_batch(a.batch,a.request,a.publish_authorized,1 if a.single else 5));return
     p=folder(a.batch)
     result=inspect_source(p,a.source) if a.command=='inspect' else status(p) if a.command=='status' else validate(p,a.clip) if a.command=='validate' else build(p,a.clip) if a.command=='build' else review(p,a.clip,a.file) if a.command=='review' else record(p,a.clip,a.platform,a.url,a.account,a.evidence)

@@ -9,7 +9,8 @@ FILES=['START HERE.txt','AI HANDOFF.txt','AGENTS.md','Run Top 5.cmd','top5.py','
        'package.json','package-lock.json','requirements-top5-lock.txt',
        'top5/AI_START_HERE.txt','top5/README.txt','top5/PUBLISHING.txt','top5/SOCIAL-AUTOMATION.txt',
        'top5/social-credentials.example.json','top5/settings.json',
-       'top5/episode.schema.json','top5/runtime-lock.json','top5/research-settings.json']
+       'top5/episode.schema.json','top5/runtime-lock.json','top5/research-settings.json',
+       'assets/archivo-black.ttf','assets/archivo-black-OFL.txt']
 
 def main():
     files=[ROOT/name for name in FILES]
