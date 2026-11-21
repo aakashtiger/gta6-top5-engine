@@ -1,0 +1,33 @@
+{
+  "traction": {
+    "min_sample_minutes": 30,
+    "max_sample_hours": 48,
+    "max_metric_age_hours": 6,
+    "video": {
+      "high_reach": 25000,
+      "early_reach": 1000,
+      "min_average_per_hour": 500,
+      "min_growth_per_hour": 100
+    },
+    "likes": {
+      "high_reach": 5000,
+      "early_reach": 300,
+      "min_average_per_hour": 100,
+      "min_growth_per_hour": 20
+    },
+    "reddit": {
+      "high_score": 500,
+      "high_comments": 100,
+      "early_score": 50,
+      "min_comments": 5,
+      "min_average_per_hour": 20,
+      "min_growth_per_hour": 5
+    },
+    "twitch": {
+      "high_reach": 5000,
+      "early_reach": 500,
+      "min_average_per_hour": 20,
+      "min_growth_per_hour": 5
+    }
+  }
+}

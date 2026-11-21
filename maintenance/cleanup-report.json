@@ -1,0 +1,19 @@
+{
+  "completed_at": "2026-11-19T00:28:21.042670+05:30",
+  "removed_bytes": 3927505071,
+  "old_items_removed": 85,
+  "holding_folder_removed": true,
+  "tests_passed": 51,
+  "launcher_check": "passed",
+  "runtime_doctor": "passed",
+  "hyperframes_check": "passed",
+  "relocated_audio_check": "passed",
+  "published_video_hash_unchanged": true,
+  "published_source_clips_preserved": 5,
+  "history_and_current_episode_preserved": true,
+  "start_here": "Y:\\GTA6\\START HERE.txt",
+  "launcher": "Y:\\GTA6\\Run Top 5.cmd",
+  "handoff": "Y:\\GTA6\\AI HANDOFF.txt",
+  "current_episode": "Y:\\GTA6\\outputs\\top5\\20261118-233957-106080-crazy",
+  "ai_kit": "Y:\\GTA6\\exports\\Top5 AI Workflow.zip"
+}

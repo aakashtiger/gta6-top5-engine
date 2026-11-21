@@ -1,0 +1,42 @@
+[
+  {
+    "path": ".render-temp",
+    "bytes": 1854819666,
+    "files": 16125
+  },
+  {
+    "path": ".hyperframes-cache",
+    "bytes": 300970464,
+    "files": 555
+  },
+  {
+    "path": "outputs",
+    "bytes": 1859405018,
+    "files": 1036
+  },
+  {
+    "path": "media",
+    "bytes": 2582120,
+    "files": 16
+  },
+  {
+    "path": "build-tests",
+    "bytes": 75136673,
+    "files": 38
+  },
+  {
+    "path": "editor-template",
+    "bytes": 18242,
+    "files": 6
+  },
+  {
+    "path": "data",
+    "bytes": 12599105,
+    "files": 26
+  },
+  {
+    "path": "queue",
+    "bytes": 1200,
+    "files": 1
+  }
+]

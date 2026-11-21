@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "title": {
+    "alignment": "center",
+    "first_line": "TOP {count}",
+    "first_fill": "#050505",
+    "first_stroke": "#ff202f",
+    "second_line": "GTA 6 CRAZY MOMENTS",
+    "second_fill": "#ff202f",
+    "second_stroke": "#050505",
+    "boundary": true,
+    "panel_fill": "transparent",
+    "top_px": 38
+  },
+  "checklist": {
+    "placement": "top-left over the moving footage",
+    "complete_each_moment": true,
+    "background": "transparent",
+    "border": false,
+    "top_px": 325
+  },
+  "voice": {
+    "name": "af_heart",
+    "speed": 1.04,
+    "pitch_ratio": 1.0,
+    "highpass_hz": 160,
+    "low_mid_cut_db": -5,
+    "presence_db": 3,
+    "target_lufs": -13
+  },
+  "audio": {
+    "source_required": true,
+    "source_target_lufs": -14,
+    "intro_game_gain": 0.12,
+    "payoff_game_gain": 0.95,
+    "max_quiet_fraction": 0.15,
+    "quiet_floor_db": -40,
+    "export_peak_limiter": 0.72
+  },
+  "selection": {
+    "version": 2,
+    "minimum_score": 21,
+    "minimum_surprise": 4,
+    "minimum_novelty": 4,
+    "maximum_same_event_type": 2,
+    "maximum_same_source": 1,
+    "no_routine_driving": true,
+    "no_generic_crash_filler": true,
+    "required_top5_count": 5
+  },
+  "publishing_enabled": false,
+  "layouts": {
+    "streamer": "split",
+    "streamer_description": "Streamer facecam on the top half, gameplay on the bottom half; never a tiny corner cam.",
+    "gameplay": "full",
+    "gameplay_description": "Gameplay-only captures stay full-frame with the action subject centred and unclipped."
+  },
+  "content_types": [
+    {"id": "top5", "format": "Five distinct ranked primary-capture moments, 35–60 seconds total."},
+    {"id": "single_best", "format": "One standalone 30–60 second cut of the strongest moment from the same research pass."}
+  ],
+  "opening_narration": {
+    "required": true,
+    "placement": "start of every video, including edits of supplied compilations",
+    "voice": "use the approved voice settings",
+    "content": "short spoken introduction accurately naming this compilation theme",
+    "mix": "duck original audio only while narration speaks, then restore native sound; finish before the first payoff"
+  },
+  "clip_narration": {
+    "required": true,
+    "placement": "beginning of each of the five clips",
+    "content": "brief concrete description of the event actually visible in that clip, with matching rank",
+    "mix": "native audio remains underneath and returns to the foreground before payoff"
+  },
+  "instagram_upload": {
+    "crop": "9:16",
+    "explicit_crop_selection_required": true,
+    "reject_default_square": true,
+    "verify_full_title_checklist_and_credit": true,
+    "sound_on": true,
+    "automatic_captions": true
+  }
+}

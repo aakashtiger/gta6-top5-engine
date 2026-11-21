@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "voice": {
+    "name": "af_heart",
+    "speed": 1.04,
+    "pitch_ratio": 1.0,
+    "highpass_hz": 160,
+    "low_mid_cut_db": -5,
+    "presence_db": 3,
+    "target_lufs": -13
+  },
+  "seconds": 3.0964375,
+  "expected": "Number five. The unexpected moment starts now.",
+  "recognized": "Number 5. The unexpected moment starts now.",
+  "word_match": 1.0,
+  "sound": {
+    "passed": true,
+    "quiet_fraction": 0.0,
+    "mono_fold_down_loss_db": 0.0,
+    "median_half_second_rms_db": -16.0340719708408,
+    "quietest_half_second_rms_db": -27.821994801145777,
+    "peak": 0.794342041015625,
+    "duration": 3.0964375,
+    "window_db": [
+      -15.340399447653057,
+      -23.72890130480917,
+      -15.293075320012452,
+      -15.37404019951871,
+      -16.694103742162888,
+      -27.821994801145777
+    ]
+  },
+  "file": "Y:\\GTA6\\diagnostics\\runtime\\narration.wav",
+  "note": "Synthetic runtime diagnostic, not game footage or a publishable episode."
+}

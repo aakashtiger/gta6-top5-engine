@@ -1,0 +1,13 @@
+.venv/
+secrets/
+__pycache__/
+media/
+*.log
+node_modules/
+models/
+.render-temp/
+.hyperframes-cache/
+data/
+outputs/
+runtime-bin/
+vendor/**/.env

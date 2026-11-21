@@ -1,0 +1,90 @@
+[
+  {
+    "from": "collectors.py",
+    "to": "app/collectors.py"
+  },
+  {
+    "from": "reddit_adapter.py",
+    "to": "app/reddit_adapter.py"
+  },
+  {
+    "from": "traction.py",
+    "to": "app/traction.py"
+  },
+  {
+    "from": "moment_quality.py",
+    "to": "app/moment_quality.py"
+  },
+  {
+    "from": "media_tools.py",
+    "to": "app/media_tools.py"
+  },
+  {
+    "from": "audio_quality.py",
+    "to": "app/audio_quality.py"
+  },
+  {
+    "from": "speech_evidence.py",
+    "to": "app/speech_evidence.py"
+  },
+  {
+    "from": "whisper_runtime.py",
+    "to": "app/whisper_runtime.py"
+  },
+  {
+    "from": "voice_runtime.py",
+    "to": "app/voice_runtime.py"
+  },
+  {
+    "from": "source_audio_level.py",
+    "to": "app/source_audio_level.py"
+  },
+  {
+    "from": "editor.py",
+    "to": "app/editor.py"
+  },
+  {
+    "from": "top5.py",
+    "to": "app/top5_engine.py"
+  },
+  {
+    "from": "top5_studio.py",
+    "to": "app/studio.py"
+  },
+  {
+    "from": "top5_runtime_check.py",
+    "to": "app/runtime_check.py"
+  },
+  {
+    "from": "make_top5_kit.py",
+    "to": "app/package_kit.py"
+  },
+  {
+    "from": "build_chaos_compilation.py",
+    "to": "app/composition.py"
+  },
+  {
+    "from": "audit_chaos_audio.py",
+    "to": "app/audit_audio.py"
+  },
+  {
+    "from": "local_ai.py",
+    "to": "app/local_tts.py"
+  },
+  {
+    "from": "outputs/top5-flirting",
+    "to": "outputs/published/2026-11-18-flirting"
+  },
+  {
+    "from": "outputs/top5-runtime-check",
+    "to": "diagnostics/runtime"
+  },
+  {
+    "from": "log.jsonl",
+    "to": "data/legacy-publication-record.jsonl"
+  },
+  {
+    "from": "Top5 AI Workflow.zip",
+    "to": "exports/Top5 AI Workflow.zip"
+  }
+]

@@ -1,0 +1,8 @@
+Open Y:\GTA6 as your workspace. Read START HERE.txt, top5\AI_START_HERE.txt and top5\README.txt.
+Run .venv\Scripts\python.exe top5.py brief, then resume the active episode.
+If none exists, run .venv\Scripts\python.exe top5.py new.
+Follow that complete workflow to make the next Top 5 episode. Use a different
+appropriate theme and five fresh, distinct, inspected moments. Keep the approved
+template, bright local narration and original sound. Do not ask me to repeat setup.
+Export and review by default; publish to both accounts only when I request it.
+Read disk state rather than relying on any previous chat. Operate the tools yourself.

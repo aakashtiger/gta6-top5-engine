@@ -1,0 +1,16 @@
+{
+  "published_mp4_unchanged": true,
+  "missing_required_audio_assets": [],
+  "published_source_count": 5,
+  "history_count_unchanged": true,
+  "current_history_preserved": true,
+  "active_episode_preserved": true,
+  "verified_youtube_url": "https://www.youtube.com/shorts/QwHtGeo9SAg",
+  "verified_instagram_url": "https://www.instagram.com/reel/Df48ISihc1d/",
+  "tests_passed": 51,
+  "launcher_smoke_test_passed": true,
+  "runtime_doctor_passed": true,
+  "hyperframes_project_check_passed": true,
+  "relocated_final_audio_check_passed": true,
+  "holding_bytes": 3927505071
+}

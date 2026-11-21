@@ -1,0 +1,342 @@
+[
+  {
+    "from": "Y:\\GTA6\\acquire_chaos.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\acquire_chaos.py"
+  },
+  {
+    "from": "Y:\\GTA6\\acquire_flirting.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\acquire_flirting.py"
+  },
+  {
+    "from": "Y:\\GTA6\\acquire_test_sources.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\acquire_test_sources.py"
+  },
+  {
+    "from": "Y:\\GTA6\\acquire_wild.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\acquire_wild.py"
+  },
+  {
+    "from": "Y:\\GTA6\\Build 5 private tests.cmd",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\Build 5 private tests.cmd"
+  },
+  {
+    "from": "Y:\\GTA6\\build_flirting.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\build_flirting.py"
+  },
+  {
+    "from": "Y:\\GTA6\\build_private_tests.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\build_private_tests.py"
+  },
+  {
+    "from": "Y:\\GTA6\\build_wild_v2.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\build_wild_v2.py"
+  },
+  {
+    "from": "Y:\\GTA6\\config.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\config.json"
+  },
+  {
+    "from": "Y:\\GTA6\\inspect_new_flirting.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\inspect_new_flirting.py"
+  },
+  {
+    "from": "Y:\\GTA6\\learning.md",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\learning.md"
+  },
+  {
+    "from": "Y:\\GTA6\\media-library.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\media-library.json"
+  },
+  {
+    "from": "Y:\\GTA6\\OPERATIONS.md",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\OPERATIONS.md"
+  },
+  {
+    "from": "Y:\\GTA6\\pipeline.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\pipeline.py"
+  },
+  {
+    "from": "Y:\\GTA6\\private_test_sources.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\private_test_sources.json"
+  },
+  {
+    "from": "Y:\\GTA6\\probe_integrations.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\probe_integrations.py"
+  },
+  {
+    "from": "Y:\\GTA6\\publication-review.jpg",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\publication-review.jpg"
+  },
+  {
+    "from": "Y:\\GTA6\\qa_private_batch.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\qa_private_batch.py"
+  },
+  {
+    "from": "Y:\\GTA6\\refresh_flirting_audio.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\refresh_flirting_audio.py"
+  },
+  {
+    "from": "Y:\\GTA6\\requirements-workflow.txt",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\requirements-workflow.txt"
+  },
+  {
+    "from": "Y:\\GTA6\\research_flirting.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\research_flirting.py"
+  },
+  {
+    "from": "Y:\\GTA6\\Run GTA6 Studio.cmd",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\Run GTA6 Studio.cmd"
+  },
+  {
+    "from": "Y:\\GTA6\\run-workflow.cmd",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\run-workflow.cmd"
+  },
+  {
+    "from": "Y:\\GTA6\\scoreboard.csv",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\scoreboard.csv"
+  },
+  {
+    "from": "Y:\\GTA6\\smoke_runtime.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\smoke_runtime.py"
+  },
+  {
+    "from": "Y:\\GTA6\\source-permissions.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\source-permissions.json"
+  },
+  {
+    "from": "Y:\\GTA6\\speak.ps1",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\speak.ps1"
+  },
+  {
+    "from": "Y:\\GTA6\\studio-preview.png",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\studio-preview.png"
+  },
+  {
+    "from": "Y:\\GTA6\\studio.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\studio.py"
+  },
+  {
+    "from": "Y:\\GTA6\\workflow.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\workflow.json"
+  },
+  {
+    "from": "Y:\\GTA6\\workflow.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\workflow.py"
+  },
+  {
+    "from": "Y:\\GTA6\\WORKFLOW.md",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\WORKFLOW.md"
+  },
+  {
+    "from": "Y:\\GTA6\\tests\\test_workflow.py",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\tests\\test_workflow.py"
+  },
+  {
+    "from": "Y:\\GTA6\\build-tests",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\build-tests"
+  },
+  {
+    "from": "Y:\\GTA6\\editor-template",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\editor-template"
+  },
+  {
+    "from": "Y:\\GTA6\\media",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\media"
+  },
+  {
+    "from": "Y:\\GTA6\\queue",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\queue"
+  },
+  {
+    "from": "Y:\\GTA6\\top5\\archive",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\top5\\archive"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\developer-smoke-test",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\developer-smoke-test"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\private-tests-2026-11-18",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\private-tests-2026-11-18"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\top5-chaos-review",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\top5-chaos-review"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\top5-wild-v2",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\top5-wild-v2"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\integration-probes",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\integration-probes"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\metadata",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\metadata"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\catalog.sqlite",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\catalog.sqlite"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\chaos-research.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\chaos-research.json"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\doctor.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\doctor.json"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\run.lock",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\run.lock"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\status.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\status.json"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\workflow.log",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\workflow.log"
+  },
+  {
+    "from": "Y:\\GTA6\\data\\x-private-test-research.json",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\data\\x-private-test-research.json"
+  },
+  {
+    "from": "Y:\\GTA6\\models\\voice-test.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\models\\voice-test.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\models\\vision-download.log",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\models\\vision-download.log"
+  },
+  {
+    "from": "Y:\\GTA6\\.render-temp\\hyperframes-extract-cache-u",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\.render-temp\\hyperframes-extract-cache-u"
+  },
+  {
+    "from": "Y:\\GTA6\\.render-temp\\recovered-c-drive-extract-cache",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\.render-temp\\recovered-c-drive-extract-cache"
+  },
+  {
+    "from": "Y:\\GTA6\\.render-temp\\node-compile-cache",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\.render-temp\\node-compile-cache"
+  },
+  {
+    "from": "Y:\\GTA6\\models\\kokoro-runtime.onnx",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\models\\kokoro-runtime.onnx"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\baited",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\baited"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\ig-radio",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\ig-radio"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\jason-rizz",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\jason-rizz"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\kai-radio",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\kai-radio"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\lap-no",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\lap-no"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\rejected",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\rejected"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\user-last",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\user-last"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\yt-couple",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\yt-couple"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\yt-first",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\yt-first"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\research\\yt-romance",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\research\\yt-romance"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\1-source-cuts.mkv",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\1-source-cuts.mkv"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\2-source-cuts.mkv",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\2-source-cuts.mkv"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\1-voice-raw.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\1-voice-raw.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\2-voice-raw.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\2-voice-raw.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\3-voice-raw.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\3-voice-raw.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\4-voice-raw.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\4-voice-raw.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\assets\\5-voice-raw.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\assets\\5-voice-raw.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\approved-before-swap.mp4",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\approved-before-swap.mp4"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\final-mix-source.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\final-mix-source.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\finished-mix-review.wav",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\finished-mix-review.wav"
+  },
+  {
+    "from": "Y:\\GTA6\\outputs\\published\\2026-11-18-flirting\\project\\.hyperframes",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\outputs\\published\\2026-11-18-flirting\\project\\.hyperframes"
+  },
+  {
+    "from": "Y:\\GTA6\\diagnostics\\runtime\\download-instagram",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\diagnostics\\runtime\\download-instagram"
+  },
+  {
+    "from": "Y:\\GTA6\\diagnostics\\runtime\\download-reddit",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\diagnostics\\runtime\\download-reddit"
+  },
+  {
+    "from": "Y:\\GTA6\\diagnostics\\runtime\\download-x",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\diagnostics\\runtime\\download-x"
+  },
+  {
+    "from": "Y:\\GTA6\\diagnostics\\runtime\\download-youtube",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\diagnostics\\runtime\\download-youtube"
+  },
+  {
+    "from": "Y:\\GTA6\\__pycache__",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\__pycache__"
+  },
+  {
+    "from": "Y:\\GTA6\\app\\__pycache__",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\app\\__pycache__"
+  },
+  {
+    "from": "Y:\\GTA6\\tests\\__pycache__",
+    "to": "Y:\\GTA6\\maintenance\\cleanup-holding\\tests\\__pycache__"
+  }
+]

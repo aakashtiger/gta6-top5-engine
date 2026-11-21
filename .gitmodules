@@ -1,0 +1,3 @@
+﻿[submodule "vendor/reddit-universal-scraper"]
+	path = vendor/reddit-universal-scraper
+	url = https://github.com/ksanjeev284/reddit-universal-scraper.git

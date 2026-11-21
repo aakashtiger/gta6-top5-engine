@@ -1,0 +1,35 @@
+{
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python_executable": "Y:\\GTA6\\.venv\\Scripts\\python.exe",
+  "packages": {
+    "numpy": "2.1.2",
+    "soundfile": "0.14.0",
+    "kokoro-onnx": "0.6.1",
+    "openai-whisper": "20250625",
+    "torch": "2.10.0+cu130",
+    "Pillow": "11.3.0",
+    "requests": "2.34.2",
+    "feedparser": "6.0.14",
+    "beautifulsoup4": "4.15.0",
+    "instaloader": "4.16",
+    "yt-dlp": "2026.10.26",
+    "imageio-ffmpeg": "0.6.0"
+  },
+  "hyperframes": "0.9.65",
+  "voice_settings": {
+    "name": "af_heart",
+    "speed": 1.04,
+    "pitch_ratio": 1.0,
+    "highpass_hz": 160,
+    "low_mid_cut_db": -5,
+    "presence_db": 3,
+    "target_lufs": -13
+  },
+  "model_files": [
+    "models/kokoro-v1.0.onnx",
+    "models/voices-v1.0.bin",
+    "models/whisper/base.en.pt"
+  ],
+  "note": "Reuse this installed Windows runtime from any capable AI client. Dependencies and model weights are not bundled into the AI handoff archive."
+}
