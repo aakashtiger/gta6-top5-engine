@@ -27,17 +27,55 @@ this tool without relicensing everything; the MIT ones either lack YouTube,
 require a paid provider, are archived, or are only clients for someone else's
 hosted service.
 
-Plan: a thin Python layer over the official APIs, in app/social/
-- youtube.py: Data API v3 videos.insert; status.publishAt for scheduled public
-  release; videos.list?part=statistics and the YouTube Analytics API for views,
-  watch time and retention. OAuth refresh token for the channel.
-- instagram.py: Graph API content publishing (create container, then publish)
-  and /{ig-media-id}/insights for views, reach, likes, comments, shares, saves.
-  The Graph API has no native schedule, so the CLI holds the target time and
-  publishes when due.
-- perf.py: append one sample per post per run (timestamp + raw counters) to the
-  same record that holds the publication receipt. Two samples are growth; one
-  is a snapshot. Never fill a missing metric with a guess.
+IMPLEMENTED (app/social/ + top5.py social)
+- credentials.py: reads secrets/social.json (git-ignored) or the path in
+  GTA6_SOCIAL_CREDENTIALS. Never prints or stores secret values.
+  Template: top5/social-credentials.example.json.
+- api.py: JSON request helper with timeouts, bounded retries and explicit
+  HttpError. No silent fallback to another provider.
+- youtube.py: OAuth refresh, resumable videos.insert with status.publishAt
+  (channel offset required), videos.list statistics, Analytics API metrics.
+- instagram.py: Graph API REELS container -> wait -> media_publish, permalink
+  and insights. The Graph API cannot take a local file, so a public HTTPS URL
+  of the exact export is required; a local path is refused, never faked.
+- perf.py: append-only sample store in data/social-performance.json. One
+  sample is a snapshot, two are measured growth. A counter the platform did
+  not return stays absent; negative/NaN/unknown metrics are refused.
+- social_cli.py: commands below, wired as `top5.py social ...`.
+
+COMMANDS
+  .venv\Scripts\python.exe top5.py social doctor [--check]
+      credential readiness; --check proves the authorised channel/account.
+  .venv\Scripts\python.exe top5.py social check --episode ID
+      (or --batch B --clip C) reports whether the reviewed export may publish.
+  .venv\Scripts\python.exe top5.py social youtube-upload --episode ID \
+      --publish-at 2026-11-21T13:00:00+05:30 --authorized
+      Uploads the reviewed export; default privacy is private, so a private
+      upload needs --publish-at or an explicit --privacy public/unlisted.
+  .venv\Scripts\python.exe top5.py social instagram-publish --episode ID \
+      --video-url https://public-host/export.mp4 --authorized
+  .venv\Scripts\python.exe top5.py social sample --episode ID
+      Appends YouTube statistics/analytics and Instagram insights.
+  .venv\Scripts\python.exe top5.py social report --episode ID | --all
+
+GATES
+Publishing through the API uses the same review gate as the manual path: state
+must be ready, short.mp4 must match state.export_sha256, and both review files
+must pass for that exact hash. A platform already marked published is refused,
+so the CLI cannot create a duplicate. Receipts are written only from the real
+API response, which is saved next to the export; authorization is recorded from
+--authorized, not assumed. A missing receipt is not proof that nothing was
+posted: when a manual upload happened but its URL was not recorded, inspect the
+channel and record the real URL before running any API upload.
+
+KNOWN LIMITS (kept visible)
+- Instagram has no native schedule: run the command at the target time.
+- The Graph API pulls a URL, so this tool cannot prove the hosted file is the
+  same bytes as the local export. Host exactly the reviewed file.
+- YouTube Analytics can lag; statistics still record when analytics is denied.
+- There is no background daemon. `sample` and scheduled publishing are run by
+  the agent or the user; nothing pretends to have run on its own.
+- No thumbnails, comments, DMs, inboxes, AI writers or link-in-bio features.
 
 Reuse only the MIT code if a helper is genuinely needed, with attribution in
 vendor/README.md. Read AGPL projects for API coverage only, no code copying.
@@ -48,5 +86,6 @@ Credentials this needs, owned by the user, never committed:
 - Meta app with Instagram Graph API publishing + insights permissions for the
   professional account aakashtiger10
 
-Until those exist, publishing stays on the documented Studio/Instagram flow and
-the receipts in publication-receipt.json remain the source of truth.
+Until those exist, `social doctor` reports not ready and publishing stays on
+the documented Studio/Instagram flow; the receipts in publication-receipt.json
+remain the source of truth. Tests: tests/test_social.py.

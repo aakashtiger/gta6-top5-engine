@@ -205,6 +205,15 @@ Clip batches use: top5.py clips record-publish BATCH --clip ID --platform PLATFO
 current publication_authorization). Record one platform immediately before
 working on the other. Ready is not published.
 
+API PUBLISHING AND PERFORMANCE (only when credentials exist)
+top5.py social doctor shows readiness; top5.py social check EPISODE reports
+whether the reviewed export may publish. top5.py social youtube-upload and
+social instagram-publish use the user's own app credentials and write receipts
+from the real API response; they refuse a changed export or an already
+published platform. top5.py social sample appends raw counters, and
+top5.py social report shows measured growth. Read top5/SOCIAL-AUTOMATION.txt.
+Do not claim a post or a metric that the platform did not return.
+
 FINISH / HAND OFF
 Run top5.py brief again; it includes progress and the next concrete action.
 Report export/live links and remaining limitations accurately. Do not make the user

@@ -1,0 +1,223 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
+import social.api as api
+import social.credentials as credentials
+import social.instagram as instagram
+import social.perf as perf
+import social.youtube as youtube
+from social_cli import reviewed
+from top5_engine import digest, write
+
+
+def response(status=200, body=None, headers=None):
+    raw = json.dumps(body).encode() if body is not None else b''
+    return api.Response(status, headers or {}, raw)
+
+
+class YouTubeScheduling(unittest.TestCase):
+    def test_schedule_keeps_the_channel_offset(self):
+        self.assertEqual(youtube.publish_at('2026-11-21T13:00:00+05:30'), '2026-11-21T13:00:00+05:30')
+
+    def test_naive_or_bad_times_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'UTC offset'):
+            youtube.publish_at('2026-11-21T13:00:00')
+        with self.assertRaisesRegex(ValueError, 'ISO 8601'):
+            youtube.publish_at('tomorrow')
+
+    def test_scheduled_upload_must_start_private(self):
+        client = youtube.YouTube({'client_id': 'a', 'client_secret': 'b', 'refresh_token': 'c'})
+        with self.assertRaisesRegex(ValueError, 'must start private'):
+            client.upload('unused.mp4', 'Title', '', when='2026-11-21T13:00:00+05:30', privacy='public')
+
+
+class YouTubeUpload(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.video = Path(self.temp.name) / 'short.mp4'
+        self.video.write_bytes(b'video-bytes')
+        self.calls = []
+
+        def fake(method, url, **kwargs):
+            self.calls.append((method, url, kwargs))
+            if url == youtube.TOKEN_URL:
+                return response(body={'access_token': 'token', 'expires_in': 3600})
+            if method == 'POST' and url.startswith(youtube.UPLOAD):
+                return response(headers={'Location': 'https://upload.example/session'})
+            if method == 'PUT' and url == 'https://upload.example/session':
+                return response(201, {'id': 'gULUw2IVTvI'})
+            raise AssertionError(f'unexpected {method} {url}')
+
+        self.patch = patch('social.api.request', side_effect=fake)
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.temp.cleanup()
+
+    def test_upload_uses_resumable_session_and_private_schedule(self):
+        client = youtube.YouTube({'client_id': 'a', 'client_secret': 'b', 'refresh_token': 'c'})
+        result = client.upload(self.video, 'A title', 'description',
+                               tags=['GTA6', '#Shorts'], when='2026-11-21T13:00:00+05:30')
+        init = next(kwargs for method, url, kwargs in self.calls if method == 'POST' and url.startswith(youtube.UPLOAD))
+        metadata = init['json_body']
+        self.assertEqual(metadata['status'], {'privacyStatus': 'private',
+                                              'selfDeclaredMadeForKids': False,
+                                              'publishAt': '2026-11-21T13:00:00+05:30'})
+        self.assertEqual(metadata['snippet']['tags'], ['GTA6', 'Shorts'])
+        put = next(kwargs for method, url, kwargs in self.calls if method == 'PUT')
+        self.assertEqual(put['body'], b'video-bytes')
+        self.assertEqual(put['headers']['Content-Range'], 'bytes 0-10/11')
+        self.assertEqual(result['id'], 'gULUw2IVTvI')
+        self.assertEqual(result['url'], 'https://www.youtube.com/shorts/gULUw2IVTvI')
+
+
+class InstagramContract(unittest.TestCase):
+    def test_local_or_private_urls_are_refused(self):
+        for value in ('file:///C:/video.mp4', 'http://example.com/v.mp4',
+                      'https://localhost/v.mp4', 'https://192.168.1.9/v.mp4'):
+            with self.assertRaises(ValueError):
+                instagram.public_url(value)
+
+    def test_reel_container_publish_and_insights(self):
+        calls = []
+
+        def fake(method, url, **kwargs):
+            calls.append((method, url, kwargs))
+            if '/v23.0/123/media?' in url or url.endswith('/v23.0/123/media'):
+                return response(body={'id': 'container-1'})
+            if 'fields=status_code' in url:
+                return response(body={'status_code': 'FINISHED'})
+            if 'media_publish' in url:
+                return response(body={'id': 'media-9'})
+            if 'fields=permalink' in url:
+                return response(body={'permalink': 'https://www.instagram.com/reel/media-9/'})
+            if '/insights?' in url:
+                return response(body={'data': [
+                    {'name': 'views', 'total_value': {'value': 1200}},
+                    {'name': 'reach', 'values': [{'value': 900}]},
+                ]})
+            raise AssertionError(f'unexpected {method} {url}')
+
+        with patch('social.api.request', side_effect=fake):
+            client = instagram.Instagram({'access_token': 't', 'ig_user_id': '123'})
+            container = client.create_reel('https://cdn.example/v.mp4', 'caption')
+            self.assertEqual(container, 'container-1')
+            client.wait(container, timeout=1, interval=0)
+            media = client.publish(container)
+            self.assertEqual(media, 'media-9')
+            self.assertEqual(client.insights(media), {'views': 1200, 'reach': 900})
+        create = next(kwargs for method, url, kwargs in calls if url.endswith('/v23.0/123/media'))
+        self.assertEqual(create['json_body']['media_type'], 'REELS')
+
+
+class PerformanceStore(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / 'social-performance.json'
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_unknown_and_invalid_counters_are_refused(self):
+        with self.assertRaisesRegex(ValueError, 'Unsupported'):
+            perf.record('youtube', 'https://youtube.com/shorts/abc123', {'plays': 4}, 'test', path=self.path)
+        with self.assertRaisesRegex(ValueError, 'non-negative'):
+            perf.record('youtube', 'https://youtube.com/shorts/abc123', {'views': -1}, 'test', path=self.path)
+        with self.assertRaisesRegex(ValueError, 'non-negative'):
+            perf.record('youtube', 'https://youtube.com/shorts/abc123', {'views': float('nan')}, 'test', path=self.path)
+        with self.assertRaisesRegex(ValueError, 'No usable'):
+            perf.record('youtube', 'https://youtube.com/shorts/abc123', {'likes': None}, 'test', path=self.path)
+
+    def test_two_samples_measure_growth_and_none_stays_absent(self):
+        perf.record('youtube', 'https://youtube.com/shorts/abc123', {'views': 100, 'likes': 5},
+                    'test', observed_at='2026-11-21T10:00:00+05:30', path=self.path)
+        perf.record('youtube', 'https://youtube.com/shorts/abc123', {'views': 400, 'comments': 7},
+                    'test', observed_at='2026-11-21T12:00:00+05:30', path=self.path)
+        result = perf.growth('youtube', 'https://youtube.com/shorts/abc123', path=self.path)
+        self.assertEqual(result['state'], 'measured')
+        self.assertEqual(result['field'], 'views')
+        self.assertEqual(result['delta'], 300)
+        self.assertEqual(result['hours'], 2.0)
+        self.assertEqual(result['per_hour'], 150.0)
+        rows = perf.history('youtube', 'https://youtube.com/shorts/abc123', path=self.path)
+        self.assertNotIn('likes', rows[1])
+
+    def test_one_sample_is_only_a_snapshot(self):
+        perf.record('instagram', 'https://www.instagram.com/reel/abc/', {'views': 10}, 'test', path=self.path)
+        result = perf.growth('instagram', 'https://www.instagram.com/reel/abc/', path=self.path)
+        self.assertEqual(result['state'], 'snapshot')
+        self.assertNotIn('per_hour', result)
+
+
+class Credentials(unittest.TestCase):
+    def test_missing_file_reports_readiness_without_creating_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            missing = Path(folder) / 'social.json'
+            with patch.object(credentials, 'path', return_value=missing):
+                self.assertFalse(credentials.presence()['youtube']['ready'])
+                with self.assertRaisesRegex(ValueError, 'No social credentials'):
+                    credentials.platform('youtube')
+            self.assertFalse(missing.exists())
+
+    def test_incomplete_block_names_the_missing_field(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / 'social.json'
+            file.write_text(json.dumps({'youtube': {'client_id': 'a', 'client_secret': 'b'}}))
+            with patch.object(credentials, 'path', return_value=file):
+                with self.assertRaisesRegex(ValueError, 'refresh_token'):
+                    credentials.platform('youtube')
+                self.assertEqual(credentials.presence()['youtube']['missing'], ['refresh_token'])
+
+
+class ReviewGate(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.project = self.root / 'project'
+        self.project.mkdir()
+        (self.project / 'short.mp4').write_bytes(b'final-render')
+        self.sha = digest(self.project / 'short.mp4')
+        write(self.project / 'audio-review.json', {'passed': True, 'export_sha256': self.sha})
+        write(self.project / 'visual-review.json', {'passed': True, 'export_sha256': self.sha})
+        write(self.root / 'state.json', {'status': 'ready', 'export_sha256': self.sha})
+        write(self.root / 'publication-receipt.json', {'youtube': {'status': 'not_published'},
+                                                       'instagram': {'status': 'not_published'}})
+        self.item = {'kind': 'episode', 'folder': self.root, 'project': self.project,
+                     'state_path': self.root / 'state.json',
+                     'receipt_path': self.root / 'publication-receipt.json'}
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_current_reviewed_export_passes(self):
+        export, sha = reviewed(self.item, 'youtube')
+        self.assertEqual(export, self.project / 'short.mp4')
+        self.assertEqual(sha, self.sha)
+
+    def test_changed_export_is_refused(self):
+        (self.project / 'short.mp4').write_bytes(b'changed-after-review')
+        with self.assertRaisesRegex(ValueError, 'changed since review'):
+            reviewed(self.item, 'youtube')
+
+    def test_stale_visual_review_is_refused(self):
+        write(self.project / 'visual-review.json', {'passed': False, 'export_sha256': self.sha})
+        with self.assertRaisesRegex(ValueError, 'visual-review.json'):
+            reviewed(self.item, 'youtube')
+
+    def test_already_published_platform_is_refused(self):
+        write(self.root / 'publication-receipt.json',
+              {'youtube': {'status': 'published', 'url': 'https://youtube.com/shorts/abc123'},
+               'instagram': {'status': 'not_published'}})
+        with self.assertRaisesRegex(ValueError, 'do not duplicate'):
+            reviewed(self.item, 'youtube')
+        self.assertEqual(reviewed(self.item, 'instagram')[1], self.sha)
+
+
+if __name__ == '__main__':
+    unittest.main()

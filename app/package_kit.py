@@ -7,12 +7,14 @@ import zipfile
 from workspace import ROOT
 FILES=['START HERE.txt','AI HANDOFF.txt','AGENTS.md','Run Top 5.cmd','top5.py','house-style.json',
        'package.json','package-lock.json','requirements-top5-lock.txt',
-       'top5/AI_START_HERE.txt','top5/README.txt','top5/PUBLISHING.txt','top5/settings.json',
+       'top5/AI_START_HERE.txt','top5/README.txt','top5/PUBLISHING.txt','top5/SOCIAL-AUTOMATION.txt',
+       'top5/social-credentials.example.json','top5/settings.json',
        'top5/episode.schema.json','top5/runtime-lock.json','top5/research-settings.json']
 
 def main():
     files=[ROOT/name for name in FILES]
     files.extend((ROOT/'app').glob('*.py'))
+    files.extend((ROOT/'app'/'social').glob('*.py'))
     files.extend((ROOT/'tests').glob('test_*.py'))
     vendor=ROOT/'vendor/reddit-universal-scraper/scraper'
     files.extend(vendor.rglob('*.py'))

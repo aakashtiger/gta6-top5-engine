@@ -65,6 +65,12 @@ Commands (from this workspace, prefix with .venv\Scripts\python.exe):
  top5.py record-publish ID --platform youtube --url URL --account @AAKASHTIGER
    --verified --evidence Y:\path\publication-confirmation.jpg
  top5.py finish ID                 finish an export-only ready episode
+ top5.py social doctor            ready? official API credentials in secrets/
+ top5.py social youtube-upload ID --publish-at 2026-11-21T13:00:00+05:30 --authorized
+ top5.py social instagram-publish ID --video-url https://public/export.mp4 --authorized
+ top5.py social sample ID         append raw counters from the official APIs
+ top5.py social report --episode ID   measured growth, not a guess
+ See top5/SOCIAL-AUTOMATION.txt for gates, limits and the credential template.
 
 Combined five-platform research is preferred, but each platform must be actually
 checked or truthfully blocked. Primary captures only: the streamer's own stream or
