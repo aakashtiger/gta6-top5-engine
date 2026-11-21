@@ -67,9 +67,10 @@ current request as scope. Only add it for the request that is actually being
 published. Scheduled-but-not-yet-live counts as published for the receipt; the
 recorded URL is the one Studio shows for the scheduled video.
 
-Record using the local CLI with --verified, --account and --evidence. These are
+Record using the local CLI with --verified --account and --evidence. These are
 agent attestations backed by the saved confirmation; the CLI does not log into
 platforms or independently prove a URL is public. Never fabricate a receipt.
+For planned API automation (posting + performance) see top5/SOCIAL-AUTOMATION.txt.
 After one platform succeeds, retry only the unfinished destination.
 If a capability is missing, keep the verified export ready and report the exact
 missing capability; do not claim that a local file was published.

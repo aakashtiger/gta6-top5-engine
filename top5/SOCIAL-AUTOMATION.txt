@@ -1,0 +1,52 @@
+SOCIAL AUTOMATION - POSTING AND PERFORMANCE FROM OUR OWN CODE
+
+Goal: publish the same reviewed export to more platforms and pull each post's
+performance into our own records, without adopting another product's UI and
+without paying an aggregator.
+
+Rules:
+- official first-party APIs only, using the user's own accounts
+- no hosted scheduler, no subscription, no pay-per-post service
+- no cookie/session extraction; OAuth where the platform offers it
+- our code owns the schedule, the receipts and the metric history
+
+EVALUATED 2026-11-21
+repo                     | license        | shape                  | YT | IG | perf | verdict
+openpost                 | AGPL-3.0       | TS/Docker platform     | yes| yes| yes  | reject: AGPL + whole platform
+brightbean-studio        | AGPL-3.0       | Django platform        | yes| yes| yes  | reject as dependency; reference only
+cogsend                  | MIT            | SvelteKit/Cloudflare   | no | yes| weak | reject: no YouTube, CF-only
+postiz-cheap             | MIT            | Next/Postgres          | yes| yes| no   | reject: publishing via paid MuAPI
+postiz-agent             | no license     | CLI to hosted Postiz   | -  | -  | no   | reject: their service
+socialclaw               | MIT            | CLI to hosted SaaS     | yes| yes| yes  | reject: paid plan + hosted
+crossposter              | MIT, archived  | local app              | uno| uno| no   | reject: archived, no metrics
+upload-post-skill / -mcp | MIT wrappers   | MCP over paid API      | yes| yes| yes  | reject: paid SaaS
+
+Decision: embed none of them. Their reusable value is the platform/API matrix,
+not code we can own. AGPL projects (openpost, brightbean) cannot be folded into
+this tool without relicensing everything; the MIT ones either lack YouTube,
+require a paid provider, are archived, or are only clients for someone else's
+hosted service.
+
+Plan: a thin Python layer over the official APIs, in app/social/
+- youtube.py: Data API v3 videos.insert; status.publishAt for scheduled public
+  release; videos.list?part=statistics and the YouTube Analytics API for views,
+  watch time and retention. OAuth refresh token for the channel.
+- instagram.py: Graph API content publishing (create container, then publish)
+  and /{ig-media-id}/insights for views, reach, likes, comments, shares, saves.
+  The Graph API has no native schedule, so the CLI holds the target time and
+  publishes when due.
+- perf.py: append one sample per post per run (timestamp + raw counters) to the
+  same record that holds the publication receipt. Two samples are growth; one
+  is a snapshot. Never fill a missing metric with a guess.
+
+Reuse only the MIT code if a helper is genuinely needed, with attribution in
+vendor/README.md. Read AGPL projects for API coverage only, no code copying.
+
+Credentials this needs, owned by the user, never committed:
+- Google Cloud project with YouTube Data API v3 + YouTube Analytics API, OAuth
+  desktop client, refresh token for UCpyr4KrsPFcwJzJ2VpXUQ9Q
+- Meta app with Instagram Graph API publishing + insights permissions for the
+  professional account aakashtiger10
+
+Until those exist, publishing stays on the documented Studio/Instagram flow and
+the receipts in publication-receipt.json remain the source of truth.
