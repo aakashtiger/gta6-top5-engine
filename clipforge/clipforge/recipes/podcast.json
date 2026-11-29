@@ -1,0 +1,89 @@
+{
+  "category": "podcast",
+  "label": "Podcasts & talking heads",
+  "category_defaults": {
+    "framing": "speaker",
+    "signals": {
+      "speech_hook": 1.6,
+      "speech_presence": 0.8,
+      "audio_excitement": 0.6,
+      "scene_activity": 0.1,
+      "heatmap": 1.5
+    },
+    "sources": {
+      "max_per_source": 10,
+      "reject_compilations": false
+    },
+    "captions": {
+      "style": "karaoke",
+      "words_per_chunk": [
+        2,
+        4
+      ],
+      "max_chars": 18
+    },
+    "moment_types": [
+      {
+        "id": "complete_thought",
+        "label": "Complete thought",
+        "description": "A self-contained point with a strong opening line that needs no earlier context.",
+        "weights": {
+          "claim": 1.2,
+          "speech_hook": 0.8,
+          "topic_unit": 1.0,
+          "heatmap": 1.4,
+          "comment_marks": 1.4,
+          "audio_excitement": 0.3
+        },
+        "require_any": [
+          "claim",
+          "speech_hook",
+          "heatmap",
+          "comment_marks"
+        ],
+        "shape": "hook_early"
+      },
+      {
+        "id": "story",
+        "label": "Story",
+        "description": "A short anecdote with a beginning, a turn and a punchline or lesson.",
+        "weights": {
+          "topic_unit": 1.0,
+          "speech_hook": 1.0,
+          "audio_excitement": 0.6,
+          "claim": 0.6,
+          "heatmap": 1.2,
+          "comment_marks": 1.2
+        },
+        "shape": "payoff_late"
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "id": "viral-clips",
+      "label": "Viral clips from an episode",
+      "archetype": "talking_clip",
+      "summary": "Self-contained 20-90 s thoughts with a hook in the first 3 seconds.",
+      "judge": {
+        "rubric": "Does the first sentence create curiosity, and does the clip finish the thought? Reject clips that reference earlier context ('like I said')."
+      }
+    },
+    {
+      "id": "hot-takes",
+      "label": "Hot takes (short)",
+      "archetype": "talking_clip",
+      "clip_seconds": {
+        "min": 12,
+        "max": 40
+      },
+      "target_seconds": {
+        "min": 12,
+        "max": 40
+      },
+      "judge": {
+        "rubric": "A strong, specific, arguable claim stated clearly. Reject vague or hedged statements."
+      }
+    }
+  ]
+}

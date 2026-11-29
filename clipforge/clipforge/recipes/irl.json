@@ -1,0 +1,70 @@
+{
+  "category": "irl",
+  "label": "IRL / Just Chatting streams",
+  "category_defaults": {
+    "framing": "speaker",
+    "signals": {
+      "chat_velocity": 1.8,
+      "audio_excitement": 1.2,
+      "speech_hook": 1.0
+    },
+    "sources": {
+      "platforms": [
+        "twitch",
+        "kick",
+        "youtube"
+      ]
+    },
+    "moment_types": [
+      {
+        "id": "streamer_reaction",
+        "label": "Streamer reaction",
+        "description": "The streamer reacts to something on screen; the cause is visible before the reaction.",
+        "weights": {
+          "chat_velocity": 1.5,
+          "audio_excitement": 1.0,
+          "speech_hook": 1.2,
+          "scene_activity": 0.4
+        },
+        "require_any": [
+          "chat_velocity",
+          "speech_hook"
+        ],
+        "shape": "payoff_late"
+      },
+      {
+        "id": "story",
+        "label": "Story or rant",
+        "description": "The streamer tells a story or makes a point that lands on its own.",
+        "weights": {
+          "claim": 1.0,
+          "speech_hook": 1.0,
+          "topic_unit": 0.8,
+          "chat_velocity": 0.8
+        },
+        "shape": "hook_early"
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "id": "funny-moments",
+      "label": "Funny moments",
+      "archetype": "single_moment",
+      "judge": {
+        "rubric": "Is it funny to someone who has never seen this streamer? Needs a setup and a reaction."
+      }
+    },
+    {
+      "id": "live-autoclip",
+      "label": "Live auto-clipper",
+      "archetype": "single_moment",
+      "summary": "Watches a live stream and clips spikes as they happen.",
+      "live": {
+        "buffer_seconds": 300,
+        "analyse_every_seconds": 30,
+        "cooldown_seconds": 90
+      }
+    }
+  ]
+}
