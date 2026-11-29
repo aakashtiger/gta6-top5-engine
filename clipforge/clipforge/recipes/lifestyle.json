@@ -1,0 +1,86 @@
+{
+  "category": "lifestyle",
+  "label": "Products, kitchen, home",
+  "category_defaults": {
+    "framing": "fill",
+    "signals": {
+      "audio_excitement": 0.4,
+      "chat_velocity": 0.0,
+      "speech_hook": 1.0,
+      "scene_activity": 0.8,
+      "heatmap": 1.4
+    },
+    "narration": "wall_to_wall",
+    "moment_types": [
+      {
+        "id": "product_demo",
+        "label": "Product demo",
+        "description": "A product is named or shown, demonstrated doing its job, and the result is visible.",
+        "weights": {
+          "demonstrative": 1.4,
+          "ocr_text": 1.0,
+          "price": 0.8,
+          "claim": 0.8,
+          "visual_novelty": 1.0,
+          "scene_activity": 0.4,
+          "frame_caption": 1.0,
+          "comment_marks": 1.0,
+          "heatmap": 1.0
+        },
+        "require_any": [
+          "demonstrative",
+          "ocr_text",
+          "price",
+          "frame_caption",
+          "visual_novelty"
+        ],
+        "shape": "any",
+        "caption_keywords": [
+          "gadget",
+          "tool",
+          "peel",
+          "cut",
+          "slice",
+          "pour",
+          "before",
+          "after",
+          "organiz"
+        ]
+      },
+      {
+        "id": "verdict",
+        "label": "Verdict",
+        "description": "A clear opinion on whether something is worth it, ideally with the price.",
+        "weights": {
+          "claim": 1.4,
+          "price": 1.0,
+          "speech_hook": 0.6,
+          "topic_unit": 0.6
+        },
+        "require_any": [
+          "claim",
+          "price"
+        ],
+        "shape": "hook_early"
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "id": "kitchen-finds",
+      "label": "Kitchen finds",
+      "archetype": "listicle",
+      "judge": {
+        "rubric": "Product named, shown doing the claimed job, visible result. State price only if seen on screen."
+      },
+      "ported_from": "gta6-top5-engine formats/kitchen-finds.json"
+    },
+    {
+      "id": "gadget-test",
+      "label": "Gadget tested",
+      "archetype": "single_moment",
+      "narration": "wall_to_wall",
+      "ported_from": "gta6-top5-engine app/product.py (claim, demo, result, price, verdict)"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "category": "auto",
+  "label": "Cars and reviews",
+  "category_defaults": {
+    "framing": "fit",
+    "narration": "none",
+    "moment_types": [
+      {
+        "id": "driving_moment",
+        "label": "Driving moment",
+        "description": "Acceleration, launch, drift, exhaust or track footage where the car is the star.",
+        "weights": {
+          "audio_excitement": 1.0,
+          "scene_activity": 1.0,
+          "visual_novelty": 0.8,
+          "frame_caption": 1.0,
+          "heatmap": 1.2,
+          "comment_marks": 1.2
+        },
+        "shape": "payoff_late",
+        "caption_keywords": [
+          "accelerat",
+          "drift",
+          "launch",
+          "exhaust",
+          "track",
+          "speed"
+        ]
+      },
+      {
+        "id": "feature_demo",
+        "label": "Feature demo",
+        "description": "The reviewer shows a feature working and what it means for an owner.",
+        "weights": {
+          "demonstrative": 1.4,
+          "visual_novelty": 1.0,
+          "claim": 0.6,
+          "frame_caption": 0.8,
+          "ocr_text": 0.6
+        },
+        "require_any": [
+          "demonstrative",
+          "frame_caption",
+          "visual_novelty"
+        ],
+        "shape": "any"
+      },
+      {
+        "id": "spec_or_price",
+        "label": "Spec or price reveal",
+        "description": "A number that matters (price, 0-60, range, power) said clearly.",
+        "weights": {
+          "claim": 1.4,
+          "price": 1.2,
+          "ocr_text": 0.8,
+          "speech_hook": 0.4
+        },
+        "require_any": [
+          "claim",
+          "price"
+        ],
+        "shape": "hook_early"
+      },
+      {
+        "id": "verdict",
+        "label": "Verdict",
+        "description": "The reviewer's bottom line on the car.",
+        "weights": {
+          "claim": 1.5,
+          "speech_hook": 0.6,
+          "topic_unit": 0.8,
+          "heatmap": 1.0
+        },
+        "require_any": [
+          "claim"
+        ],
+        "shape": "hook_early"
+      }
+    ],
+    "sources": {
+      "max_per_source": 4,
+      "reject_compilations": true
+    }
+  },
+  "recipes": [
+    {
+      "id": "review-clips",
+      "label": "Best bits of a car review",
+      "archetype": "single_moment",
+      "summary": "Standalone clips from a review: the drive, the standout feature, the price, the verdict.",
+      "clip_seconds": {
+        "min": 15,
+        "max": 60
+      }
+    },
+    {
+      "id": "top-features",
+      "label": "Top 5 features",
+      "archetype": "ranked_list",
+      "narration": "between_items",
+      "summary": "Five features demonstrated, counted down, with a line of narration before each.",
+      "moment_types": [
+        {
+          "id": "feature_demo",
+          "description": "The reviewer shows a feature working.",
+          "weights": {
+            "demonstrative": 1.4,
+            "visual_novelty": 1.0,
+            "claim": 0.6,
+            "frame_caption": 0.8
+          },
+          "shape": "any"
+        }
+      ]
+    }
+  ]
+}

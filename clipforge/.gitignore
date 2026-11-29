@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+*.mp4
+!tests/fixtures/*.mp4
+.env
+cookies*.txt

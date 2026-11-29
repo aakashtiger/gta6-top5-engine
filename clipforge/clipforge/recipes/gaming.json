@@ -1,0 +1,231 @@
+{
+  "category": "gaming",
+  "label": "Video games",
+  "category_defaults": {
+    "framing": "facecam_split",
+    "signals": {
+      "audio_excitement": 1.2,
+      "chat_velocity": 1.4,
+      "scene_activity": 0.7
+    },
+    "sources": {
+      "platforms": [
+        "twitch",
+        "youtube",
+        "kick",
+        "reddit",
+        "x",
+        "instagram"
+      ]
+    },
+    "params": {
+      "game": "GTA 6"
+    },
+    "moment_types": [
+      {
+        "id": "game_event",
+        "label": "Game event",
+        "description": "A clear in-game event (crash, kill, escape, fail, discovery) with its result on screen. Works with or without a streamer.",
+        "weights": {
+          "audio_excitement": 1.0,
+          "scene_activity": 0.8,
+          "ocr_event": 1.4,
+          "visual_novelty": 0.6,
+          "heatmap": 1.2,
+          "comment_marks": 1.2,
+          "chat_velocity": 1.0,
+          "speech_hook": 0.6,
+          "frame_caption": 1.0
+        },
+        "shape": "payoff_late",
+        "caption_keywords": [
+          "crash",
+          "explosion",
+          "police",
+          "chase",
+          "jump",
+          "flip",
+          "fall",
+          "fight",
+          "escape"
+        ]
+      },
+      {
+        "id": "streamer_reaction",
+        "label": "Streamer reaction",
+        "description": "The streamer reacts to something on screen; the cause is visible before the reaction.",
+        "weights": {
+          "chat_velocity": 1.5,
+          "audio_excitement": 1.0,
+          "speech_hook": 1.2,
+          "scene_activity": 0.4
+        },
+        "require_any": [
+          "chat_velocity",
+          "speech_hook"
+        ],
+        "shape": "payoff_late"
+      }
+    ]
+  },
+  "recipes": [
+    {
+      "id": "top5-moments",
+      "label": "Top 5 moments (ranked)",
+      "archetype": "ranked_list",
+      "summary": "Five distinct fresh moments from streams, countdown 5 to 1, native audio, one cold-open line.",
+      "narration": "hook_only",
+      "sources": {
+        "max_age_hours": 48,
+        "max_per_creator": 2
+      },
+      "script": {
+        "hook_template": "Top 5 {game} {topic} moments."
+      },
+      "judge": {
+        "rubric": "A stranger with sound off must see the setup, the turn and the consequence inside the cut. Reject menus, loading screens, idle driving, and anything needing prior context."
+      },
+      "research": {
+        "queries": [
+          "{game} insane moment",
+          "{game} funniest stream moment",
+          "{game} clip"
+        ],
+        "sort": "views"
+      },
+      "ported_from": "gta6-top5-engine formats/gaming-top5.json"
+    },
+    {
+      "id": "five-things",
+      "label": "5 things you didn't know",
+      "archetype": "listicle",
+      "summary": "Five teachable mechanics, narrated wall to wall over the setup and visible result.",
+      "framing": "fill",
+      "signals": {
+        "chat_velocity": 0.4,
+        "speech_hook": 1.2
+      },
+      "script": {
+        "hook_template": "In {game}, I won't spoil anything, but here's five things I learned.",
+        "max_sentence_words": 18
+      },
+      "judge": {
+        "rubric": "Each item must teach something transferable: trigger, method, visible result. The clip must open on the situation, not mid-action."
+      },
+      "research": {
+        "queries": [
+          "{game} tips you didn't know",
+          "{game} hidden mechanic",
+          "{game} secret"
+        ]
+      },
+      "ported_from": "gta6-top5-engine formats/gaming-listicle.json + top5/FIVE-THINGS-SPEC.md",
+      "moment_types": [
+        {
+          "id": "lesson",
+          "label": "Teachable mechanic",
+          "description": "A mechanic or trick shown from the situation, through the action, to the visible result.",
+          "weights": {
+            "demonstrative": 1.2,
+            "claim": 1.0,
+            "visual_novelty": 0.8,
+            "scene_activity": 0.6,
+            "ocr_text": 0.6,
+            "frame_caption": 1.0,
+            "heatmap": 1.0,
+            "comment_marks": 1.0
+          },
+          "shape": "any",
+          "caption_keywords": [
+            "menu",
+            "map",
+            "shop",
+            "garage",
+            "weapon",
+            "vehicle",
+            "character"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "best-moment",
+      "label": "Single best moment (Short)",
+      "archetype": "single_moment",
+      "summary": "One standalone clip with the strongest payoff.",
+      "ported_from": "gta6-top5-engine formats/gaming-standalone.json"
+    },
+    {
+      "id": "stream-highlights",
+      "label": "Stream highlights (long-form)",
+      "archetype": "highlight_reel",
+      "summary": "Long-form highlight cut of streams or plain gameplay uploads, chronological, 16:9.",
+      "framing": "fit"
+    },
+    {
+      "id": "system-explainer",
+      "label": "How X works (explainer)",
+      "archetype": "explainer",
+      "summary": "One continuous passage narrated wall to wall explaining a system.",
+      "framing": "fill",
+      "signals": {
+        "chat_velocity": 0.2,
+        "audio_excitement": 0.4,
+        "speech_presence": 0.8
+      },
+      "ported_from": "gta6-top5-engine formats/gaming-explainer.json",
+      "moment_types": [
+        {
+          "id": "explained_passage",
+          "description": "One continuous passage where a system is visible enough to narrate over.",
+          "weights": {
+            "speech_presence": 0.6,
+            "demonstrative": 1.0,
+            "visual_novelty": 0.8,
+            "scene_activity": 0.5,
+            "ocr_text": 0.8
+          },
+          "shape": "any"
+        }
+      ]
+    },
+    {
+      "id": "gameplay-moments",
+      "label": "Moments from plain gameplay (no streamer)",
+      "archetype": "single_moment",
+      "summary": "Clips from gameplay uploads with no commentary: events, fails and wins found from the picture and game audio.",
+      "framing": "fill",
+      "narration": "hook_only",
+      "moment_types": [
+        {
+          "id": "game_event",
+          "label": "Game event",
+          "description": "A clear in-game event (crash, kill, escape, fail, discovery) with its result on screen. Works with or without a streamer.",
+          "weights": {
+            "audio_excitement": 1.0,
+            "scene_activity": 0.8,
+            "ocr_event": 1.4,
+            "visual_novelty": 0.6,
+            "heatmap": 1.2,
+            "comment_marks": 1.2,
+            "chat_velocity": 1.0,
+            "speech_hook": 0.6,
+            "frame_caption": 1.0
+          },
+          "shape": "payoff_late",
+          "caption_keywords": [
+            "crash",
+            "explosion",
+            "police",
+            "chase",
+            "jump",
+            "flip",
+            "fall",
+            "fight",
+            "escape"
+          ]
+        }
+      ]
+    }
+  ]
+}

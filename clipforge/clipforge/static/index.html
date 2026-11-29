@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipForge studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Archivo Black";src:local("Archivo Black"),url(/fonts/archivo-black.ttf) format("truetype");font-display:swap}
+:root{
+  --paper:#EEF1F4; --panel:#FFFFFF; --ink:#18202A; --muted:#5B6672; --line:#CBD3DC;
+  --weak:#F2A541; --strong:#1F9E98; --danger:#C2412D; --focus:#2F6FDB;
+  --track:#DDE3E9;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#1B232C; --panel:#232D38; --ink:#E7ECF1; --muted:#9AA6B2; --line:#384553;
+         --track:#2B3642; color-scheme: dark; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font:15px/1.5 "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif}
+h1,h2,h3{font-family:"Archivo Black","Archivo",system-ui,sans-serif;font-weight:400;margin:0;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.1} h2{font-size:21px;line-height:1.2} h3{font-size:16px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px;padding:18px 28px;border-bottom:1px solid var(--line)}
+header nav{display:flex;gap:18px;flex-wrap:wrap}
+header nav a{white-space:nowrap}
+.tc{font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+header nav a{text-decoration:none;color:var(--muted);padding:4px 0;border-bottom:2px solid transparent}
+header nav a[aria-current="page"]{color:var(--ink);border-color:var(--ink)}
+main{padding:24px 28px 120px;max-width:1440px;margin:0 auto}
+
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.quiet{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.busy::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;border:2px solid currentColor;
+  border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .btn.busy::after{animation:none} .block{transition:none} }
+
+.field{display:grid;gap:6px;margin:14px 0}
+.field label{font-weight:500}
+input[type=text],input[type=number],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+
+/* ---- new project */
+.cats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.cat{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:12px 18px;cursor:pointer;text-align:left}
+.cat[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cat b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:17px}
+.subs{display:grid;gap:8px;max-width:760px}
+.sub{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;border:1px solid var(--line);
+  background:var(--panel);padding:12px 14px;border-radius:6px;cursor:pointer}
+.sub input{margin-top:4px}
+.sub small{display:block;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+
+.list{display:grid;gap:8px;max-width:900px}
+.row{display:flex;justify-content:space-between;gap:16px;align-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:6px;padding:12px 16px;text-decoration:none}
+
+/* ---- project */
+.steps{display:flex;gap:0;margin:18px 0 22px;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--panel)}
+.steps li{list-style:none;flex:1 0 auto;padding:10px 14px;border-right:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.steps li:last-child{border-right:0}
+.steps li b{font-variant-numeric:tabular-nums;margin-right:6px}
+.steps li.done{color:var(--ink)}
+.steps li.now{color:var(--ink);background:var(--track);font-weight:700}
+.steps{padding:0}
+
+.bay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px}
+@media (max-width:1000px){.bay{grid-template-columns:1fr}}
+.monitor{background:#000;border-radius:6px;aspect-ratio:var(--ar,16/9);display:grid;place-items:center;overflow:hidden;width:100%}
+.monitor video{width:100%;height:100%;object-fit:contain}
+.stage{display:grid;gap:20px}
+.stage.vertical{grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:start}
+.stage.vertical .monitor{height:min(70vh,620px);width:auto;max-width:100%}
+.stage.vertical .actions{margin-top:0}
+@media (max-width:640px){
+  main{padding:16px 16px 100px} header{padding:14px 16px}
+  .stage.vertical{grid-template-columns:1fr} .stage.vertical .monitor{height:auto;width:100%;max-height:70vh}
+}
+.monitor p{color:#B8C2CC;padding:20px;text-align:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* ---- the timeline: the one bold element */
+.trackwrap{margin-top:24px}
+.trackhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+.track{display:flex;gap:4px;background:var(--track);padding:10px;border-radius:6px;overflow-x:auto;min-height:150px}
+.block{position:relative;flex:0 0 auto;min-width:120px;background:var(--panel);border-radius:4px;cursor:pointer;
+  border:1px solid var(--line);border-top:8px solid var(--score,var(--weak));text-align:left;padding:0;
+  display:flex;flex-direction:column;transition:transform .12s}
+.block[aria-selected="true"]{outline:3px solid var(--ink);outline-offset:1px}
+.block img{width:100%;height:64px;object-fit:cover;display:block;background:#000}
+.block .meta{padding:6px 8px;font-size:13px;line-height:1.3}
+.block .meta b{font-family:"Archivo Black",sans-serif;font-weight:400}
+.block .lock{position:absolute;right:6px;top:6px;background:var(--ink);color:var(--paper);font-size:11px;padding:1px 6px;border-radius:3px}
+.ruler{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 10px 0}
+
+.alts{display:grid;gap:8px;margin-top:10px;max-height:340px;overflow:auto}
+.alt{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:6px;
+  background:var(--paper);cursor:pointer;text-align:left}
+.alt img{width:96px;height:54px;object-fit:cover;background:#000}
+
+.gates{list-style:none;padding:0;margin:10px 0 0;font-size:13px;display:grid;gap:4px}
+.gates li{padding-left:14px;position:relative}
+.gates li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%}
+.gates li.ok::before{background:var(--strong)} .gates li.bad::before{background:var(--danger)}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700}
+td.num,th.num{text-align:right}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);
+  padding:10px 16px;border-radius:6px;max-width:min(680px,92vw);display:none}
+#toast.err{background:var(--danger)}
+.empty{padding:40px;border:1px dashed var(--line);border-radius:6px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>ClipForge</h1>
+  <nav aria-label="Main">
+    <a href="#projects" data-nav="projects">Projects</a>
+    <a href="#new" data-nav="new">New video</a>
+    <a href="#performance" data-nav="performance">Performance</a>
+  </nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tc = s => { s = Math.max(0, +s||0); const m = Math.floor(s/60); return `${m}:${(s%60).toFixed(1).padStart(4,"0")}`; };
+const app = $("#app");
+let state = {formats:null, pid:null, video:0, selected:null, timeline:null, summary:null};
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
+  return data;
+}
+function toast(msg, err=false){
+  const t = $("#toast"); t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", err ? 7000 : 3500);
+}
+async function busy(btn, fn){
+  btn.disabled = true; btn.classList.add("busy");
+  try { return await fn(); } catch(e){ toast(e.message, true); } finally { btn.disabled = false; btn.classList.remove("busy"); }
+}
+
+/* ------------------------------------------------ routing */
+async function route(){
+  const h = location.hash.slice(1) || "projects";
+  document.querySelectorAll("[data-nav]").forEach(a =>
+    a.toggleAttribute("aria-current", a.dataset.nav === h || (h.startsWith("p-") && a.dataset.nav==="projects")));
+  if (h.startsWith("p-")) { state.pid = h.slice(2); state.video = 0; state.selected = null; return viewProject(); }
+  if (h === "new") return viewNew();
+  if (h === "performance") return viewPerformance();
+  return viewProjects();
+}
+window.addEventListener("hashchange", route);
+
+/* ------------------------------------------------ projects */
+async function viewProjects(){
+  const list = await api("/api/projects");
+  app.innerHTML = `<h2>Projects</h2>
+    ${list.length ? `<div class="list" style="margin-top:14px">${list.map(p => `
+      <a class="row" href="#p-${esc(p.project_id)}">
+        <span><b>${esc(p.format)}</b><br><span class="muted">${p.sources} sources, ${p.built} of ${p.videos} videos built</span></span>
+        <span class="muted">${p.rendered ? `${p.rendered} rendered` : p.auto_publish ? "Publishes automatically" : "Review before publishing"}</span>
+      </a>`).join("")}</div>`
+    : `<div class="empty" style="margin-top:14px">No projects yet. <a href="#new">Start a new video</a> by picking a format and pasting links.</div>`}`;
+}
+
+/* ------------------------------------------------ new */
+async function viewNew(){
+  state.formats ||= await api("/api/formats");
+  const cats = Object.keys(state.formats);
+  let cat = cats[0];
+  app.innerHTML = `<h2>New video</h2>
+  <div class="cols">
+    <section>
+      <div class="field"><label id="catl">What kind of video?</label>
+        <div class="cats" role="group" aria-labelledby="catl">${cats.map(c => `
+          <button type="button" class="cat" data-cat="${esc(c)}" aria-pressed="${c===cat}"><b>${esc(state.formats[c][0].category_label)}</b>
+          <span class="muted">${state.formats[c].length} formats</span></button>`).join("")}</div>
+      </div>
+      <div class="subs" id="subs" role="radiogroup" aria-label="Format"></div>
+    </section>
+    <section>
+      <div class="field"><label for="links">Your links</label>
+        <textarea id="links" placeholder="One per line: YouTube videos or live streams, Twitch VODs or channels, Kick, Instagram reels, Facebook, X or Reddit posts. Leave empty to let research find sources."></textarea></div>
+      <div class="field"><label for="rights">Whose footage is this?</label>
+        <select id="rights">
+          <option value="own">My own channel or uploads</option>
+          <option value="licensed">Someone else's, and I have their permission</option>
+          <option value="transformative">Someone else's, used with my narration and commentary</option>
+          <option value="unknown">Not sure yet (publishing stays blocked until you choose)</option>
+        </select></div>
+      <div class="field"><label for="params">Topic or game <span class="muted">(optional)</span></label>
+        <input id="params" type="text" placeholder="e.g. GTA 6, police chases"></div>
+      <div class="field"><label for="videos">How many videos?</label>
+        <input id="videos" type="number" min="1" max="50" value="1"></div>
+      <fieldset class="field" style="border:0;padding:0"><legend style="font-weight:500;margin-bottom:6px">When they're ready</legend>
+        <label><input type="radio" name="mode" value="review" checked> Let me review the timeline first</label>
+        <label><input type="radio" name="mode" value="auto"> Render and publish automatically</label>
+      </fieldset>
+      <button class="btn" id="create">Create project</button>
+    </section>
+  </div>`;
+  const drawSubs = () => {
+    $("#subs").innerHTML = state.formats[cat].map((f,i) => `
+      <label class="sub"><input type="radio" name="fmt" value="${esc(f.id)}" ${i===0?"checked":""}>
+        <span><b>${esc(f.label)}</b><small>${esc(f.summary || "")}</small></span>
+        <span class="muted num">${f.target_seconds.min}–${f.target_seconds.max}s</span></label>`).join("");
+  };
+  drawSubs();
+  app.querySelectorAll(".cat").forEach(b => b.onclick = () => {
+    cat = b.dataset.cat; app.querySelectorAll(".cat").forEach(x => x.setAttribute("aria-pressed", x===b)); drawSubs();
+  });
+  $("#create").onclick = e => busy(e.target, async () => {
+    const fmt = $("input[name=fmt]:checked").value;
+    const raw = $("#params").value.trim();
+    const [game, topic] = raw.split(",").map(s => s?.trim());
+    const p = await api("/api/projects", {format_id: fmt, videos: +$("#videos").value || 1,
+      params: raw ? {game: game || "", topic: topic || ""} : {}, auto_publish: $("input[name=mode]:checked").value === "auto"});
+    const urls = $("#links").value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    if (urls.length) {
+      toast("Fetching your links…");
+      const r = await api(`/api/projects/${p.project_id}/sources`, {urls, rights: $("#rights").value});
+      if (r.failed.length) toast(`${r.failed.length} link(s) could not be fetched: ${r.failed[0].error}`, true);
+    }
+    location.hash = "p-" + p.project_id;
+  });
+}
+
+/* ------------------------------------------------ project */
+const STEPS = ["sources","moments","timeline","render","publish"];
+const STEP_NAMES = {sources:"Sources", moments:"Moments", timeline:"Timeline", render:"Render", publish:"Publish"};
+
+async function viewProject(){
+  const s = state.summary = await api(`/api/projects/${state.pid}`);
+  const at = STEPS.indexOf(s.stage);
+  const latest = s.renders[state.video];
+  app.innerHTML = `
+    <h2>${esc(s.label)}</h2>
+    <p class="muted" style="margin:4px 0 0">${s.sources.length} sources, ${s.candidates} moments found, ${s.built} of ${s.videos} videos built.</p>
+    <ol class="steps">${STEPS.map((k,i) => `<li class="${i<at?"done":i===at?"now":""}"><b>${i+1}</b>${STEP_NAMES[k]}</li>`).join("")}</ol>
+    <div class="bay">
+      <section class="stage ${s.aspect==="9:16"||s.aspect==="4:5" ? "vertical" : ""}" style="--ar:${s.aspect.replace(":","/")}">
+        <div class="monitor">${latest
+          ? `<video controls preload="metadata" src="/media/${esc(state.pid)}/renders/${esc(latest.file)}"></video>`
+          : `<p>${s.built ? "Render to preview the finished video here." : s.candidates ? "Build the timeline, then render to preview." : s.sources.length ? "Find moments in your sources to start." : "Add links to get started."}</p>`}</div>
+        <div>
+        ${latest?.stale ? `<p style="color:var(--danger);margin-top:0">The timeline changed since this render. Render again before publishing.</p>` : ""}
+        <div class="actions">
+          <button class="btn quiet" data-step="analyse" ${s.sources.length?"":"disabled"}>Find moments</button>
+          <button class="btn quiet" data-step="build" ${s.candidates?"":"disabled"}>Build timeline</button>
+          <button class="btn" data-step="render" ${s.built?"":"disabled"}>Render</button>
+          <button class="btn quiet" id="pub" ${s.renders.length?"":"disabled"}>Publish…</button>
+        </div>
+        <div class="field"><label for="more">Add more links</label>
+          <textarea id="more" placeholder="One link per line"></textarea>
+          <div><button class="btn quiet" id="addmore">Add links</button></div></div>
+        </div>
+      </section>
+      <aside class="panel" id="inspector" aria-live="polite"></aside>
+    </div>
+    <section class="trackwrap" id="trackwrap"></section>`;
+  app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => busy(b, async () => {
+    const r = await api(`/api/projects/${state.pid}/${b.dataset.step}`, {});
+    if (r.warning) toast(r.warning, true); else toast({analyse:"Moments found", build:"Timeline built", render:"Rendered"}[b.dataset.step]);
+    viewProject();
+  }));
+  $("#addmore").onclick = e => busy(e.target, async () => {
+    const urls = $("#more").value.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const r = await api(`/api/projects/${state.pid}/sources`, {urls, rights: s.sources[0]?.rights || "unknown"});
+    toast(`${r.added.length} added${r.failed.length ? `, ${r.failed.length} failed: ${r.failed[0].error}` : ""}`, !!r.failed.length);
+    viewProject();
+  });
+  $("#pub").onclick = () => drawPublish();
+  if (s.built) await drawTimeline(); else drawInspectorEmpty();
+}
+
+function drawInspectorEmpty(){
+  $("#inspector").innerHTML = `<h3>Clip details</h3><p class="muted">Select a clip on the timeline to change its narration, trim it, swap it for another moment, or remove it.</p>
+    ${state.summary.log.length ? `<h3 style="margin-top:16px">Recent activity</h3><ul class="muted" style="padding-left:18px">${state.summary.log.slice(-4).map(l=>`<li>${esc(l)}</li>`).join("")}</ul>` : ""}`;
+}
+
+async function drawTimeline(){
+  const t = state.timeline = await api(`/api/projects/${state.pid}/timeline/${state.video}`);
+  const total = t.items.reduce((a,i) => a + i.seconds, 0) || 1;
+  const pxPerSec = Math.max(14, Math.min(40, 1100 / total));
+  const tabs = state.summary.built > 1 ? `<span>${Array.from({length: state.summary.built}, (_,i) =>
+    `<button class="btn ${i===state.video?"":"quiet"}" data-video="${i}">Video ${i+1}</button>`).join(" ")}</span>` : "";
+  $("#trackwrap").innerHTML = `
+    <div class="trackhead"><h3>Timeline <span class="tc">${tc(total)}, version ${t.version}</span></h3>${tabs}</div>
+    <div class="field" style="margin-top:0"><label for="hook">Opening line</label>
+      <div style="display:flex;gap:8px"><input id="hook" type="text" value="${esc(t.hook)}"><button class="btn quiet" id="savehook">Save</button></div></div>
+    <div class="track" role="listbox" aria-label="Clips in order">${t.items.map(it => {
+      return `<button class="block" role="option" data-item="${esc(it.item_id)}" aria-selected="${state.selected===it.item_id}"
+        style="width:${Math.round(it.seconds*pxPerSec)}px;--score:${scoreColor(it)}">
+        <img alt="" loading="lazy" src="/api/projects/${esc(state.pid)}/thumb/${esc(itemCand(it))}">
+        ${it.locked ? `<span class="lock">Locked</span>` : ""}
+        <span class="meta"><b>${esc(it.label || "Clip")}</b><br><span class="num muted">${it.seconds}s</span></span></button>`;}).join("")}</div>
+    <div class="ruler num"><span>0:00.0</span><span>${tc(total/2)}</span><span>${tc(total)}</span></div>`;
+  $("#savehook").onclick = e => busy(e.target, () => edit("hook", {text: $("#hook").value}, "Opening line saved"));
+  $("#trackwrap").querySelectorAll("[data-video]").forEach(b => b.onclick = () => { state.video = +b.dataset.video; state.selected = null; viewProject(); });
+  $("#trackwrap").querySelectorAll(".block").forEach(b => b.onclick = () => { state.selected = b.dataset.item; drawTimelineSelection(); drawInspector(); });
+  if (state.selected) drawInspector(); else drawInspectorEmpty();
+}
+function itemCand(it){ return it.candidate_id || ""; }
+function scoreColor(it){ const pct = Math.round(Math.max(0, Math.min(10, +it.score || 0)) * 10);
+  return `color-mix(in srgb, var(--strong) ${pct}%, var(--weak))`; }
+function drawTimelineSelection(){
+  document.querySelectorAll(".block").forEach(b => b.setAttribute("aria-selected", b.dataset.item === state.selected));
+}
+
+async function edit(op, args, done){
+  await api(`/api/projects/${state.pid}/timeline/${state.video}/edit`, {op, args});
+  toast(done); await viewProject();
+}
+
+function drawInspector(){
+  const it = state.timeline.items.find(i => i.item_id === state.selected);
+  if (!it) return drawInspectorEmpty();
+  const idx = state.timeline.items.indexOf(it);
+  $("#inspector").innerHTML = `
+    <h3>${esc(it.label || "Clip")} <span class="tc">${tc(it.start)} to ${tc(it.end)}</span></h3>
+    <p class="muted" style="margin:4px 0 0">From ${esc(it.source)}</p>
+    ${it.happening ? `<p style="margin:8px 0 0"><b>Seen:</b> ${esc(it.happening)}</p>` : ""}
+    ${it.judge ? `<p style="margin:8px 0 0">${esc(it.judge)}</p>` : ""}
+    ${Object.keys(it.gates || {}).length ? `<ul class="gates">${Object.entries(it.gates).map(([g, r]) =>
+      `<li class="${r.passed ? "ok" : "bad"}">${esc({happening: "Visible happening", boundaries: "Clean start and end", claims: "Numbers shown on screen"}[g] || g)}: ${r.passed ? "passed" : esc(r.failures.join("; "))}</li>`).join("")}</ul>` : ""}
+    ${it.transcript ? `<p class="muted" style="font-size:13px">“${esc(it.transcript)}”</p>` : ""}
+    <div class="field"><label for="narr">Narration over this clip</label>
+      <textarea id="narr" placeholder="Leave empty to keep only the original audio">${esc(it.narration)}</textarea>
+      <div><button class="btn quiet" id="savenarr">Save narration</button></div></div>
+    <div class="field"><label>Trim</label>
+      <div class="actions" style="margin:0">
+        <button class="btn quiet" data-trim="-1,0">Start 1s earlier</button>
+        <button class="btn quiet" data-trim="1,0">Start 1s later</button>
+        <button class="btn quiet" data-trim="0,-1">End 1s sooner</button>
+        <button class="btn quiet" data-trim="0,1">End 1s later</button>
+      </div></div>
+    <div class="field"><label for="gain">Original audio <span class="muted num" id="gainv">${Math.round(it.native_gain*100)}%</span></label>
+      <input id="gain" type="range" min="0" max="150" value="${Math.round(it.native_gain*100)}"></div>
+    <div class="actions">
+      <button class="btn quiet" id="left" ${idx===0?"disabled":""}>Move earlier</button>
+      <button class="btn quiet" id="right" ${idx===state.timeline.items.length-1?"disabled":""}>Move later</button>
+      <button class="btn quiet" id="lock">${it.locked ? "Unlock" : "Lock"}</button>
+      <button class="btn quiet" id="swap" ${it.locked?"disabled":""}>Replace…</button>
+      <button class="btn danger" id="rm">Remove</button>
+    </div>
+    <div class="field"><label for="why">Never use this moment again</label>
+      <input id="why" type="text" placeholder="Why? e.g. starts after the crash, too dark to read">
+      <div><button class="btn danger" id="reject">Reject permanently</button></div></div>
+    <div id="altbox"></div>`;
+  $("#savenarr").onclick = e => busy(e.target, () => edit("narration", {item_id: it.item_id, text: $("#narr").value}, "Narration saved"));
+  app.querySelectorAll("[data-trim]").forEach(b => b.onclick = () => busy(b, () => {
+    const [s,e] = b.dataset.trim.split(",").map(Number);
+    return edit("trim", {item_id: it.item_id, start_delta: s, end_delta: e}, "Trimmed");
+  }));
+  $("#gain").oninput = e => $("#gainv").textContent = e.target.value + "%";
+  $("#gain").onchange = e => edit("audio", {item_id: it.item_id, native_gain: e.target.value/100}, "Audio level saved").catch(err => toast(err.message,true));
+  $("#left").onclick = e => busy(e.target, () => edit("move", {item_id: it.item_id, to_index: idx-1}, "Moved"));
+  $("#right").onclick = e => busy(e.target, () => edit("move", {item_id: it.item_id, to_index: idx+1}, "Moved"));
+  $("#lock").onclick = e => busy(e.target, () => edit("lock", {item_id: it.item_id, locked: !it.locked}, it.locked ? "Unlocked" : "Locked"));
+  $("#rm").onclick = e => { if (confirm("Remove this clip from the video?")) busy(e.target, async () => { state.selected = null; await edit("remove", {item_id: it.item_id}, "Removed"); }); };
+  $("#reject").onclick = e => busy(e.target, async () => {
+    const reason = $("#why").value.trim();
+    if (reason.split(/\s+/).length < 2) throw new Error("Say why in a few words. The reason keeps it from coming back.");
+    const r = await api(`/api/projects/${state.pid}/timeline/${state.video}/reject`, {item_id: it.item_id, reason});
+    state.selected = null;
+    toast(r.timeline === "replaced" ? "Rejected and replaced with the next best moment" : r.timeline === "removed" ? "Rejected and removed" : "Rejected. Add more links to replace it.");
+    await viewProject();
+  });
+  $("#swap").onclick = e => busy(e.target, async () => {
+    const alts = await api(`/api/projects/${state.pid}/timeline/${state.video}/alternatives`);
+    $("#altbox").innerHTML = alts.length ? `<h3 style="margin-top:14px">Swap in another moment</h3><div class="alts">${alts.map(a => `
+      <button class="alt" data-cand="${esc(a.candidate_id)}"><img alt="" loading="lazy" src="/api/projects/${esc(state.pid)}/thumb/${esc(a.candidate_id)}">
+      <span><b class="num">${(a.end-a.start).toFixed(1)}s</b> from ${esc(a.source)}<br><span class="muted" style="font-size:13px">${esc(a.transcript || "No speech")}</span></span></button>`).join("")}</div>`
+      : `<p class="muted">No unused moments left. Add more links and find moments again.</p>`;
+    $("#altbox").querySelectorAll("[data-cand]").forEach(b => b.onclick = () => busy(b, () =>
+      edit("replace", {item_id: it.item_id, candidate_id: b.dataset.cand}, "Clip replaced")));
+  });
+}
+
+function drawPublish(){
+  $("#inspector").innerHTML = `<h3>Publish</h3>
+    <p class="muted">Videos are spaced across the next days at good posting times. Footage with unclear rights is held back, with the reason shown.</p>
+    <fieldset class="field" style="border:0;padding:0"><legend style="font-weight:500;margin-bottom:6px">Platforms</legend>
+      ${["youtube","instagram","facebook","x","reddit","tiktok"].map(p => `<label><input type="checkbox" value="${p}" ${p==="youtube"?"checked":""}> ${{youtube:"YouTube",instagram:"Instagram",facebook:"Facebook",x:"X",reddit:"Reddit",tiktok:"TikTok"}[p]}</label>`).join("<br>")}
+    </fieldset>
+    <label><input type="checkbox" id="sched" checked> Schedule instead of posting now</label>
+    <div class="actions"><button class="btn" id="go">Publish</button><button class="btn quiet" id="cancel">Cancel</button></div>
+    <div id="pubres"></div>`;
+  $("#cancel").onclick = () => state.selected ? drawInspector() : drawInspectorEmpty();
+  $("#go").onclick = e => busy(e.target, async () => {
+    const platforms = [...$("#inspector").querySelectorAll("fieldset input:checked")].map(x => x.value);
+    if (!platforms.length) throw new Error("Choose at least one platform");
+    const r = await api(`/api/projects/${state.pid}/publish`, {platforms, schedule: $("#sched").checked});
+    const blocked = Object.entries(r.blocked);
+    $("#pubres").innerHTML = `${blocked.map(([i,p]) => `<p style="color:var(--danger)">Video ${+i+1} held back: ${esc(p.join("; "))}</p>`).join("")}
+      <ul style="padding-left:18px">${r.results.filter(x => !x.blocked).map(x => `<li>Video ${x.video+1} on ${esc(x.platform)}: ${x.error ? esc(x.error) : x.scheduled ? "scheduled " + esc(new Date(x.scheduled).toLocaleString()) : "published"}</li>`).join("")}</ul>`;
+    toast(blocked.length ? "Published, some videos held back" : "Published");
+  });
+}
+
+/* ------------------------------------------------ performance */
+async function viewPerformance(){
+  const rows = await api("/api/performance");
+  const byFormat = {};
+  rows.forEach(r => (byFormat[r.recipe_id] ||= []).push(r));
+  app.innerHTML = `<h2>Performance</h2>
+    <p class="muted" style="max-width:70ch">How your published videos did, grouped by format. Learning adjusts how each format picks moments once it has at least 8 videos that are two days old or more.</p>
+    ${rows.length ? Object.entries(byFormat).map(([f, rs]) => `
+      <section style="margin-top:24px"><div class="trackhead"><h3>${esc(f)}</h3><button class="btn quiet" data-learn="${esc(f.replace("/","__"))}">Learn from these</button></div>
+      <table><thead><tr><th>Video</th><th>Platform</th><th class="num">Views</th><th class="num">Avg viewed</th><th class="num">Likes</th><th class="num">Shares</th></tr></thead>
+      <tbody>${rs.map(r => `<tr><td>${esc(r.video_id)}</td><td>${esc(r.platform)}</td><td class="num">${(+r.views).toLocaleString()}</td>
+        <td class="num">${r.duration ? Math.round(100*r.avg_view_seconds/r.duration) : 0}%</td><td class="num">${(+r.likes).toLocaleString()}</td><td class="num">${(+r.shares).toLocaleString()}</td></tr>`).join("")}</tbody></table></section>`).join("")
+    : `<div class="empty" style="margin-top:14px">Nothing published yet. Metrics appear here a few hours after your first upload.</div>`}`;
+  app.querySelectorAll("[data-learn]").forEach(b => b.onclick = () => busy(b, async () => {
+    const r = await api(`/api/learn/${b.dataset.learn}`, {});
+    toast(typeof r.changes === "string" ? `Not enough data yet (${r.videos} videos)` : "Format updated from your results");
+  }));
+}
+
+route();
+</script>
+</body>
+</html>

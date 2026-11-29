@@ -1,0 +1,95 @@
+{
+  "category": "sports",
+  "label": "Sports",
+  "category_defaults": {
+    "framing": "action",
+    "signals": {
+      "audio_excitement": 1.6,
+      "scene_activity": 0.9,
+      "chat_velocity": 0.6
+    },
+    "sources": {
+      "max_age_hours": 72
+    },
+    "moment_types": [
+      {
+        "id": "scoring_play",
+        "label": "Scoring play",
+        "description": "A goal, wicket, boundary, basket or point, from the build-up to the celebration or replay.",
+        "weights": {
+          "ocr_event": 1.8,
+          "audio_excitement": 1.4,
+          "scene_activity": 0.6,
+          "speech_hook": 0.8,
+          "heatmap": 1.2,
+          "comment_marks": 1.2,
+          "frame_caption": 1.0
+        },
+        "require_any": [
+          "ocr_event",
+          "audio_excitement",
+          "heatmap",
+          "comment_marks",
+          "frame_caption"
+        ],
+        "shape": "payoff_late",
+        "caption_keywords": [
+          "goal",
+          "wicket",
+          "catch",
+          "dunk",
+          "celebrat",
+          "bowled",
+          "six",
+          "boundary",
+          "score"
+        ]
+      },
+      {
+        "id": "skill_moment",
+        "label": "Skill moment",
+        "description": "A great catch, save, dribble, shot or delivery even without a score change.",
+        "weights": {
+          "audio_excitement": 1.2,
+          "scene_activity": 1.0,
+          "visual_novelty": 0.4,
+          "speech_hook": 0.8,
+          "frame_caption": 0.8
+        },
+        "shape": "payoff_late",
+        "require_any": [
+          "audio_excitement",
+          "scene_activity",
+          "frame_caption"
+        ]
+      }
+    ],
+    "params": {
+      "sport": "cricket"
+    }
+  },
+  "recipes": [
+    {
+      "id": "top5-plays",
+      "label": "Top 5 plays",
+      "archetype": "ranked_list",
+      "narration": "between_items",
+      "judge": {
+        "rubric": "The play must be fully visible: build-up, the moment, the reaction. Reject replays-only and scoreboard shots."
+      },
+      "rights_note": "League footage is aggressively claimed; prefer own/licensed sources."
+    },
+    {
+      "id": "match-moment",
+      "label": "Single match moment",
+      "archetype": "single_moment"
+    },
+    {
+      "id": "match-highlights",
+      "label": "Match highlights (long-form)",
+      "archetype": "highlight_reel",
+      "summary": "Every scoring play and key moment from a full match, in order.",
+      "framing": "fit"
+    }
+  ]
+}
