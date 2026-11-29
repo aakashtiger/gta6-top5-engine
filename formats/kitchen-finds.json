@@ -1,0 +1,38 @@
+{
+  "id": "kitchen-finds",
+  "order": 10,
+  "aliases": ["kitchen-finds", "kitchen"],
+  "category": "kitchen",
+  "label": "Five kitchen finds",
+  "extends": "five-products",
+  "adapter": "product",
+  "status": "active",
+  "summary": "Five kitchen products, each shown doing the job it claims in one take, with the result and the honest verdict.",
+  "discovery": {
+    "mode": "outlier_within_niche",
+    "platforms": ["youtube", "instagram", "tiktok"],
+    "window_hours": [24, 2160],
+    "rank_by": "demonstrated_result_then_measured_reach",
+    "required_evidence": [
+      "a real publication timestamp",
+      "creator identity",
+      "the product name and the claim it makes",
+      "the same cut showing the product before use and the result after",
+      "a visible price or a stated 'no price shown'"
+    ],
+    "reject": [
+      "stock-photo or slideshow product lists",
+      "products never shown doing the claimed job",
+      "affiliate reads with no demonstration",
+      "silent sources"
+    ]
+  },
+  "duration_seconds": [45, 70],
+  "packaging": {
+    "caption_preview_chars": 125,
+    "hashtags": 3,
+    "title_max_chars": 60,
+    "disclosure": "Synthetic narration; fan edit; no affiliation with the brands shown.",
+    "notes": "State a price only when the footage shows it."
+  }
+}

@@ -12,6 +12,9 @@ class ReeditContract(unittest.TestCase):
         self.assertEqual(checklist_top({'framing':'contain'},{'width':1080,'height':1080}),430)
         self.assertEqual(checklist_top({'framing':'contain','crop':[0,300,1080,1000]},{'width':1080,'height':1920}),470)
         self.assertEqual(checklist_top({'framing':'contain'},{'width':1080,'height':1920}),325)
+    def test_contained_wide_video_moves_checklist_above_the_action(self):
+        self.assertEqual(checklist_top({'framing':'contain'},{'width':1920,'height':1080}),391)
+        self.assertGreaterEqual(checklist_top({'framing':'contain'},{'width':1920,'height':1080}),200)
     def test_source_crop_bounds_are_checked(self):
         self.assertEqual(crop_filter([0,300,1080,1000],{'width':1080,'height':1920}),'crop=1080:1000:0:300')
         with self.assertRaisesRegex(ValueError,'outside source'):crop_filter([0,1500,1080,1000],{'width':1080,'height':1920})

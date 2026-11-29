@@ -1,4 +1,4 @@
-GTA 6 TOP 5 PRODUCTION — PORTABLE AI OPERATING INSTRUCTIONS, VERSION 1
+CONTENT CLIPPING STUDIO — PORTABLE AI OPERATING INSTRUCTIONS, VERSION 2
 
 The user wants you to OPERATE this workflow, not explain how they could do it.
 Open the workspace containing this file. No paid APIs, purchases or subscriptions.
@@ -14,6 +14,8 @@ BOOT EVERY NEW CHAT
 3. Read the active episode's episode.json, state.json, research.json and handoff.txt.
    Check publication-receipt.json before any upload. Resume that episode. Do not
    restart research, overwrite a published export or duplicate a remote post.
+   If outputs/pool/ contains an unfinished pool, read its pool.json and plan.json
+   and continue that shared research pass before starting a new one.
 4. Run top5.py doctor if tools or dependencies are uncertain. Missing access is
    a capability limitation, not permission to invent a successful connection.
 
@@ -21,7 +23,7 @@ START / ROTATE
 SEPARATE STREAM CLIPS: A request for five separate videos means five independent
 single-event exports, not one Top5 compilation. Use the stable entry point
 top5.py clips new BATCH --request "CURRENT REQUEST" [--publish-authorized].
-Add --single to make one continuous 45–90 second best moment instead of five.
+Add --single to make one continuous 30–60 second best moment instead of five.
 Only add publication authorization when the current user explicitly requests it.
 The batch manifest lives at outputs/clips/BATCH/batch.json; keep the target at5
 and all10 destination receipts visible until every requested post is completed.
@@ -29,16 +31,20 @@ Original creator streams or creator-affiliated highlights linked by that creator
 are primary source material. Review full bounded excerpts with timed ASR and
 sequential frames, then make short new editorial extracts. Do not claim review
 of a24hour VOD or invent its timestamps when only bounded highlights were read.
-Verify actual GTA6 characters/world/interactions against official references,
-rather than relying on upload titles. Exclude previously published real events.
+For a gaming episode, verify the named game's actual characters/world/interactions
+against official references, rather than relying on upload titles. Exclude
+previously published real events.
 Use top5.py clips inspect BATCH --source SOURCE, then populate five distinct clips.
 Each gets a concrete title, setup/payoff, brief opening narration, native audio,
 inspected portrait framing and optionally a separate facecam crop. Do not add
 TOP1 or pretend the five separate videos are a ranking compilation.
 Every separate video now opens with the new hook: 2–3 seconds of the event's own
 payoff and original audio, with a 12-word-or-fewer summary landing inside those
-3 seconds, then the continuous 45–90 second cut. The narration field is that
-summary; validation refuses more than 12 words or a total outside 45–90 seconds.
+3 seconds, then the continuous 30–60 second cut. The narration field is that
+summary; validation refuses more than 12 words or a total outside 30–60 seconds.
+Set "native_only": true instead of a narration summary to ship the raw moment
+with original audio only; validation then requires the source window to pass the
+audible-audio gate rather than a spoken line.
 In practice the local voice speaks about 6–8 words in 3 seconds, and the build
 measures the rendered line, so a 10–12 word summary is rejected as too long for
 the hook rather than silently overrunning it. The hook repeats the payoff later
@@ -66,12 +72,13 @@ Choose its title from the inspected events (e.g. glitches/physics fails), rather
 than automatically calling every compilation funny or crazy moments.
 For a five-source episode the cold open handles the introduction automatically
 ("Top 5 GTA 6 TOPIC moments.") and the shared compositor also derives the red-keyword
-heading from the episode title. Each of the five ranked clips still needs a short
-descriptive narration at its beginning. Keep every ranked-clip voice line clear of
-the actual payoff_window; shorten the words or retain more setup if necessary.
+heading from the episode title. The cold open is the only spoken part of a Top 5.
+Each of the five ranked items carries its own native audio in one continuous
+6-18 second cut, with half a second before the onset and a full second after the
+consequence. No per-item voice-over, no numbered lines and no word captions.
 For a five-things listicle, set content_type to five_things (top5.py new
 --theme five-things) and fill the listicle block. Items are ranked 1–5, start with
-their number word, run 8–18 seconds each, and total 58–75 seconds with the hook.
+their number word, run 8–22 seconds each, and total 58–75 seconds with the hook.
 When the user explicitly supplies all five source URLs, selection_mode can be
 user_supplied with the exact selection_instruction and per-source user overrides.
 Record only the source inspection actually performed; do not fabricate four-platform
@@ -87,29 +94,99 @@ Theme is a coherent editorial promise, not just a different title. The next vide
 needs different events, narration and punchlines. Read history before selecting.
 For a request for multiple videos, complete that many distinct episodes; one
 successful export does not complete a multi-video request.
-THREE CONTENT TYPES from a research pass:
-(1) the ranked Top 5 episode. It opens with a 2–3 second native-audio cold open
+FOUR CONTENT TYPES from a research pass:
+(1) the ranked Top 5 episode. It opens with a 2-3 second native-audio cold open
     from the rank-1 payoff. The narrator says exactly "Top 5 GTA 6 TOPIC moments."
     inside those 3 seconds, and the heading shows the same words with only TOPIC
     in red; the rest is white with the creator's black stroke. TOPIC is whatever
-    the episode is about, not always "crazy".
-(2) one standalone continuous 45–90 second cut from the same primary source set,
+    the episode is about, not always "crazy". The five ranked items then run on
+    their own native audio with no item narration.
+(2) one standalone continuous 30–60 second cut from the same primary source set,
     opened by a 2–3 second hook and a 12-word summary. It is not a second upload
     of the Top 5 export.
 (3) the reference creator's five-things listicle: exactly five numbered things,
     58–75 seconds, no title card, checklist, source label or end card on screen.
-    It opens with a real gunshot moment, copied from the reference. Use
-    top5.py new --theme five-things. The episode must record listicle.opening_line
-    ("In GTA 6 ... five things ...") and listicle.cold_open {source, cuts,
-    gunshot:true, observation}. Without observed real gunfire the build is
-    blocked; never add a stock gunshot, muzzle-flash overlay or fake SFX.
+    It opens on 2–3 seconds of the rank-1 item's own action with the spoken
+    "In GTA 6 ... five things ... no spoilers" promise over it, copied from the
+    reference; there is no gunshot beat and nothing is fabricated. Use
+    top5.py new --theme five-things. The episode must record
+    listicle.opening_line and listicle.cold_open {source, cuts, observation}.
+(4) the system/money explainer: one continuous chronological passage from ONE
+    source session, 55-80 seconds, narrated wall to wall. Read the source
+    transcript first and map the whole loop, then keep five ordered beats with no
+    gap over 2 s and no repeated footage. No replayed cold open and no numbered
+    steps; the creator's voice is muted so the explanation is the only voice.
+    Use top5.py new --theme money-system --format gaming-explainer. The
+    storytelling.check_explainer gate, top5_engine.check_explainer_chain and the
+    explainer contract all run at validate. It is not a listicle with different
+    wording, and it is not a stitched montage of several creators: the viewer must
+    be shown one loop producing its result end to end.
+CONTENT CATEGORIES AND FORMATS:
+The user picks a category, then a format/subcategory. Run `top5.py categories`
+or `top5.py formats --tree`, then create with
+`top5.py new --category CATEGORY --format FORMAT` (add `--game` on a gaming
+episode). Active categories are video games, kitchen, baby, sports, fitness and
+garden; news is registered but planned. GTA 6 is one game in formats/games.json,
+not the whole system: a gaming episode names its game, and a non-gaming episode
+skips game verification instead of failing GTA rules it never had.
+Read formats/categories.json, formats/archetypes.json and the matching
+formats/*.json contract before researching. Each format states its discovery
+mode, required evidence, script shape, framing, payoff definition and gates. A
+format with "narration": false has no script, hook, story or pacing check rather
+than a failed one. A format whose status is `planned` refuses with its real
+blocked_reason; never queue or fake it. Kitchen finds, baby gear, sports and
+garden packs are active through the listicle/top5/single engines. The port
+rationale and the "how to add a category" steps are in top5/EDITORIAL-PORT.md.
+TEACHING GATES: every narrated item must teach something transferable. For a
+game lesson, fill the item's lesson block (trigger, how, learned, result,
+why_not_obvious, applies_to) and a measured context block; app/lesson.py rejects
+an item that starts mid-action or has no setup. For a product roundup, fill the
+product block (name, claim, demo, result, price_seen, verdict) and the context
+block; app/product.py rejects a product that is only held up or never priced.
+The same gate runs in validate and in the critic, and writes lesson-review.json
+or product-review.json.
 All three use the measured caption system: Archivo Black oblique, all caps, white,
 12 px black stroke, 62.6% height, 1–2 words per chunk, 0.14 s pop. No music bed,
 no item SFX and no end card. Source credits and the AI/fan-edit disclosure stay in
 the platform caption, not on screen.
+STORY: every item or clip needs a turn and a visible consequence; five-things
+items must pass app/storytelling.py (claim -> setup -> turn -> consequence, one
+honest discovery in the script, no "and then" chains). Read top5/STORYTELLING.md
+before writing narration. Every format opens on the crazy punch: the most extreme
+legible moment of the same event, native audio, 2-3 seconds, then a signpost that
+the context is coming. Ranked #1 must have the highest editorial score. Narrated
+formats pass storytelling.require_lint: never "and then", and a format that sets
+script.max_sentence_words (lesson packs use 18) also caps sentence length; a
+product pack sets its own cap or none. Episodes
+stand alone: close this promise, tease the next. The biggest change goes last;
+end on the consequence.
 The default is export/review only. Publish only when the current user's request
 explicitly asks for publication; authorization for an earlier video is not a
 standing authorization to publish every future video.
+
+BATCH-FIRST RESEARCH POOL:
+One research pass should feed several videos. Keep one shared pool per pass
+instead of researching each episode from zero. Use:
+  top5.py pool new BATCH --request "CURRENT REQUEST"
+  top5.py pool fetch BATCH --file urls.txt --platform twitch --workers 3
+  top5.py pool inspect BATCH                    # fetched cards, 3 workers
+  top5.py pool verify BATCH --id ID ...         # provenance, GTA 6 frames, reuse basis
+  top5.py pool tag BATCH --id ID --event-type crash --consequence "..." \
+    --cuts 0 13 --payoff 5 8 --score 24 --status qualified
+  top5.py pool plan BATCH [--outputs top5,listicle,standalone]
+  top5.py pool handoff BATCH [--plan PLAN_ID]
+  top5.py pool status BATCH
+A card is supply only when qualified AND verified. The planner allocates distinct
+events to Top 5, five things and standalone, excluding events/URLs/hashes already
+in history or the rejection ledger. It never pads: a blocked lane gets no
+candidates and the plan recommends the smaller valid scope or more supply.
+The pool keeps the full 3–24 hour window measured at **discovery**, with a 48 hour
+review grace: a lead that was inside it when it was found stays valid while it is
+reviewed. There is no separate build-time age gate. Parallel work is independent
+low-resolution review copies and bounded windows; one thread writes the pool and
+every manifest. Build, review and QA stay sequential per video. For standalone
+videos, clips build --preview gives a draft-quality review render and clips render
+produces the final checked export.
 
 RESEARCH ALL FIVE PLATFORMS
 YouTube, Instagram, X, Reddit and Twitch, including original creators and official
@@ -128,6 +205,24 @@ Record actual checked search/profile/post URLs, UTC observation time, outcome an
 why candidates were rejected in research.json. Mark unavailable platforms blocked
 with the real error; never claim coverage because a scraper is merely installed.
 Do not force a one-clip-per-platform quota. Select the best five eligible events.
+
+VIEWS ARE EVIDENCE, NOT A GATE: a live stream has no view velocity while it airs,
+and a genuine capture a few hours old can have a few hundred views. Record real
+counters, use them only to order otherwise-equal leads, and never reject a source
+for a low count. `top5/research-settings.json` keeps `gate_reach: false`.
+Discovery must run every method in `top5/SOP.md` §3.3 through
+`top5.py discover ...` and record it in `data/source-coverage.json` before any
+shortage is claimed. YouTube enumeration reads the public results page directly:
+yt-dlp's search extractor drops the `sp` date filter, so it cannot prove recency.
+Discovery is not acquisition: run `top5.py pool status POOL` and read the
+`acquisition` block. A method with findings but `captured: 0` is an acquisition
+gap, not a shortage. Multi-hour streams are fetched as windows
+(`pool fetch --section START-END`, max 300 s), never whole, and every source is
+capped at 1080p even when the upload is 4K.
+Freshness is anchored to discovery: a lead that was inside 3–24 h when it was
+found (`discovered_at`, copied from the findings ledger) stays valid while it is
+reviewed, and expires only after `review_grace_hours` (48 h). Do not re-judge a
+lead by build time and do not stretch the grace to rescue an old pool.
 Run top5.py research EPISODE for the integrated bounded public collectors and
 theme-specific search plan. It writes candidates.json and real collector errors.
 X is explicitly left pending for native agent research; blocked Instagram, Reddit
@@ -136,11 +231,14 @@ and Twitch collectors also need a legitimate browser/connector attempt. Use
 been checked.
 
 TRACTION / FOOTAGE
-Prefer uploads inside the 3–24 hour primary-capture window with measured public
-views, likes or Reddit score. Use the thresholds in top5/research-settings.json
-via app/traction.py; do not invent counts or describe a single observation as
-measured growth. Two samples are needed for actual growth. High reach does not
-rescue a boring or off-theme event, a compilation or a repeat.
+Prefer uploads inside the 3–24 hour primary-capture window. Record measured public
+views, likes or Reddit score where the platform shows them, but treat reach as
+evidence and an ordering signal, not a pass/fail gate (see VIEWS ARE EVIDENCE,
+NOT A GATE). `app/traction.py` reports `low_reach`/`stalled` without disqualifying;
+`gate_reach: true` is an opt-in legacy mode, not the default. Do not invent counts
+or describe a single observation as measured growth. Two samples are needed for
+actual growth. High reach does not rescue a boring or off-theme event, a
+compilation or a repeat.
 Download public URLs with top5.py fetch EPISODE --url URL --platform PLATFORM.
 For a batch, save a JSON array of url/platform/creator entries and run
 top5.py fetch-list EPISODE --file that-list.json. Failed entries are saved without
@@ -153,10 +251,15 @@ a license; do not fabricate ownership or grant records.
 Explicit user-selected editorial exceptions use selection_override with the
 user's actual instruction as reason (not an agent-invented waiver).
 
-INSPECT BEFORE SELECTING
-Run top5.py inspect EPISODE --source SOURCE_ID --start S --end E for each contender.
-Read the resulting sequential source frames and timed local speech transcript.
-ASR can be wrong; compare subtitles, visuals and playable audio where supported.
+REVIEW BEFORE SELECTING
+Watch the whole source once, as a silent 5 fps low-resolution proxy
+(`top5.py scan one URL`, watched at 12x). Locate windows from what you see: the
+locator is a state that changes and stays changed, not a cut, a burst or a crash.
+Transcripts, chapters, comments, chat rate and loudness are optional accelerators
+and never the method. Run top5.py inspect EPISODE --source SOURCE_ID --start S --end E
+only on the chosen finalist window (60–180 s, at most 1080p) for the frame-level
+gates. ASR can be wrong; compare subtitles, visuals and playable audio where
+supported.
 Five different source URLs must represent five different events; reject reposts
 of the same event even if files differ. Do not split one event into five slots.
 Select exactly FIVE, ordered 5,4,3,2,1. Five is a hard requirement: continue
@@ -165,10 +268,36 @@ with generic footage, fake an event, or silently mark a daily request skipped.
 If a topic cannot supply five, continue another research pass. Switch themes only
 if the user did not explicitly require the topic; document the reason.
 
+VISIBLE HAPPENING (hard gate, gaming formats)
+"Crazy" is not motion. A camera pan, smoke, a HUD flash, a kerb nudge or a death
+screen is not a moment. Every gaming moment must declare a discrete event:
+happening{type,onset,action,consequence,before,after,observation}, with seconds
+relative to the EDITED clip (the payoff_window timeline). app/happening.py then
+measures the decoded frames and must confirm all of: an allowed dramatic type;
+the strongest local motion inside the declared action window; a bright,
+contrasty, bounded action area; the action centred and contained inside the
+cover/split crop; a settled after-state; and a real before/after state change.
+Wedge, drive, park, smoke, bump, idle, walk and drift are banned for gaming
+formats. A manifest without a passing happening block is not selectable no matter
+how strong its prose scores are, and motion energy alone can never certify a
+clip. If fewer than five events pass this gate, the episode stays unfinished
+(status needs_sources, missing_evidence written) — do not export a weak clip to
+reach five.
+
+REJECTION MEMORY (permanent)
+The user's rejection of a clip is durable evidence. top5.py reject EPISODE
+--rank N --reason "..." records it in data/rejected-events.json; app/rejections.py
+blocks that event by canonical URL, file SHA-256 and event_key with no expiry,
+and rejections.require_clear runs inside validation. Never reselect a rejected
+event through a new URL, a re-download or a renamed event_key, and never delete a
+rejection to make a build pass. A genuinely different, stronger moment on the same
+footage is the user's editorial decision, not an agent waiver.
+
 EPISODE CONTRACT
 Fill episode.json using top5/episode.schema.json and the generated example keys.
 For each moment give setup, payoff, why_unexpected, theme_fit, five rubric scores,
-actual original-audio verification, event_key, short narration and payoff_window.
+actual original-audio verification, event_key, short narration, payoff_window and
+the declared happening block (see VISIBLE HAPPENING above).
 event_key describes the real event independently of uploader/title (e.g.
 "creator-location-action-consequence"). Check history for semantic duplicates.
 If different clipping accounts show the same streamer, set source.performer to
@@ -176,7 +305,8 @@ that streamer's consistent name; the two-per-performer diversity limit applies.
 payoff_window is in seconds relative to the EDITED clip, after any cuts. Voice
 must not cover that window. Preserve native sound for every clip. Reject silent
 sources; generated effects are not a replacement for original audio.
-Rank numerals and narration must match the actual order. Change a title only to
+Rank order must match the actual selection. Top 5 items have no narration to
+check against the rank numeral; the numeral is on screen only. Change a title only to
 an accurate descriptive theme. Do not promise "crazy" without a standout payoff.
 Fan-made/generated footage is excluded from gameplay themes by default. Only an
 explicit user-selected exception can include it with a persistent visible label.
@@ -185,15 +315,25 @@ classification. Never infer "gameplay" solely from the title or hashtags.
 Record provenance.type (original_stream, creator_affiliated_highlight or
 original_gameplay), the performer, streamer true/false, and game_verification
 {status:"verified", game:"GTA6", evidence:"what the frames show"}.
-For every streamer capture, inspect and record face_crop=[x,y,width,height] and
-layout:"split" — facecam top half, gameplay bottom half. Gameplay-only captures
-use layout:"full" and a correctly framed action subject.
+For every streamer capture, inspect and record face_camera:true, face_crop=[x,y,width,height]
+and layout:"split" — streamer footage in the top half (y 300–960), gameplay in the
+bottom half (y 960–1920), both full-bleed. Record face_camera:false on captures with
+no cam; those keep layout:"full". framing_policy() refuses a face_camera:true source
+without a valid crop and refuses a crop on a face_camera:false source, so the split
+cannot be skipped when a cam exists and cannot be faked when it does not.
+Centre the action: the renderer measures the strongest motion inside payoff_window
+(excluding the facecam rectangle and the border) and sets the cover crop's
+object-position. Set focus_override only for a specific verified reason; `focus` in
+the manifest is the fallback, not the goal.
 If counters are stale, fetch --refresh updates public metadata without downloading
 the cached video again. If that endpoint is blocked, record real fresh native-UI
 counters with their observation time instead. Do not reset history to hide stalls.
 
 BUILD / QA
-Run top5.py validate EPISODE. Fix every reported issue.
+Run top5.py validate EPISODE. Fix every reported issue. Validation enforces the
+visible-happening gate and the rejection ledger as well as the story/craft checks;
+a passing score on prose does not excuse a failed happening. Never bypass a failed
+check by loosening its threshold, editing a result file, or deleting a rejection.
 Optional top5.py narrate EPISODE prepares local speech and all original-audio
 tracks for checking before rendering. It uses the same renderer as the full build.
 Run top5.py build EPISODE. This makes the shared Hyperframes project, renders the
@@ -209,12 +349,30 @@ source labels, dialogue clarity and final fan-made labels when applicable.
 Never claim you listened if you only used ASR or cannot hear the tool output.
 Write visual-review.json with export_sha256 and five scene observations keyed
 by rank, describing what you actually saw. Run top5.py review EPISODE --file PATH.
+An explainer cannot pass on visual-review alone: the build transcribes the
+finished export and refuses it when the spoken words do not match the script, and
+transcript-review.json must record what is heard and visible for every beat.
 Only a current final-export audio report plus visual observations sets ready.
 The format, bright local voice, title border, transparent panels and full original
 sound are already implemented; use shared code, not a new one-off renderer.
 Avoid obstructing faces/action; use contain framing where a crop loses context.
 
-PUBLISH WHEN REQUESTED
+PUBLISH: SCHEDULE ONLY
+settings.json sets "schedule_only": true. Nothing goes live on command any more;
+every video enters the release queue and each post goes live two hours after the
+previous video's. The only release path is:
+  top5.py social schedule --episode ID --authorized
+  top5.py social schedule --batch B --clip C --authorized
+It puts both platforms of that video into the same slot: YouTube is uploaded
+private with a native status.publishAt (the channel flips it public itself), and
+Instagram's half waits as `queued` in data/publish-schedule.json because Meta has
+no native schedule. app/publish_worker.py (or `social run-due`) publishes due
+Instagram slots and writes data/publish-worker.status.json. Both halves share one
+slot, and a slot inside the gap after the previous video is refused, so a 15-video
+run is a ~30 hour pipeline that then repeats. `social youtube-upload` without
+--publish-at and a direct `social instagram-publish` are refused while
+schedule_only is true. Do not backdate, re-date or bulk-post to fake cadence.
+
 See top5/PUBLISHING.txt. Verify the actual signed-in account before upload.
 Use the MP4 and platform captions saved with this episode. Never publish an older
 export after edits, a preview screenshot, a draft, or a source download.

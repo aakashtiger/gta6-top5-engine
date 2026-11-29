@@ -125,29 +125,36 @@ class OpeningLanguage(unittest.TestCase):
 
 
 class ListicleOpening(unittest.TestCase):
-    def episode(self, **cold):
-        spec = {'opening_line': "In GTA 6, I won't spoil anything, but here's five things I learned.",
-                'cold_open': {'source': 's1', 'cuts': [[10.0, 12.2]], 'gunshot': True,
-                              'observation': 'Player films a posing NPC, then shoots him; muzzle flash at 10.8s.'}}
-        spec['cold_open'].update(cold)
-        return {'content_type': 'five_things', 'listicle': spec}
+    def episode(self, opening="In GTA 6, five things, no spoilers.", **moment):
+        base = {'rank': 1, 'name': 'Test item', 'source': 's1',
+                'cuts': [[10.0, 22.0]], 'payoff_window': [3.0, 7.0], 'focus': 50}
+        base.update(moment)
+        return {'content_type': 'five_things', 'moments': [base],
+                'listicle': {'opening_line': opening}}
 
-    def test_builds_a_three_second_native_audio_hook(self):
+    def test_builds_a_two_to_three_second_hook_from_the_first_item(self):
         config = top5_engine.listicle_opening(self.episode())
         self.assertEqual(config['format'], 'listicle')
-        self.assertEqual(config['cold_open']['cuts'], [[10.0, 12.2]])
-        self.assertEqual(config['cold_open']['narration_offset'], 0.06)
+        self.assertEqual(config['cold_open']['source'], 's1')
+        start, end = config['cold_open']['cuts'][0]
+        self.assertGreaterEqual(end - start, 2.0)
+        self.assertLessEqual(end - start, 3.0)
+        self.assertEqual(config['cold_open']['narration'], 'In GTA 6, five things, no spoilers.')
         self.assertNotIn('heading', config)
 
-    def test_refuses_a_gunshot_that_was_never_observed(self):
-        with self.assertRaises(ValueError):
-            top5_engine.listicle_opening(self.episode(gunshot=False))
-        with self.assertRaises(ValueError):
-            top5_engine.listicle_opening(self.episode(observation=''))
+    def test_the_hook_never_requires_or_invents_a_gunshot(self):
+        config = top5_engine.listicle_opening(self.episode())
+        self.assertNotIn('gunshot', config['cold_open'])
+        self.assertNotIn('observation', config['cold_open'])
 
-    def test_refuses_a_hook_that_is_not_two_to_three_seconds(self):
+    def test_refuses_an_opening_that_does_not_copy_the_promise(self):
         with self.assertRaises(ValueError):
-            top5_engine.listicle_opening(self.episode(cuts=[[0.0, 1.2]]))
+            top5_engine.listicle_opening(self.episode(opening='Five things about GTA 6.'))
+
+    def test_refuses_a_hook_without_two_seconds_of_continuous_footage(self):
+        with self.assertRaises(ValueError):
+            top5_engine.listicle_opening(
+                self.episode(cuts=[[10.0, 11.2]], payoff_window=[0.2, 1.0]))
 
 
 if __name__ == '__main__':

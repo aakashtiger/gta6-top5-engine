@@ -1,0 +1,24 @@
+{
+  "id": "news-update",
+  "order": 60,
+  "aliases": ["news-update", "news"],
+  "category": "news",
+  "label": "Dated update",
+  "extends": "dated-update",
+  "adapter": "news",
+  "status": "planned",
+  "blocked_reason": "The dated-source adapter and the on-screen source gate do not exist yet; the engine can render the cut but cannot verify that the claim is dated and sourced.",
+  "summary": "One dated, sourced change shown on screen, not a rumour read over stock footage.",
+  "discovery": {
+    "mode": "fresh_reported_event",
+    "platforms": ["youtube", "x", "reddit"],
+    "window_hours": [1, 72],
+    "required_evidence": [
+      "a dated, on-record source",
+      "the change shown on screen or in an official post",
+      "the source visible in the video or caption"
+    ],
+    "reject": ["rumours", "undated screenshots", "stock footage over a claim"]
+  },
+  "duration_seconds": [30, 75]
+}

@@ -10,6 +10,8 @@ FOR EVERY NEW AI SESSION
 1. Read top5/AI_START_HERE.txt and top5/README.txt.
 2. Run: .venv\Scripts\python.exe top5.py brief
 3. Read the active episode files named in that brief. Resume its actual state.
+   If the brief lists a shared candidate pool, read its pool.json/plan.json and
+   continue that pass before starting fresh research.
 4. Check publication receipts before uploading; never create duplicate posts.
 Do not use a previous chat as the source of truth. Do not ask the user to repeat
 accounts, template, original-audio requirements or voice settings.
@@ -19,6 +21,7 @@ FOLDER MAP
  top5/                 AI operating instructions, theme catalog and configuration
  data/                 persistent history, engagement samples and publication records
  outputs/top5/         active/reusable production episodes and their exports
+ outputs/pool/         shared candidate pool, one-time evidence and batch plans
  outputs/published/    preserved published projects, sources, audio and evidence
  outputs/reedits/      explicitly requested edits of existing compilations
  outputs/clips/        five-video batches of separate narrated streamer moments
@@ -39,25 +42,41 @@ KEY COMMANDS (from Y:\GTA6)
  .venv\Scripts\python.exe top5.py doctor
  .venv\Scripts\python.exe top5.py new
  .venv\Scripts\python.exe top5.py studio
+ .venv\Scripts\python.exe top5.py pool new BATCH --request "..."
+ .venv\Scripts\python.exe top5.py pool status BATCH
  .venv\Scripts\python.exe top5.py clips new BATCH --request "..." --single
  .venv\Scripts\python.exe top5.py runtime-check
  .venv\Scripts\python.exe top5.py package
  .venv\Scripts\python.exe -m unittest discover -s tests -q
 
 CURRENT SOURCE AND FORMAT POLICY
-Research YouTube, Instagram, X, Reddit and Twitch for the most-viewed real GTA 6
-captures published 3–24 hours ago. Use the streamer's own stream/highlight upload
-or original gameplay; reject third-party compilations/reposts, GTA V/5, leaks,
+Research YouTube, Instagram, X, Reddit and Twitch for GTA 6 primary captures
+published 3–24 hours ago. Use the streamer's own stream/highlight upload or
+original gameplay; reject third-party compilations/reposts, GTA V/5, leaks,
 concepts, generated footage and silent sources. Verify GTA 6 from the actual frames.
+View counts are recorded as evidence and used to order otherwise-equal leads;
+they never exclude a source. A live stream has no view velocity while it airs,
+and a real capture a few hours old can legitimately have a few hundred views.
 Streamer clips are split top-half facecam / bottom-half gameplay; gameplay-only
-clips keep a correctly framed full-screen view. Three formats are supported: the
-ranked Top 5, one continuous 45–90 second standalone best moment, and the
-reference creator's five-things listicle. Every format opens with 2–3 seconds of
-the event's own payoff and original audio; the narrator line lands inside those
-3 seconds. Top 5 says "Top 5 GTA 6 TOPIC moments." and shows only TOPIC in red.
-The listicle needs a real observed gunshot moment; never fake one.
+clips keep a correctly framed full-screen view. Four formats are supported: the
+ranked Top 5, one continuous 30–60 second standalone best moment, the reference
+creator's five-things listicle, and a system/money explainer. Every format opens
+with 2–3 seconds of the event's own payoff and original audio; the narrator line
+lands inside those 3 seconds. Top 5 says "Top 5 GTA 6 TOPIC moments." and shows
+only TOPIC in red; after that opening the five ranked items carry their own native
+audio and no voice-over. The listicle opens on the spoken "In GTA 6 ... five things"
+promise over the opening action: there is no gunshot beat, and no muzzle flash or
+stock gunshot may ever be fabricated. The explainer is one continuous chronological
+passage from a single session, narrated wall to wall with the creator muted and no
+numbered steps; it is reviewed on transcript and audio as well as frames.
 All formats keep original audio, use the measured Archivo Black captions, and add
 no music bed, item SFX or end card.
+Batch-first research: keep one shared candidate pool per research pass, review
+each lead once, then plan distinct events across the four formats.
+The pool keeps the full 3–24 hour window measured at discovery, with a 48 hour
+review grace; a lead that was inside it when it was found stays valid while it is
+reviewed, and there is no separate build-time age gate. Never pad a lane or reuse
+an event across outputs.
 The complete research/fetch/inspect/narrate/build/review/publish command sequence
 is in top5/README.txt. The current style and voice are in house-style.json.
 

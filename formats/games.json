@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "note": "A game registry keeps the validator game-neutral. A game has a canonical id, the extra names its footage may legitimately be posted under, and the older/related titles that are NOT acceptable stand-ins. Add a game here and pick it with --game; no validator change is needed.",
+  "default": "GTA6",
+  "games": [
+    {
+      "id": "GTA6",
+      "label": "GTA 6",
+      "publisher": "Rockstar Games",
+      "aliases": ["GTA6", "GTA 6", "GTA VI", "Grand Theft Auto VI", "Grand Theft Auto 6"],
+      "canonical": "GTA6",
+      "legacy": ["GTA V", "GTA 5", "GTAV", "Grand Theft Auto V", "Grand Theft Auto 5"],
+      "related": ["GTA IV", "GTA 4", "Red Dead Redemption 2", "RDR2"]
+    },
+    {
+      "id": "GTA5",
+      "label": "Grand Theft Auto V",
+      "publisher": "Rockstar Games",
+      "aliases": ["GTA5", "GTA V", "GTAV", "Grand Theft Auto V"],
+      "canonical": "GTA5",
+      "legacy": ["GTA VI", "GTA 6", "Grand Theft Auto VI"],
+      "related": ["GTA IV", "Red Dead Redemption 2"]
+    },
+    {
+      "id": "RDR2",
+      "label": "Red Dead Redemption 2",
+      "publisher": "Rockstar Games",
+      "aliases": ["RDR2", "Red Dead Redemption 2", "RDR 2"],
+      "canonical": "RDR2",
+      "legacy": ["Red Dead Redemption", "RDR1"],
+      "related": ["GTA V", "GTA 6"]
+    },
+    {
+      "id": "CYBERPUNK2077",
+      "label": "Cyberpunk 2077",
+      "publisher": "CD Projekt Red",
+      "aliases": ["Cyberpunk 2077", "Cyberpunk", "CP2077"],
+      "canonical": "Cyberpunk2077",
+      "legacy": [],
+      "related": []
+    },
+    {
+      "id": "ELDENRING",
+      "label": "Elden Ring",
+      "publisher": "FromSoftware",
+      "aliases": ["Elden Ring", "EldenRing", "ER"],
+      "canonical": "EldenRing",
+      "legacy": [],
+      "related": ["Dark Souls", "Sekiro"]
+    },
+    {
+      "id": "MINECRAFT",
+      "label": "Minecraft",
+      "publisher": "Mojang",
+      "aliases": ["Minecraft", "MC"],
+      "canonical": "Minecraft",
+      "legacy": [],
+      "related": ["Minecraft Dungeons"]
+    },
+    {
+      "id": "FORTNITE",
+      "label": "Fortnite",
+      "publisher": "Epic Games",
+      "aliases": ["Fortnite", "FN"],
+      "canonical": "Fortnite",
+      "legacy": [],
+      "related": []
+    },
+    {
+      "id": "VALORANT",
+      "label": "Valorant",
+      "publisher": "Riot Games",
+      "aliases": ["Valorant", "Val"],
+      "canonical": "Valorant",
+      "legacy": [],
+      "related": ["CS2", "Counter-Strike 2"]
+    }
+  ]
+}

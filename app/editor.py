@@ -24,6 +24,28 @@ def run(args, cwd=None, timeout=1800):
         raise RuntimeError(result.stdout[-2500:] + '\n' + result.stderr[-2500:])
     return result.stdout
 
+def preview(root, folder, log=print):
+    """Render a cheap draft cut for framing/timing review before the final pass.
+
+    The draft is the same composition and resolution, encoded at draft quality.
+    It must never be reviewed, recorded or published as the final export.
+    """
+    cli = root/'node_modules'/'.bin'/'hyperframes.cmd'
+    log('Checking Hyperframes project for preview')
+    output = run([cli, 'check', '--json', str(folder)])
+    (folder/'preview-check.log').write_text(output, encoding='utf-8')
+    log('Rendering draft preview')
+    video = folder/'preview.mp4'
+    output = run([cli, 'render', str(folder), '--quality', 'draft',
+                  '--workers', '1', '-o', str(video)])
+    (folder/'preview-render.log').write_text(output, encoding='utf-8')
+    if not video.exists() or video.stat().st_size < 1000:
+        raise ValueError('Preview render did not produce a usable video')
+    run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-v', 'error', '-ss', '1',
+         '-i', video, '-frames:v', '1', folder/'preview.jpg'])
+    log('Draft preview ready: ' + str(video))
+    return video
+
 def render(root, folder, log=print):
     cli = root/'node_modules'/'.bin'/'hyperframes.cmd'
     log('Checking Hyperframes project')

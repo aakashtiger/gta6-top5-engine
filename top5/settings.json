@@ -2,43 +2,98 @@
   "version": 2,
   "timezone": "Asia/Kolkata",
   "language": "English",
-  "youtube": {"handle": "@AAKASHTIGER", "channel_id": "UCpyr4KrsPFcwJzJ2VpXUQ9Q"},
-  "instagram": {"handle": "aakashtiger10"},
-  "platforms": ["youtube", "instagram", "x", "reddit", "twitch"],
+  "youtube": {
+    "handle": "@AAKASHTIGER",
+    "channel_id": "UCpyr4KrsPFcwJzJ2VpXUQ9Q"
+  },
+  "instagram": {
+    "handle": "aakashtiger10"
+  },
+  "platforms": [
+    "youtube",
+    "instagram",
+    "x",
+    "reddit",
+    "twitch"
+  ],
   "max_age_hours": 24,
   "min_age_hours": 3,
-  "research_window_hours": [3, 24],
-  "research_order": "most_viewed_within_window",
+  "review_grace_hours": 48,
   "theme_cooldown_episodes": 3,
-  "min_theme_fit": 4,
+  "min_theme_fit": 0,
   "min_editorial_score": 21,
   "max_same_creator": 2,
-  "target_seconds": [35, 60],
+  "target_seconds": [
+    35,
+    60
+  ],
   "max_seconds": 90,
   "exact_clip_count": 5,
   "publish_default": false,
   "source_policy": {
     "version": 1,
     "primary_capture_only": true,
-    "allowed_provenance": ["original_stream", "creator_affiliated_highlight", "original_gameplay"],
+    "allowed_provenance": [
+      "original_stream",
+      "creator_affiliated_highlight",
+      "original_gameplay"
+    ],
     "reject_third_party_compilations": true,
     "reject_reposts": true,
     "require_game_check": "gta6_only",
     "reject_legacy_gta": true,
-    "required_source_fields": ["provenance", "game_verification", "streamer"]
+    "traction_exempt_provenance": [
+      "original_stream"
+    ],
+    "required_source_fields": [
+      "provenance",
+      "game_verification",
+      "streamer"
+    ]
   },
   "layouts": {
     "streamer": "split",
     "gameplay": "full",
-    "split_facecam_top_px": 260,
-    "split_facecam_height_px": 720,
-    "split_gameplay_top_px": 980,
-    "split_gameplay_height_px": 940
+    "split_facecam_top_px": 300,
+    "split_facecam_height_px": 660,
+    "split_gameplay_top_px": 960,
+    "split_gameplay_height_px": 960
   },
-  "content_types": ["top5", "single_best", "five_things"],
-  "single_clip_seconds": [45, 90],
-  "listicle_seconds": [58, 75],
-  "listicle_item_seconds": [8, 18],
+  "content_types": [
+    "top5",
+    "single_best",
+    "five_things",
+    "explainer"
+  ],
+  "single_clip_seconds": [
+    30,
+    60
+  ],
+  "listicle_seconds": [
+    58,
+    75
+  ],
+  "explainer_seconds": [
+    55,
+    80
+  ],
+  "listicle_item_seconds": [
+    8,
+    22
+  ],
+  "listicle_narration_max_words": 110,
+  "listicle_narration_min_words": 150,
+  "explainer_narration_min_words": 100,
+  "listicle_narration_words_per_second": 3.5,
+  "listicle_source_audio": "muted",
+  "listicle_cut_min_lead_seconds": 0.6,
+  "listicle_cut_min_tail_seconds": 0.8,
+  "listicle_sync_tolerance_seconds": 1.0,
+  "listicle_framing": "full",
+  "listicle_note": "The listicle is a narration-only mix: the source creator's voice is muted and the frames are full-frame gameplay with no facecam pane. Each item needs a transferable lesson and an action/result sync phrase.",
+  "explainer_narration_low_words_per_second": 2.8,
+  "explainer_max_silence_seconds": 1.2,
+  "explainer_narration_note": "The explainer floor is derived, not fixed: the approved Kokoro voice at speed 1.04 reads about 2.8-3.5 spoken words per second depending on punctuation and numerals. A 120-word floor assumed 3.5 w/s and could not physically fit 35.5 s of footage, so the real gate is the per-beat wall-to-wall duration check.",
   "style_reference": {
     "cold_open_seconds": 3,
     "cold_open_minimum_seconds": 2,
@@ -46,18 +101,145 @@
     "listicle_items": 5
   },
   "themes": [
-    {"id": "five-things", "title": "5 THINGS I LEARNED", "content_type": "five_things", "test": "Five separate surprising GTA 6 details, each shown by its own primary capture. The opening must be a real firearm discharge with original audio, copied from the reference creator's format.", "auto": false},
-    {"id": "crazy", "title": "GTA 6 CRAZY MOMENTS", "test": "Unexpected reversal or escalation with a visible consequence; ordinary crashes do not qualify.", "auto": true},
-    {"id": "npc-roasts", "title": "GTA 6 NPC ROASTS", "test": "Five different NPC dialogue exchanges with a clear insult, comeback or unexpected response; original speech must be intelligible.", "auto": true},
-    {"id": "physics", "title": "GTA 6 PHYSICS FAILS", "test": "Five genuinely unusual physics interactions, each with a different cause and payoff; not five generic ragdolls.", "auto": true},
-    {"id": "realism", "title": "GTA 6 REALISM DETAILS", "test": "Five surprising visible reactions or details. Explain the evidence; never claim a confirmed system based on one ambiguous clip.", "auto": true},
-    {"id": "escapes", "title": "GTA 6 WILD ESCAPES", "test": "Five complete danger-to-escape stories with an unexpected recovery, narrow miss or reversal.", "auto": true},
-    {"id": "instant-karma", "title": "GTA 6 INSTANT KARMA", "test": "Five distinct actions followed immediately by an ironic, clearly connected consequence.", "auto": true},
-    {"id": "world-reactions", "title": "GTA 6 WORLD REACTIONS", "test": "Five surprising ambient-world or NPC responses, with trigger and response both visible.", "auto": true},
-    {"id": "vehicle-chaos", "title": "GTA 6 VEHICLE CHAOS", "test": "Five different standout vehicle events, preserving cause and consequence, rather than ordinary driving footage.", "auto": true},
-    {"id": "hidden-details", "title": "GTA 6 HIDDEN DETAILS", "test": "Five reproducible visual discoveries with clear supporting shots, not rumors or invented features.", "auto": true},
-    {"id": "animals", "title": "GTA 6 ANIMAL ENCOUNTERS", "test": "Five different unexpected animal encounters with a readable setup and payoff.", "auto": true},
-    {"id": "flirting", "title": "GTA 6 FLIRTING FAILS", "test": "Five non-explicit adult dialogue-comedy moments; no sexual acts, erotic body montages or retaliation presented as flirting.", "auto": true},
-    {"id": "fan-memes", "title": "GTA 6 FAN MEMES", "test": "Five genuinely funny fan-made jokes, clearly labelled FAN-MADE MEME throughout. Never present these as gameplay evidence.", "auto": false}
+    {
+      "id": "five-things",
+      "title": "5 THINGS I LEARNED",
+      "content_type": "five_things",
+      "test": "Five separate teachable GTA 6 lessons, each shown by its own primary capture. Every item names a transferable mechanic, setting, tip or system, shows the how, and lands the result it produces. The opening is 2-3 seconds of the rank-1 item's own action with the spoken \"In GTA 6 ... five things ... no spoilers\" promise over it; no gunshot beat and nothing fabricated. The five items are gameplay-only full frame with the creator's voice muted: no facecam, no streamer audio. Each item passes the lesson, claim/proof/result, complete-cut and narration/action-sync gates, and the script needs one honest discovery.",
+      "auto": false
+    },
+    {
+      "id": "money-system",
+      "title": "GTA 6 MONEY SYSTEM",
+      "content_type": "explainer",
+      "test": "Five ordered steps of one real GTA 6 system or money loop. Each step states the mechanism, proves it with visible footage, and says what it changes for the player. No invented features and no claims from one ambiguous clip.",
+      "auto": false
+    },
+    {
+      "id": "crazy",
+      "title": "GTA 6 CRAZY MOMENTS",
+      "test": "Unexpected reversal or escalation with a visible consequence; ordinary crashes do not qualify.",
+      "auto": true
+    },
+    {
+      "id": "npc-roasts",
+      "title": "GTA 6 NPC ROASTS",
+      "test": "Five different NPC dialogue exchanges with a clear insult, comeback or unexpected response; original speech must be intelligible.",
+      "auto": true
+    },
+    {
+      "id": "physics",
+      "title": "GTA 6 PHYSICS FAILS",
+      "test": "Five genuinely unusual physics interactions, each with a different cause and payoff; not five generic ragdolls.",
+      "auto": true
+    },
+    {
+      "id": "realism",
+      "title": "GTA 6 REALISM DETAILS",
+      "test": "Five surprising visible reactions or details. Explain the evidence; never claim a confirmed system based on one ambiguous clip.",
+      "auto": true
+    },
+    {
+      "id": "escapes",
+      "title": "GTA 6 WILD ESCAPES",
+      "test": "Five complete danger-to-escape stories with an unexpected recovery, narrow miss or reversal.",
+      "auto": true
+    },
+    {
+      "id": "instant-karma",
+      "title": "GTA 6 INSTANT KARMA",
+      "test": "Five distinct actions followed immediately by an ironic, clearly connected consequence.",
+      "auto": true
+    },
+    {
+      "id": "world-reactions",
+      "title": "GTA 6 WORLD REACTIONS",
+      "test": "Five surprising ambient-world or NPC responses, with trigger and response both visible.",
+      "auto": true
+    },
+    {
+      "id": "vehicle-chaos",
+      "title": "GTA 6 VEHICLE CHAOS",
+      "test": "Five different standout vehicle events, preserving cause and consequence, rather than ordinary driving footage.",
+      "auto": true
+    },
+    {
+      "id": "hidden-details",
+      "title": "GTA 6 HIDDEN DETAILS",
+      "test": "Five reproducible visual discoveries with clear supporting shots, not rumors or invented features.",
+      "auto": true
+    },
+    {
+      "id": "animals",
+      "title": "GTA 6 ANIMAL ENCOUNTERS",
+      "test": "Five different unexpected animal encounters with a readable setup and payoff.",
+      "auto": true
+    },
+    {
+      "id": "flirting",
+      "title": "GTA 6 FLIRTING FAILS",
+      "test": "Five non-explicit adult dialogue-comedy moments; no sexual acts, erotic body montages or retaliation presented as flirting.",
+      "auto": true
+    },
+    {
+      "id": "fan-memes",
+      "title": "GTA 6 FAN MEMES",
+      "test": "Five genuinely funny fan-made jokes, clearly labelled FAN-MADE MEME throughout. Never present these as gameplay evidence.",
+      "auto": false
+    },
+    {
+      "id": "gun-npc",
+      "title": "GTA 6 GUNS ON NPCS MOMENTS",
+      "test": "Five distinct moments where a firearm visibly affects an NPC: a hit reaction, takedown, police response or comic consequence. The gun and the NPC response must both be readable.",
+      "auto": true
+    },
+    {
+      "id": "vehicle-crash",
+      "title": "GTA 6 VEHICLE CRASHES",
+      "test": "A real in-game vehicle impact with a visible consequence: the crash itself, the wreck or a body reacting. Exclude cinematic trailers and scripted cut-scenes.",
+      "auto": true
+    },
+    {
+      "id": "bike-crash",
+      "title": "GTA 6 BIKE CRASHES",
+      "test": "A motorcycle or bicycle impact shown on screen with a visible rider or bike consequence.",
+      "auto": true
+    },
+    {
+      "id": "plane-crash",
+      "title": "GTA 6 PLANE CRASHES",
+      "test": "An aircraft crash or crash landing visible in frame, with the wreck or the aftermath. No trailers or edited cinematics.",
+      "auto": true
+    },
+    {
+      "id": "swimming",
+      "title": "GTA 6 SWIMMING MOMENTS",
+      "test": "A swimming or water interaction that actually happens in gameplay, including the reaction when the character is in the water.",
+      "auto": true
+    },
+    {
+      "id": "police-chases",
+      "title": "GTA 6 POLICE CHASES",
+      "test": "An active pursuit with police units reacting to the player, not a parked police car in the background.",
+      "auto": true
+    },
+    {
+      "id": "explosions",
+      "title": "GTA 6 EXPLOSIONS",
+      "test": "An explosion or large blast in real gameplay with visible fire, debris or a blast reaction.",
+      "auto": true
+    },
+    {
+      "id": "ragdolls",
+      "title": "GTA 6 RAGDOLLS",
+      "test": "A physics ragdoll reaction in normal gameplay that is unexpected or exaggerated, with the body visible through the fall.",
+      "auto": true
+    }
+  ],
+  "release_gap_minutes": 120,
+  "schedule_only": true,
+  "explainer_item_seconds": [
+    6,
+    20
   ]
 }

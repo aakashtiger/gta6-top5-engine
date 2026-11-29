@@ -57,6 +57,9 @@
     "source_target_lufs": -14,
     "intro_game_gain": 0.12,
     "payoff_game_gain": 0.95,
+    "cold_open_game_gain_under_voice": 0.35,
+    "listicle_game_gain_under_voice": 0.0,
+    "listicle_source_audio": "muted",
     "max_quiet_fraction": 0.15,
     "quiet_floor_db": -40,
     "export_peak_limiter": 0.72
@@ -80,19 +83,19 @@
     "gameplay_description": "Gameplay-only captures stay full-frame with the action subject centred and unclipped."
   },
   "content_types": [
-    {"id": "top5", "format": "Five distinct ranked primary-capture moments. A 2–3 second native-audio cold open comes first, then the ranked list; 60–90 seconds total."},
-    {"id": "single_best", "format": "One continuous 45–90 second cut of the strongest moment, opened by a 2–3 second native-audio hook."},
-    {"id": "five_things", "format": "The reference creator's format: a real gunshot cold open, then exactly five numbered things; 58–75 seconds total, no heading, checklist or credits on screen."}
+    {"id": "top5", "format": "Five distinct ranked primary-capture moments. A 2–3 second native-audio cold open comes first, then the ranked list; 58–70 seconds total, 90 maximum."},
+    {"id": "single_best", "format": "One continuous 30–60 second cut of the strongest moment, native audio, opened by a 2–3 second hook."},
+    {"id": "five_things", "format": "Five teachable GTA 6 lessons: a 2–3 second hook over the first item's action, then exactly five items under continuous narration; 58–75 seconds total, full-frame gameplay only, no facecam, no creator voice, no heading or end card on screen."}
   ],
   "cold_open": {
-    "required_for": ["top5", "single_best", "five_things"],
+    "required_for": ["top5", "single_best"],
     "seconds": [2, 3],
     "audio": "the clip's own original audio at full level; never a stock gunshot, whoosh or music stinger",
     "narration": "one line that lands inside those 3 seconds",
     "top5_line": "Top 5 GTA 6 TOPIC moments.",
     "single_best_line": "a very short summary, 12 words or fewer (about 6–8 in practice) that the local voice finishes inside 3 seconds",
-    "five_things_line": "the reference creator's own opening promise, starting 'In GTA 6' and containing 'five things'",
-    "five_things_gunshot": "Only use a real firearm discharge observed in the actual source footage; record the source, cuts and observation in episode.json. Never fabricate muzzle flash or a gunshot sound."
+    "five_things_line": "In GTA 6, five things, no spoilers. — the reference promise, spoken over the first item's own action; there is no gunshot beat",
+    "five_things_hook": "Measured from all eight JayWayy Shorts: the promise is spoken over real gameplay and the video cuts straight into item one. Never fabricate a muzzle flash or a stock gunshot to imitate a format the reference does not use."
   },
   "opening_narration": {
     "required": true,
@@ -102,15 +105,30 @@
     "mix": "the cold open is never ducked under the line; the native hit stays at full level"
   },
   "clip_narration": {
-    "required_for": ["top5"],
-    "placement": "beginning of each of the five ranked clips",
-    "content": "brief concrete description of the event actually visible in that clip, with matching rank",
-    "mix": "native audio remains underneath and returns to the foreground before payoff"
+    "required_for": ["five_things", "explainer"],
+    "placement": "continuous across each item of a continuous format",
+    "content": "live-style narration that describes the frame on screen at that second; the ranked Top 5 has no per-item voice-over",
+    "mix": "continuous formats mute the creator and run our voice wall to wall; the ranked Top 5 carries native audio for every item after the cold open"
+  },
+  "selection_notes": {
+    "creator_cap": "settings.max_same_creator (2) is the enforced limit on how many moments one creator may contribute.",
+    "source_cap": "maximum_same_source (1) means one selected moment per source file: a long stream can yield events for different lanes, but a single episode never cuts two moments from the same file."
   },
   "listicle": {
     "items": 5,
     "order": [1, 2, 3, 4, 5],
-    "item_seconds": [8, 18],
+    "item_seconds": [8, 22],
+    "item_words": [20, 110],
+    "script_words": [150, 210],
+    "words_per_second": 3.5,
+    "narration": "Continuous live-style commentary across each item, including its payoff; never a short one-line caption voice.",
+    "game_gain_under_voice": 0.0,
+    "source_audio": "muted",
+    "lesson": "Every item must teach a transferable mechanic, setting, tip or system: say what the viewer learns, show the how, and land the result. A dramatic moment with no lesson is rejected.",
+    "sync": "The narration must describe the frame on screen at that same second. Declare the action phrase timed to the measured action and the result phrase timed after the measured consequence.",
+    "cut": "One continuous take per item: at least 0.6 s of lead-in before the onset and 0.8 s after the consequence. Never open mid-action or cut on the hit.",
+    "framing": "Full-frame gameplay only. A streamer source may supply the gameplay only if the crop removes the observed facecam rectangle without losing the action.",
+    "measured_from": "top5/FIVE-THINGS-SPEC.md",
     "opening_reference": "In GTA 6, I won't spoil anything, but here's five things I learned.",
     "also_used_by_reference": [
       "In GTA 6, I'm not gonna spoil anything, but here's 5 things I learned in the game.",

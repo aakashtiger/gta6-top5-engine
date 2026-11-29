@@ -1,0 +1,37 @@
+{
+  "id": "garden-hacks",
+  "order": 50,
+  "aliases": ["garden-hacks", "garden"],
+  "category": "garden",
+  "label": "Five garden methods",
+  "extends": "five-lessons",
+  "adapter": "product",
+  "status": "active",
+  "summary": "Five garden methods, each shown being used on a real plant or bed and producing the claimed result in the same cut.",
+  "discovery": {
+    "mode": "evergreen_demonstration",
+    "platforms": ["youtube", "instagram", "tiktok"],
+    "window_hours": [24, 2160],
+    "rank_by": "lesson_strength_then_measured_reach",
+    "required_evidence": [
+      "a real publication timestamp",
+      "creator identity",
+      "the plant or bed before the method and after it",
+      "the same plant in both states, not two different plants"
+    ],
+    "reject": [
+      "plant photos with no demonstration",
+      "results that could not happen in the time shown",
+      "stock footage",
+      "silent sources"
+    ]
+  },
+  "duration_seconds": [55, 75],
+  "packaging": {
+    "caption_preview_chars": 125,
+    "hashtags": 3,
+    "title_max_chars": 60,
+    "disclosure": "Synthetic narration; fan edit.",
+    "notes": "Never show a result that the same plant could not produce in the time shown."
+  }
+}

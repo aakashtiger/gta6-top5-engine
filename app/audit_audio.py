@@ -27,6 +27,8 @@ if __name__=='__main__':
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-v','error','-i',str(PROJECT/'short.mp4'),'-vn','-ar','48000','-ac','2',str(mixed_wav)],check=True)
     torch.set_num_threads(4)
     plan=workflow.load(PROJECT/'edit-plan.json');audio=decode(PROJECT/'short.mp4')
+    explainer=plan.get('format')=='explainer'
+    listicle=plan.get('format')=='listicle' or explainer
     from whisper_runtime import load_local_whisper
     model=load_local_whisper()
     report={'method':'Local ASR and waveform comparison of final mixed soundtrack. No claim of direct human listening or speaker monitoring.',
@@ -36,7 +38,8 @@ if __name__=='__main__':
     for item in plan['moments']:
         offset=item.get('narration_offset',.06)
         start=item['timeline_start']+offset
-        fragment=audio[int(start*RATE):int((start+item['narration_duration']+.20)*RATE)]
+        end=item['timeline_start']+min(offset+item['narration_duration']+.20,item['duration'])
+        fragment=audio[int(start*RATE):int(end*RATE)]
         narrated=item.get('narration_present',True)
         heard=model.transcribe(fragment,language='en',fp16=False,temperature=0,condition_on_previous_text=False)['text'].strip() if narrated else None
         score=SequenceMatcher(None,words(item['narration']),words(heard)).ratio() if narrated else None
@@ -50,6 +53,28 @@ if __name__=='__main__':
             row.update(original_sound_correlation=None,original_sound_window_sec=0,
                        cold_open_check='Whole-hook audibility; no post-narration gap for waveform correlation')
             row['finished_payoff_audibility']=profile(mixed_wav,item['timeline_start'],item['timeline_start']+length-.02)
+            report['moments'].append(row);print(json.dumps(row),flush=True)
+            continue
+        if listicle:
+            # The listicle and explainer mute the source creator by contract, so
+            # there is no game-only gap to correlate: profile the narration
+            # window the mix actually ships.
+            muted = plan.get('source_audio') == 'muted'
+            if explainer or muted:
+                row.update(original_sound_correlation=None,original_sound_window_sec=0,
+                           creator_voice_audible=False)
+                if explainer:
+                    row['explainer_check']='Narration-only mix; creator audio muted by contract; voice profiled wall to wall'
+                if muted and not explainer:
+                    row['listicle_check']='Narration-only mix; source creator voice muted by contract'
+                row['finished_payoff_audibility']=profile(mixed_wav,item['timeline_start']+offset,
+                                                          item['timeline_start']+offset+item['narration_duration']-.02)
+            else:
+                row.update(original_sound_correlation=None,original_sound_window_sec=0,
+                           creator_voice_audible=False,
+                           listicle_check='Whole-item audibility; commentary runs across the payoff')
+                row['finished_payoff_audibility']=profile(mixed_wav,item['timeline_start']+.05,
+                                                          item['timeline_start']+item['duration']-.02)
             report['moments'].append(row);print(json.dumps(row),flush=True)
             continue
         game=decode(item['game_track'])

@@ -1,0 +1,198 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>Content production dashboard</title>
+<style>body{font:15px system-ui,sans-serif;margin:24px;color:#111}h1{font-size:22px}h2{font-size:17px;margin-top:28px}table{border-collapse:collapse;width:100%;margin-top:8px}th,td{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f4f4f4}.ok{color:#0a7a35}.bad{color:#b00020}.muted{color:#666}</style></head><body>
+<h1>Content production dashboard</h1>
+<p class="muted">YouTube @AAKASHTIGER / Instagram aakashtiger10 · schedule only: True · 120 minute gap</p>
+<h2>Categories</h2><table><tr><th>Category</th><th>State</th><th>Formats</th><th>Adapter</th></tr>
+<tr><td>Video games<br><span class="muted">gaming</span></td><td>active</td><td>gaming-top5, gaming-listicle, gaming-standalone, gaming-explainer<br><span class="muted">4 registered</span></td><td>gta6</td></tr>
+<tr><td>Kitchen finds<br><span class="muted">kitchen</span></td><td>active</td><td>kitchen-finds<br><span class="muted">2 registered</span></td><td>product</td></tr>
+<tr><td>Baby & parenting<br><span class="muted">baby</span></td><td>active</td><td>baby-five-things, baby-gear<br><span class="muted">2 registered</span></td><td>product</td></tr>
+<tr><td>Sports<br><span class="muted">sports</span></td><td>active</td><td>sports-top5, sports-moment<br><span class="muted">2 registered</span></td><td>sports</td></tr>
+<tr><td>Fitness<br><span class="muted">fitness</span></td><td>active</td><td>fitness-five-things<br><span class="muted">1 registered</span></td><td>product</td></tr>
+<tr><td>Garden hacks<br><span class="muted">garden</span></td><td>active</td><td>garden-hacks<br><span class="muted">1 registered</span></td><td>product</td></tr>
+<tr><td>News & updates<br><span class="muted">news</span></td><td>planned</td><td>no active format<br><span class="muted">1 registered</span></td><td>news</td></tr>
+</table><h2>Formats</h2><table><tr><th>Format</th><th>Category</th><th>Status</th><th>Engine</th><th>Duration</th><th>Narration</th><th>Required gates</th></tr>
+<tr><td>Top 5 ranked moments<br><span class="muted">gaming-top5</span></td><td>gaming</td><td>active</td><td>top5</td><td>[35, 90]</td><td>scripted</td><td>source_policy, freshness_window, traction_evidence, game_frame_verification, original_audio, distinct_events, story_peak, payoff_audit, visible_happening, framing_policy, visual_review, audio_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>5 things I learned<br><span class="muted">gaming-listicle</span></td><td>gaming</td><td>active</td><td>listicle</td><td>[58, 75]</td><td>scripted</td><td>source_policy, freshness_window, traction_evidence, game_frame_verification, original_audio, distinct_events, claim_proof_result, lesson_gate, narration_action_sync, listicle_cut_complete, no_streamer_face, payoff_audit, visible_happening, framing_policy, critic, visual_review, audio_review, sync_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>One standalone moment<br><span class="muted">gaming-standalone</span></td><td>gaming</td><td>active</td><td>single</td><td>[30, 60]</td><td>native audio</td><td>source_policy, freshness_window, traction_evidence, game_frame_verification, original_audio, complete_event, visible_response, visible_happening, payoff_audit, framing_policy, critic, visual_review, audio_review<br><span class="muted">advisory: packaging</span></td></tr>
+<tr><td>System / money explainer<br><span class="muted">gaming-explainer</span></td><td>gaming</td><td>active</td><td>listicle</td><td>[55, 80]</td><td>scripted</td><td>source_policy, freshness_window, traction_evidence, game_frame_verification, original_audio, distinct_events, claim_proof_result, payoff_audit, visible_happening, framing_policy, single_source_chain, critic, visual_review, audio_review, transcript_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>Five kitchen finds<br><span class="muted">kitchen-finds</span></td><td>kitchen</td><td>active</td><td>listicle</td><td>[45, 70]</td><td>scripted</td><td>source_policy, source_window, distinct_events, claim_proof_result, product_demo, narration_action_sync, listicle_cut_complete, payoff_audit, visible_happening, framing_policy, critic, visual_review, audio_review, sync_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>One cooking method<br><span class="muted">kitchen-how-to</span></td><td>kitchen</td><td>planned</td><td>explainer</td><td>[45, 90]</td><td>scripted</td><td>source_policy, source_window, complete_event, claim_proof_result, result_visible, framing_policy, critic, visual_review, audio_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>Five baby things that work<br><span class="muted">baby-five-things</span></td><td>baby</td><td>active</td><td>listicle</td><td>[55, 75]</td><td>scripted</td><td>source_policy, source_window, distinct_events, claim_proof_result, lesson_gate, narration_action_sync, listicle_cut_complete, payoff_audit, visible_happening, framing_policy, critic, visual_review, audio_review, sync_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>Five baby products that work<br><span class="muted">baby-gear</span></td><td>baby</td><td>active</td><td>listicle</td><td>[45, 70]</td><td>scripted</td><td>source_policy, source_window, distinct_events, claim_proof_result, product_demo, narration_action_sync, listicle_cut_complete, payoff_audit, visible_happening, framing_policy, critic, visual_review, audio_review, sync_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>Top 5 match moments<br><span class="muted">sports-top5</span></td><td>sports</td><td>active</td><td>top5</td><td>[40, 90]</td><td>scripted</td><td>source_policy, freshness_window, traction_evidence, frame_level_verification, original_audio, distinct_events, story_peak, payoff_audit, visible_happening, framing_policy, visual_review, audio_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>One sports moment<br><span class="muted">sports-moment</span></td><td>sports</td><td>active</td><td>single</td><td>[25, 60]</td><td>native audio</td><td>source_policy, source_window, original_audio, complete_event, visible_response, visible_happening, payoff_audit, framing_policy, critic, visual_review, audio_review<br><span class="muted">advisory: packaging</span></td></tr>
+<tr><td>Five form fixes<br><span class="muted">fitness-five-things</span></td><td>fitness</td><td>active</td><td>listicle</td><td>[55, 75]</td><td>scripted</td><td>source_policy, source_window, distinct_events, claim_proof_result, lesson_gate, narration_action_sync, listicle_cut_complete, payoff_audit, visible_happening, framing_policy, critic, visual_review, audio_review, sync_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>Five garden methods<br><span class="muted">garden-hacks</span></td><td>garden</td><td>active</td><td>listicle</td><td>[55, 75]</td><td>scripted</td><td>source_policy, source_window, distinct_events, claim_proof_result, lesson_gate, narration_action_sync, listicle_cut_complete, payoff_audit, visible_happening, framing_policy, critic, visual_review, audio_review, sync_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+<tr><td>Dated update<br><span class="muted">news-update</span></td><td>news</td><td>planned</td><td>news_explainer</td><td>[30, 75]</td><td>scripted</td><td>source_policy, source_window, dated_source, claim_proof_result, source_visible, framing_policy, critic, visual_review, audio_review<br><span class="muted">advisory: packaging, pacing</span></td></tr>
+</table><h2>Hard content gates</h2>
+<p><strong>Teachable item</strong> <span class="muted">app/lesson.py</span><br>Every narrated item names a situation, a method, the wrong default it corrects, the visible result and where else it applies.<br><span class="muted">fields: kind, trigger, learned, how, result, why_not_obvious, applies_to; applies to: gaming-listicle, baby-five-things, fitness-five-things, garden-hacks</span></p>
+<p><strong>Demonstrated product</strong> <span class="muted">app/product.py</span><br>A product roundup shows the product doing the claimed job, the result, the price actually seen, and an honest verdict.<br><span class="muted">fields: name, claim, demo, result, verdict, price_seen; applies to: kitchen-finds, baby-gear</span></p>
+<p><strong>Narrative lint</strong> <span class="muted">app/storytelling.py</span><br>Narrated formats never say "and then"; formats that set script.max_sentence_words also cap sentence length.<br><span class="muted">fields: ; applies to: gaming-top5, gaming-listicle, gaming-explainer, kitchen-finds, kitchen-how-to, baby-five-things, baby-gear, sports-top5, fitness-five-things, garden-hacks, news-update</span></p>
+<h2>Rule ledger</h2>
+<p>Version 2 (updated 2026-11-29): <span class="ok">67 enforced</span>, 3 advisory, 4 unstated, <span class="bad">0 conflicting</span>.</p>
+<table><tr><th>Group</th><th>Rule</th><th>Enforcement</th><th>Status</th></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>A fresh gaming capture is 3-24 h old at discovery.<br><span class="muted">SOP s3; settings</span></td><td>top5_engine.check_source_policy</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>A lead found inside the window stays usable for 48 h of review.<br><span class="muted">settings review_grace_hours</span></td><td>check_source_policy(window=False); content_pool._inside_window</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>Reposts, compilations and re-uploads are never usable.<br><span class="muted">AGENTS.md; SOP s3</span></td><td>check_source_policy + is_compilation</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>The reviewer confirms the frames are the claimed game.<br><span class="muted">SOP s3.2</span></td><td>check_source_policy(game=...) + games.accepts</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>A gaming episode names its game, and another title cannot stand in.<br><span class="muted">user: GTA 6 is one game, not the system</span></td><td>formats/games.json + app/games.py + check_source_policy</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>Fan-made footage cannot stand in for gameplay and needs a visible label.<br><span class="muted">SOP s3.4</span></td><td>check_source_policy + validate</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>Every clip carries its own original audio.<br><span class="muted">house-style audio.source_required</span></td><td>composition.build; clip_batches</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>A sources-exhausted claim requires all 8 required platform/method rows.<br><span class="muted">SOP s3.3</span></td><td>source_coverage.require_complete</td><td>enforced</td></tr>
+<tr><td>SOURCING & FRESHNESS</td><td>A zero result says what was scanned; a blocked source records the real error.<br><span class="muted">SOP s3.3</span></td><td>source_coverage.record</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>Every episode has exactly five moments.<br><span class="muted">AGENTS.md; FIVE-THINGS-SPEC</span></td><td>validate; composition.build</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>Top 5 moments are ordered 5,4,3,2,1.<br><span class="muted">STORYTELLING s4.1</span></td><td>validate</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>five_things items run 1 to 5.<br><span class="muted">FIVE-THINGS-SPEC s4</span></td><td>composition.build_listicle</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>No moment below editorial score 21 ships.<br><span class="muted">SOP s5.3; settings</span></td><td>validate + content_pool eligibility</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>Episodes ship only at editorial score 23+.<br><span class="muted">SOP s5.3</span></td><td>validate via settings.min_editorial_score=21; 23 is a documented preference</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>The last 3 themes are excluded from the next pick.<br><span class="muted">settings</span></td><td>next_theme</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>At most 2 clips from one creator.<br><span class="muted">settings max_same_creator=2</span></td><td>validate</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>At most 1 clip per source.<br><span class="muted">house-style maximum_same_source=1</span></td><td>validate distinct-source check (explainer/single_source exempt)</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>Each moment is a distinct real event with a stable key.<br><span class="muted">SOP s5</span></td><td>validate; rejections</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>A moment shows a visible state change; routine driving/idling is filler.<br><span class="muted">SOP s6</span></td><td>happening.analyse/require</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>The highest-scoring moment is rank 1.<br><span class="muted">STORYTELLING s4.1</span></td><td>storytelling.check_peak</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>A rejected source is never reused.<br><span class="muted">rejections.py</span></td><td>rejections.require_clear</td><td>enforced</td></tr>
+<tr><td>SELECTION & EVENTS</td><td>five_things contains one honest, non-spoiler discovery.<br><span class="muted">FIVE-THINGS-SPEC</span></td><td>storytelling.check_claim_proof</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>A moment scores 75+ with a turn, an outcome and a personal stake.<br><span class="muted">STORYTELLING s2</span></td><td>storytelling.analyse</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>Every five_things item teaches a transferable lesson.<br><span class="muted">house-style listicle.lesson; user feedback 2026-11-29</span></td><td>app/lesson.py (block_version 2) + validate + critic</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>The lesson clip opens on the situation, with 2 s of setup and 0.8 s after the result.<br><span class="muted">user: show how the ATM hook-up starts, then the cops</span></td><td>lesson.lesson geometry + check_listicle_cut</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>A product roundup shows the product doing the claimed job, with the result and an honest price.<br><span class="muted">user: generic clipping for kitchen/baby/garden</span></td><td>app/product.py + validate + critic</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>Explainer beats form a causal chain, not a list.<br><span class="muted">STORYTELLING s5</span></td><td>check_explainer_chain</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>A narration claim is evidenced by what is shown.<br><span class="muted">claims.py; payoff_audit.py</span></td><td>payoff claim audit</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>The script never uses 'and then'.<br><span class="muted">SOP s9.3</span></td><td>storytelling.require_lint, called by validate and critic</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>Sentences stay at or under 18 words.<br><span class="muted">SOP s9.3</span></td><td>storytelling.lint_script; formats opt in with script.max_sentence_words (lesson packs 18)</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>Explainer and five_things need explicit review files before build.<br><span class="muted">SOP s6</span></td><td>require_explainer_review / require_listicle_review</td><td>enforced</td></tr>
+<tr><td>STORY & LESSON</td><td>One spoken line inside the cold open names the theme.<br><span class="muted">house-style opening_narration</span></td><td>style_reference.opening_line + composition</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Each ranked item is one continuous cut, never a montage.<br><span class="muted">SOP s7</span></td><td>check_ranked_cut; check_listicle_cut</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Keep lead-in before the onset (0.6 s listicle; 1-2 s Top 5).<br><span class="muted">settings; SOP s7</span></td><td>check_listicle_cut; check_ranked_cut</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>A lesson item starts within 0.6 s of the situation and holds 2 s of setup.<br><span class="muted">user feedback 2026-11-29</span></td><td>check_listicle_cut context branch; lesson.py</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Keep a settle after the consequence (0.8 s settings; 1 s SOP; 0.5 s payoff audit).<br><span class="muted">settings; SOP s7</span></td><td>check_ranked_cut 1.0s; check_listicle_cut 0.8s; payoff_audit.MIN_TAIL_SECONDS 0.8s</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Never cut on the impact.<br><span class="muted">SOP s7</span></td><td>check_listicle_cut; happening.settle_ratio</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Narration does not sit on top of the payoff.<br><span class="muted">STORYTELLING s4</span></td><td>critic.plan_checks</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>The spoken numeral equals the item's rank.<br><span class="muted">style_reference.py</span></td><td>validate</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Narration describes the frame on screen at that second.<br><span class="muted">SOP s9.2</span></td><td>check_narration_action_sync</td><td>enforced</td></tr>
+<tr><td>CUT & SYNC</td><td>Sync tolerance is 1.0 s.<br><span class="muted">settings</span></td><td>check_narration_action_sync</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Output is 1080x1920 full-frame 9:16.<br><span class="muted">AGENTS.md; SOP s8</span></td><td>framing_policy + composition</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Streamer sources use top-half facecam / bottom-half gameplay.<br><span class="muted">house-style layouts</span></td><td>framing_policy</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Clips with burned-in captions, logos or watermarks are rejected.<br><span class="muted">SOP s3.3</span></td><td>critic.overlay_checks</td><td>advisory</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Native audio returns for each payoff.<br><span class="muted">house-style payoff_game_gain</span></td><td>composition + audit_audio</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>five_things mutes the source creator's audio.<br><span class="muted">house-style listicle.source_audio=muted</span></td><td>composition</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Explainer mutes creator audio and runs narration wall to wall.<br><span class="muted">formats/gaming-explainer.json</span></td><td>composition</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>No music bed, no item SFX, no end card.<br><span class="muted">house-style captions</span></td><td>none</td><td>unstated_in_code</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Captions are 1-2 words, 11 chars or fewer, 65 px at y=1160, stroke 12.<br><span class="muted">house-style captions</span></td><td>style_reference constants</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>The cold open is one 2-3 s unbroken native-audio trim.<br><span class="muted">house-style cold_open</span></td><td>style_reference.OPENING_SECONDS/MIN</td><td>enforced</td></tr>
+<tr><td>FRAMING & AUDIO</td><td>Never fabricate a gunshot/whoosh/stinger for the hook.<br><span class="muted">house-style cold_open</span></td><td>none</td><td>unstated_in_code</td></tr>
+<tr><td>DURATION & PACING</td><td>Top 5 totals about 58-70 s (90 max).<br><span class="muted">house-style</span></td><td>critic.duration_check (advisory=True)</td><td>advisory</td></tr>
+<tr><td>DURATION & PACING</td><td>five_things totals about 58-75 s.<br><span class="muted">house-style</span></td><td>critic.duration_check (advisory=True)</td><td>advisory</td></tr>
+<tr><td>DURATION & PACING</td><td>Explainer narration has a minimum word count.<br><span class="muted">SOP s9.1 (120); settings (100); code floor</span></td><td>validate floor = max(settings 100, 2.8 x runtime)</td><td>enforced</td></tr>
+<tr><td>DURATION & PACING</td><td>Quiet stretches stay under 15% of runtime.<br><span class="muted">house-style audio.max_quiet_fraction</span></td><td>audio_quality.profile; composition</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Publishing needs the current user request for that episode.<br><span class="muted">PUBLISHING.txt</span></td><td>record_publish; social_cli --authorized</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Nothing goes live at upload; uploads are scheduled.<br><span class="muted">settings schedule_only</span></td><td>social_cli</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Releases are one per 120-minute slot.<br><span class="muted">settings release_gap_minutes</span></td><td>publish_schedule</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Slots need 10+ minutes lead and an explicit timezone offset.<br><span class="muted">social_cli; publish_schedule</span></td><td>publish_schedule.parse</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Only the exact reviewed export (sha256) may publish.<br><span class="muted">PUBLISHING.txt s1</span></td><td>social_cli</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Never post twice; inspect the account instead.<br><span class="muted">PUBLISHING.txt</span></td><td>social_cli</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Confirm the signed-in account is the authorised channel.<br><span class="muted">PUBLISHING.txt s4</span></td><td>social_cli (Instagram expected username)</td><td>enforced</td></tr>
+<tr><td>PUBLISHING</td><td>Instagram upload explicitly selects 9:16, never 1:1.<br><span class="muted">PUBLISHING.txt</span></td><td>none</td><td>unstated_in_code</td></tr>
+<tr><td>PUBLISHING</td><td>A receipt may only be written from a real platform confirmation.<br><span class="muted">PUBLISHING.txt</span></td><td>record_publish (verified + evidence)</td><td>enforced</td></tr>
+<tr><td>SYSTEM & WORKFLOW</td><td>An episode passes validate against current hashes before build.<br><span class="muted">PUBLISHING.txt s1</span></td><td>top5_engine.validate</td><td>enforced</td></tr>
+<tr><td>SYSTEM & WORKFLOW</td><td>Do not modify .py files while running the workflow.<br><span class="muted">user request</span></td><td>none</td><td>unstated_in_code</td></tr>
+<tr><td>SYSTEM & WORKFLOW</td><td>A format whose status is not active cannot run.<br><span class="muted">formats/*.json</span></td><td>formats.new</td><td>enforced</td></tr>
+<tr><td>SYSTEM & WORKFLOW</td><td>A lane is never padded to reach five.<br><span class="muted">content_pool.py</span></td><td>content_pool._lane_eligible</td><td>enforced</td></tr>
+<tr><td>SYSTEM & WORKFLOW</td><td>The critic passes on the current export before publishing.<br><span class="muted">PUBLISHING.txt; SOP s11</span></td><td>social_cli reviewed-export check</td><td>enforced</td></tr>
+<tr><td>CATEGORY GENERALISATION</td><td>New categories are data (categories.json + one format file), not code paths.<br><span class="muted">EDITORIAL-PORT.md; user 2026-11-29</span></td><td>formats registry + archetypes</td><td>enforced</td></tr>
+<tr><td>CATEGORY GENERALISATION</td><td>A category pack extends a shared video archetype and overrides only its differences.<br><span class="muted">user: top 5 applies across categories, listicle may not</span></td><td>formats.py _deep_merge/extends + archetypes.json</td><td>enforced</td></tr>
+<tr><td>CATEGORY GENERALISATION</td><td>The user chooses the category, then the format/subcategory.<br><span class="muted">user 2026-11-29</span></td><td>top5.py categories; formats --tree; new --category/--format</td><td>enforced</td></tr>
+<tr><td>CATEGORY GENERALISATION</td><td>Validators stay category-neutral; GTA 6 is one game.<br><span class="muted">EDITORIAL-PORT.md; user 2026-11-29</span></td><td>games.py + episode_game + category-aware check_source_policy/research_plan</td><td>enforced</td></tr>
+<tr><td>CATEGORY GENERALISATION</td><td>A category without its adapter/gate stays planned with a real reason.<br><span class="muted">formats/kitchen-how-to.json, news-update.json</span></td><td>formats status gate</td><td>enforced</td></tr>
+</table>
+<h2>Game registry</h2>
+<table><tr><th>Game</th><th>Publisher</th><th>Accepted names</th><th>Not a stand-in for</th></tr>
+<tr><td>GTA 6<br><span class="muted">GTA6</span></td><td>Rockstar Games</td><td>GTA6, GTA 6, GTA VI, Grand Theft Auto VI, Grand Theft Auto 6</td><td>GTA V, GTA 5, GTAV, Grand Theft Auto V, Grand Theft Auto 5</td></tr>
+<tr><td>Grand Theft Auto V<br><span class="muted">GTA5</span></td><td>Rockstar Games</td><td>GTA5, GTA V, GTAV, Grand Theft Auto V</td><td>GTA VI, GTA 6, Grand Theft Auto VI</td></tr>
+<tr><td>Red Dead Redemption 2<br><span class="muted">RDR2</span></td><td>Rockstar Games</td><td>RDR2, Red Dead Redemption 2, RDR 2</td><td>Red Dead Redemption, RDR1</td></tr>
+<tr><td>Cyberpunk 2077<br><span class="muted">CYBERPUNK2077</span></td><td>CD Projekt Red</td><td>Cyberpunk 2077, Cyberpunk, CP2077</td><td>none</td></tr>
+<tr><td>Elden Ring<br><span class="muted">ELDENRING</span></td><td>FromSoftware</td><td>Elden Ring, EldenRing, ER</td><td>none</td></tr>
+<tr><td>Minecraft<br><span class="muted">MINECRAFT</span></td><td>Mojang</td><td>Minecraft, MC</td><td>none</td></tr>
+<tr><td>Fortnite<br><span class="muted">FORTNITE</span></td><td>Epic Games</td><td>Fortnite, FN</td><td>none</td></tr>
+<tr><td>Valorant<br><span class="muted">VALORANT</span></td><td>Riot Games</td><td>Valorant, Val</td><td>none</td></tr>
+</table>
+<h2>Pools</h2>
+<table><tr><th>Pool</th><th>Candidates</th><th>Qualified</th><th>Lanes</th></tr>
+<tr><td>20261124-0423-batch<br><span class="muted">Y:\GTA6\outputs\pool\20261124-0423-batch</span></td><td>35</td><td>6</td><td>gaming-top5: blocked (0 cards) — insufficient supply: need 5, found 1 usable (already used in published history: 5)<br>gaming-listicle: blocked (0 cards) — insufficient supply: need 5, found 1 usable (already used in published history: 5)<br>gaming-standalone: blocked (0 cards) — insufficient supply: need 1, found 0 usable (already used in published history: 5, cut needs 30–60s including the hook: 1)<br>gaming-explainer: blocked (0 cards) — insufficient supply: need 5, found 1 usable (already used in published history: 5)</td></tr>
+<tr><td>20261125-0230-batch<br><span class="muted">Y:\GTA6\outputs\pool\20261125-0230-batch</span></td><td>25</td><td>1</td><td>gaming-top5: blocked (0 cards) — insufficient supply: need 5, found 1 usable<br>gaming-listicle: blocked (0 cards) — insufficient supply: need 5, found 0 usable (missing a five-things micro-story: 1)<br>gaming-standalone: blocked (0 cards) — insufficient supply: need 1, found 0 usable (cut needs 30–60s including the hook: 1)<br>gaming-explainer: blocked (0 cards) — insufficient supply: need 5, found 0 usable (missing a five-things micro-story: 1)</td></tr>
+<tr><td>20261128-lessons<br><span class="muted">Y:\GTA6\outputs\pool\20261128-lessons</span></td><td>7</td><td>0</td><td><span class=muted>not planned</span></td></tr>
+</table>
+<h2>Episodes</h2>
+<table><tr><th>Episode</th><th>Format</th><th>State</th><th>Moments</th><th>Critic</th><th>Export</th></tr>
+<tr><td>20261118-233957-106080-crazy</td><td>None</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261120-003623-519595-animals</td><td>None</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261121-164641-528069-crazy</td><td>gaming-top5</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261121-182639-883191-vehicle-chaos</td><td>gaming-top5</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261121-190529-990629-five-things</td><td>gaming-listicle</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261122-020305-278927-gun-npc</td><td>gaming-top5</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261122-071450-230106-five-things</td><td>gaming-listicle</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261122-143531-511574-gun-npc</td><td>gaming-top5</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261122-162119-700512-npc-roasts</td><td>gaming-top5</td><td>published<br><span class="muted">Both platforms published.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261123-160945-893315-crazy</td><td>gaming-top5</td><td>finished<br><span class="muted">Export-only episode complete; no publication was claimed.</span></td><td>5</td><td><span class="muted">not run</span></td><td>yes</td></tr>
+<tr><td>20261124-105410-478264-vehicle-chaos</td><td>gaming-top5</td><td>finished<br><span class="muted">Publication recorded on youtube; no second destination is queued.</span></td><td>5</td><td><span class="ok">passed</span></td><td>yes</td></tr>
+<tr><td>20261127-133547-171467-money-system</td><td>gaming-explainer</td><td>finished<br><span class="muted">Export-only episode complete; no publication was claimed.</span></td><td>5</td><td><span class="ok">passed</span></td><td>yes</td></tr>
+<tr><td>20261127-135724-491823-five-things</td><td>gaming-listicle</td><td>ready<br><span class="muted">Checked export ready. Publish only if requested; otherwise finish the export-only episode.</span></td><td>5</td><td><span class="ok">passed</span></td><td>yes</td></tr>
+<tr><td>20261127-151056-842601-crazy</td><td>gaming-top5</td><td>finished<br><span class="muted">Publication recorded on youtube; no second destination is queued.</span></td><td>5</td><td><span class="ok">passed</span></td><td>yes</td></tr>
+<tr><td>20261128-185242-694509-money-system</td><td>gaming-explainer</td><td>ready<br><span class="muted">Checked export ready. Publish only if requested; otherwise finish the export-only episode.</span></td><td>5</td><td><span class="ok">passed</span></td><td>yes</td></tr>
+<tr><td>20261128-234340-479939-five-things</td><td>gaming-listicle</td><td>ready<br><span class="muted">Checked export ready. Publish only if requested; otherwise finish the export-only episode.</span></td><td>5</td><td><span class="ok">passed</span></td><td>yes</td></tr>
+</table>
+<h2>Clips</h2>
+<table><tr><th>Batch / clip</th><th>State</th><th>Critic</th></tr>
+<tr><td>20261120-stream-batch / lunch-thief<br><span class="muted">LUNCH THIEF</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261120-stream-batch / road-rage-quits<br><span class="muted">HE JUST QUIT THE FIGHT</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261120-stream-batch / scooter-karma<br><span class="muted">SCOOTER KARMA</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261120-stream-batch / bear-rescue-backfires<br><span class="muted">BEAR RESCUE BACKFIRES</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261120-stream-batch / watkins-reaction<br><span class="muted">WAIT... THAT IS MY NAME</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261121-standalone-car-ragdoll / car-ragdoll-mount-kalaga<br><span class="muted">MOUNT KALAGA RAGDOLL</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261122-standalone-clix-chopper / clix-rooftop-chopper-rpg<br><span class="muted">ROOFTOP CHOPPER TAKEDOWN</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261122-standalone-jtw-interrogation / jtw-nightclub-gunpoint-interrogation<br><span class="muted">Nightclub gunpoint interrogation</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261122-standalone-kai-cops / kreek-vault-shootout<br><span class="muted">Vault Heist Shootout</span></td><td>published</td><td>not run</td></tr>
+<tr><td>20261127-standalone-vaporized / vaporized-bridge-sideswipe<br><span class="muted">Vaporized</span></td><td>published</td><td>passed</td></tr>
+<tr><td>quin69-underpass-standalone / quin69-pillar<br><span class="muted">Underpass pillar crash</span></td><td>published</td><td>not run</td></tr>
+<tr><td>twitch-best / wrestlemania-slam<br><span class="muted">Sidewalk WrestleMania</span></td><td>published</td><td>not run</td></tr>
+</table>
+<h2>Release queue</h2>
+<table><tr><th>Run at</th><th>Platform</th><th>Label</th><th>Status</th></tr>
+<tr><td>2026-11-22T19:20:00+00:00</td><td>instagram</td><td>quin69-underpass-standalone/quin69-pillar</td><td>published</td></tr>
+<tr><td>2026-11-25T13:30:00+00:00</td><td>youtube</td><td>20261124-105410-478264-vehicle-chaos</td><td>published</td></tr>
+<tr><td>2026-11-25T13:30:00+00:00</td><td>instagram</td><td>20261124-105410-478264-vehicle-chaos</td><td>cancelled</td></tr>
+<tr><td>2026-11-27T10:30:00+00:00</td><td>youtube</td><td>20261127-standalone-vaporized/vaporized-bridge-sideswipe</td><td>published</td></tr>
+<tr><td>2026-11-27T10:30:00+00:00</td><td>instagram</td><td>20261127-standalone-vaporized/vaporized-bridge-sideswipe</td><td>cancelled</td></tr>
+<tr><td>2026-11-28T07:30:00+00:00</td><td>youtube</td><td>20261127-151056-842601-crazy</td><td>published</td></tr>
+<tr><td>2026-11-28T07:30:00+00:00</td><td>instagram</td><td>20261127-151056-842601-crazy</td><td>cancelled</td></tr>
+<tr><td>2026-11-28T09:30:00+00:00</td><td>youtube</td><td>20261127-133547-171467-money-system</td><td>scheduled</td></tr>
+<tr><td>2026-11-28T09:30:00+00:00</td><td>instagram</td><td>20261127-133547-171467-money-system</td><td>cancelled</td></tr>
+<tr><td>2026-11-28T13:15:00+00:00</td><td>youtube</td><td>20261127-135724-491823-five-things</td><td>scheduled</td></tr>
+</table>
+<h2>Source coverage</h2>
+<p>8/8 methods checked; 436 dated findings.</p>
+<table><tr><th>Platform</th><th>Method</th><th>Status</th><th>Count</th><th>What was scanned / error</th><th>Gotcha</th></tr>
+<tr><td>twitch</td><td>live</td><td>checked</td><td>0</td><td>4 channel hop(s) from the live directory; 4 failed; scanned 4</td><td class="muted">VOD expires; capture within 24 h</td></tr>
+<tr><td>twitch</td><td>vod_list</td><td>checked</td><td>40</td><td>4 channel VOD list(s) enumerated; 0 failed; scanned 4</td><td class="muted">VOD expires; record the offset while the VOD is still up</td></tr>
+<tr><td>twitch</td><td>clip_pages</td><td>checked</td><td>0</td><td>0 clip page(s) from the 24 h category directory; scanned 0</td><td class="muted">clips are already edited - run the overlay check</td></tr>
+<tr><td>youtube</td><td>live</td><td>checked</td><td>92</td><td>10 live search pages + Live filter pages, live flag confirmed per video; scanned 165</td><td class="muted">live chat overlay must not be in frame</td></tr>
+<tr><td>youtube</td><td>long_form</td><td>checked</td><td>15</td><td>6 seeds x2 orders + 25 channel back-catalogues, 12 search pages; scanned 30</td><td class="muted">compilations hide in funny moments titles</td></tr>
+<tr><td>youtube</td><td>shorts</td><td>checked</td><td>5</td><td>6 shorts surfaces + 8 search pages, 14 pages; scanned 225</td><td class="muted">most carry captions or logos - reject</td></tr>
+<tr><td>reddit</td><td>post_links</td><td>blocked</td><td>0</td><td>r/GTA6: HTTP 403 text/html</td><td class="muted">needs OAuth or an export; 403 without it</td></tr>
+<tr><td>x</td><td>status_links</td><td>blocked</td><td>0</td><td>X search requires login; no account handle or status link was supplied for the public embed timeline</td><td class="muted">video often lower bitrate; search needs login</td></tr>
+</table>
+<h2>Acquisition</h2>
+<p>5 method(s) have findings but no media in the newest pool. Discovery is not acquisition.</p>
+<table><tr><th>Method</th><th>Findings</th><th>Captured</th><th>Newest finding</th><th>State</th></tr>
+<tr class="bad"><td>twitch/clip_pages</td><td>19</td><td>0</td><td>102.7 h</td><td>never_acquired</td></tr>
+<tr class="bad"><td>twitch/live</td><td>3</td><td>0</td><td>102.7 h</td><td>never_acquired</td></tr>
+<tr class="bad"><td>twitch/vod_list</td><td>49</td><td>0</td><td>51.8 h</td><td>never_acquired</td></tr>
+<tr class="bad"><td>youtube/live</td><td>201</td><td>0</td><td>52.6 h</td><td>never_acquired</td></tr>
+<tr><td>youtube/long_form</td><td>153</td><td>7</td><td>18.4 h</td><td>ok</td></tr>
+<tr class="bad"><td>youtube/shorts</td><td>11</td><td>0</td><td>52.5 h</td><td>never_acquired</td></tr>
+</table>
+<h2>Failures</h2>
+<p>3 recorded, 3 unique, <span class="bad">0 recurring</span>. <span class="muted">Y:\GTA6\data\failure-log.jsonl</span></p>
+</body></html>

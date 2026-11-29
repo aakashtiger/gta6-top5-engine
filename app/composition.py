@@ -7,26 +7,61 @@ import imageio_ffmpeg
 import speech_evidence
 import storage as workflow
 import style_reference
+import framing
 from audio_quality import profile
 from voice_runtime import narrate
 from source_audio_level import lift_quiet_ambience
 from editor import run
 
 from workspace import ROOT
+
+LAYOUT = workflow.load(ROOT/'top5'/'settings.json').get('layouts', {})
+FACE_TOP = int(LAYOUT.get('split_facecam_top_px', 300))
+FACE_HEIGHT = int(LAYOUT.get('split_facecam_height_px', 660))
+GAME_TOP = int(LAYOUT.get('split_gameplay_top_px', 960))
+GAME_HEIGHT = int(LAYOUT.get('split_gameplay_height_px', 960))
+
+
 def seconds(path):
  with wave.open(str(path)) as f:return f.getnframes()/f.getframerate()
 
 def narration_enabled(mode,index):
  return mode!='source_only' and (mode!='opening_only' or index==0)
 
-def layout_for(moment):
+def layout_for(moment,source=None):
  """Streamer captures use the top/bottom split; gameplay-only clips stay full."""
- return moment.get('layout') or ('split' if moment.get('face_crop') else 'full')
+ return moment.get('layout') or ('split' if (moment.get('face_crop') or (source or {}).get('face_crop')) else 'full')
 
 
 def moment_script(moment,index,config=None):
  opening=(config or {}).get('opening_narration','').strip() if index==0 else ''
  return (opening+' '+moment.get('narration','')).strip()
+
+def mix_envelope(t,voice_offset,voice_end,source_only=False,is_cold=False,listicle=False,muted=False,audio_style=None):
+ """Source-track gain for one moment: full on the hit, ducked only for a short line.
+
+ The listicle is live-style commentary, so its source stays clearly audible for
+ the whole item instead of dropping to the Top 5 intro level under the voice.
+ A muted explainer keeps no creator voice at all: the bed is silence so the
+ narrator is the only voice in the export.
+ """
+ style=audio_style or {}
+ if muted:return np.zeros(len(t))
+ payoff=float(style.get('payoff_game_gain',.95));intro=float(style.get('intro_game_gain',.12))
+ envelope=np.ones(len(t))*payoff
+ if source_only:return envelope
+ if is_cold:
+  # The hook still carries the event's original audio, but a loud line of game
+  # dialogue must not bury the narrator inside the same three seconds. Duck the
+  # source only under the spoken hook, then return to full payoff gain.
+  cold_gain=float(style.get('cold_open_game_gain_under_voice',.35))
+  window=(t>=voice_offset-.06)&(t<voice_end+.26)
+  envelope[window]=np.clip((t[window]-(voice_end+.10))/.16,0,1)*(payoff-cold_gain)+cold_gain
+  return envelope
+ if listicle:return np.ones(len(t))*float(style.get('listicle_game_gain_under_voice',.55))
+ window=(t>=voice_offset-.06)&(t<voice_end+.26)
+ envelope[window]=np.clip((t[window]-(voice_end+.10))/.16,0,1)*(payoff-intro)+intro
+ return envelope
 
 def crop_filter(crop,source):
  if not crop:return ''
@@ -36,12 +71,15 @@ def crop_filter(crop,source):
  return f'crop={w}:{h}:{x}:{y}'
 
 def checklist_top(moment,source,default=325):
- if layout_for(moment)=='split':return max(default,1000)
+ if layout_for(moment,source)=='split':return max(default,GAME_TOP+40)
  if moment.get('framing')!='contain':return default
  crop=moment.get('crop');w,h=crop[2:] if crop else (source.get('width'),source.get('height'))
  if not w or not h:return default
  video_height=min(1920,1080*h/w)
- return max(default,round((1920-video_height)/2)+10)
+ video_top=round((1920-video_height)/2)
+ # A short, wide video leaves a clean band above it; keep the list out of the action.
+ if video_height<900:return max(200,video_top-265)
+ return max(default,video_top+10)
 
 def checklist(active,complete=False,moments=()):
  rows=[]
@@ -63,7 +101,8 @@ def build_single(project,moment,source,config=None,title='STREAM MOMENT'):
 def build_listicle(project,moments,sources,config=None,title='5 THINGS I LEARNED'):
  """Reference-creator format: five items, no heading, no checklist, no credits."""
  if len(moments)!=5:raise ValueError('The listicle format requires exactly five items')
- return _build(project,moments,sources,{**(config or {}),'format':'listicle'},title)
+ kind=(config or {}).get('format') or 'listicle'
+ return _build(project,moments,sources,{**(config or {}),'format':kind},title)
 
 def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',single=False):
  PROJECT=Path(project);ASSETS=PROJECT/'assets'
@@ -78,13 +117,17 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
  ffmpeg=imageio_ffmpeg.get_ffmpeg_exe()
  html=[];timeline=[];edl=[];position=0
  cold=dict((config or {}).get('cold_open') or {})
- listicle=(config or {}).get('format')=='listicle'
+ format_kind=(config or {}).get('format')
+ five_things=format_kind=='listicle'
+ explainer=format_kind=='explainer'
+ listicle=five_things or explainer
+ mute_source=bool((config or {}).get('source_audio')=='muted') or explainer or five_things
  opening=(config or {}).get('opening_narration','').strip()
  segments=[{**cold,'rank':0,'name':'Cold open','cold_open':True}] if cold else []
  segments+=list(moments)
  for i,m in enumerate(segments):
   is_cold=bool(m.get('cold_open'))
-  extra=opening if (i==0 and not cold and not listicle) else ''
+  extra=opening if (i==0 and not cold and not five_things) else ''
   m={**m,'narration':(extra+' '+m.get('narration','')).strip()}
   if m.get('cuts') and 'start' not in m:
    # Cold-open segments carry only explicit cuts, never a looser full-source trim.
@@ -92,6 +135,11 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
   source_only=not narration_enabled(narration_mode,i)
   if not source_only and not m.get('narration','').strip():raise ValueError('Required opening/moment narration is missing')
   s=sources[m['source']];length=round(sum(b-a for a,b in m['cuts']) if m.get('cuts') else m['end']-m['start'],3)
+  face_crop=m.get('face_crop') or s.get('face_crop')
+  if five_things:
+   # Gameplay-only format: never render a streamer pane. Validation guarantees
+   # the item crop excludes any observed facecam rectangle.
+   face_crop=None
   if s.get('has_audio') is None:
    result=run([ROOT/'runtime-bin'/'ffprobe.exe','-v','error','-show_entries','stream=codec_type','-of','json',s['file']])
    s['has_audio']=any(x.get('codec_type')=='audio' for x in json.loads(result)['streams'])
@@ -129,14 +177,20 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
   voice_offset=m.get('narration_offset',.06);voice_end=voice_offset+voice_duration
   if is_cold and not source_only and voice_end>length+.05:
    raise ValueError(f'Cold-open line runs {voice_end:.2f}s over {length:.2f}s of footage; shorten it so the line lands inside the hook')
-  payoff_gain=audio_style.get('payoff_game_gain',.95);intro_gain=audio_style.get('intro_game_gain',.12)
-  envelope=np.ones(len(t))*payoff_gain
-  window=(t>=voice_offset-.06)&(t<voice_end+.26) if not source_only else np.zeros(len(t),dtype=bool)
-  if is_cold:
-   # The cold open exists for the native hit: never duck it under the title line.
-   envelope[:]=payoff_gain
-  else:
-   envelope[window]=np.clip((t[window]-(voice_end+.10))/.16,0,1)*(payoff_gain-intro_gain)+intro_gain
+  if five_things and not is_cold and not source_only and voice_end>length+.05:
+   # A listicle item is one continuous beat: if the line runs past the clip end
+   # it bleeds over the next item, which is exactly the drift the format must
+   # refuse. The word budget is a guide; this is the measured line.
+   raise ValueError(f'{m.get("name")} narration runs {voice_end:.2f}s over {length:.2f}s of footage; shorten it so the line stays inside the clip')
+  if explainer and not source_only:
+   # Wall-to-wall: the voice must cover the passage, not leave unexplained air.
+   max_silence=float((config or {}).get('max_silence_seconds',1.2))
+   if voice_duration>length+.05:
+    raise ValueError(f'Explainer narration runs {voice_duration:.2f}s over {length:.2f}s of footage; shorten it so the chain does not drift')
+   if length-voice_duration>max_silence:
+    raise ValueError(f'Explainer narration leaves {length-voice_duration:.2f}s of unexplained footage; write the beat wall to wall')
+  envelope=mix_envelope(t,voice_offset,voice_end,source_only=source_only,is_cold=is_cold,
+                        listicle=five_things,muted=mute_source,audio_style=audio_style)
   fade=np.minimum(1,t/.018)*np.minimum(1,(length-t)/.025)
   # Quiet-ambience gain can lift a nearby transient above full scale. Preserve
   # it in float until a real limiter acts; PCM conversion must never clip it.
@@ -145,18 +199,46 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
   run([ffmpeg,'-y','-v','error','-i',unlimited,'-af','alimiter=limit=0.89:attack=3:release=80:level=0:latency=1','-ar','48000','-ac','2',game])
   if is_cold:
    sound_check={'passed':True,'cold_open':True,'native_audio':True}
+  elif mute_source:
+   # The creator is muted on purpose (listicle and explainer), so review the
+   # voice we ship. The build later transcribes the finished export and refuses
+   # a mismatch.
+   sound_check=profile(voice,0,max(.2,voice_duration-.02))
+   if not sound_check['passed']:raise ValueError(f'Narration failed audible checks: {sound_check}')
+  elif listicle:
+   # The line runs through the payoff, so check the item's whole native track
+   # rather than a post-narration window that does not exist in this format.
+   sound_check=profile(game,0,length-.02)
+   if not sound_check['passed']:raise ValueError(f'Clip {m["name"]} failed audible-source checks: {sound_check}')
   else:
    sound_check=profile(game,voice_end+.3,length-.1)
    if not sound_check['passed']:raise ValueError(f'Clip {m["name"]} failed audible-source checks: {sound_check}')
    if voice_end+.3>=length:raise ValueError('Narration leaves no room for the original payoff')
   timing=f'data-start="{position:.3f}" data-duration="{length:.3f}"'
-  framing='object-fit:contain;' if m.get('framing')=='contain' else ''
-  layout=layout_for(m)
-  html.append(f'<video id="gameplay-{i}" class="clip gameplay{" split" if layout=="split" else ""}" src="assets/{video.name}" {timing} data-track-index="0" muted playsinline style="{framing}object-position:{m["focus"]}% center"></video>')
-  if m.get('face_crop'):
-   face=ASSETS/f'{m["rank"]}-facecam.mp4';face_filter=crop_filter(m['face_crop'],s)
+  fit='object-fit:contain;' if m.get('framing')=='contain' else ''
+  layout=layout_for(m,s)
+  if five_things:
+   layout='full'
+  # Centre the payoff, not the frame edge: measure the strongest motion in the
+  # payoff window and turn it into the cover crop's object-position.
+  focus=float(m.get('focus',50));focus_source='manifest'
+  if m.get('focus_override') is not None:
+   focus=float(m['focus_override']);focus_source='override'
+  elif m.get('auto_center') is not False and m.get('framing')!='contain':
+   window=m.get('payoff_window') or [length*.35,length*.6]
+   begin=max(0.0,min(length-.5,float(window[0])))
+   end=min(length,max(begin+.5,float(window[1])))
+   box=(1080,GAME_HEIGHT) if layout=='split' else ((1080,1620) if single else (1080,1920))
+   placed=framing.place(media_file,media_start+begin,end-begin,s['width'],s['height'],*box,face=face_crop)
+   if placed:focus=placed['focus'];focus_source='auto'
+  # Contained gameplay leaves top/bottom bars; a blurred still fills them.
+  if m.get('framing')=='contain' and still.exists():
+   html.append(f'<img class="clip backdrop" src="assets/{still.name}" {timing} data-track-index="0" aria-hidden="true">')
+  html.append(f'<video id="gameplay-{i}" class="clip gameplay{" split" if layout=="split" else ""}" src="assets/{video.name}" {timing} data-track-index="0" muted playsinline style="{fit}object-position:{focus}% center"></video>')
+  if face_crop:
+   face=ASSETS/f'{m["rank"]}-facecam.mp4';face_filter=crop_filter(face_crop,s)
    if layout=='split':
-    face_filter+=',scale=1080:720:force_original_aspect_ratio=increase,crop=1080:720'
+    face_filter+=f',scale=1080:{FACE_HEIGHT}:force_original_aspect_ratio=increase,crop=1080:{FACE_HEIGHT}'
    run([ffmpeg,'-y','-v','error','-ss',str(media_start),'-t',str(length),'-i',media_file,'-an','-vf',face_filter,'-c:v','libx264','-crf','18','-preset','fast','-r','30',face])
    html.append(f'<video id="facecam-{i}" class="clip facecam{" split" if layout=="split" else ""}" src="assets/{face.name}" {timing} data-track-index="4" muted playsinline></video>')
   if m.get('content_label'):
@@ -176,7 +258,7 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
   if not single and not listicle and not is_cold:html.append(f'<div id="checklist-{i}" class="clip checklist" style="top:{panel_top}px" data-start="{position:.3f}" data-duration="{panel_duration:.3f}" data-track-index="3">{checklist(i-1,moments=moments)}</div>')
   if not listicle and not is_cold:html.append(f'<div id="source-{i}" class="clip source" {timing} data-track-index="4">Clip: {s["creator"]}</div>')
   if not single and not listicle and not is_cold:timeline.append(f'tl.fromTo("#checklist-{i} .active",{{x:-12}},{{x:0,duration:0.16,ease:"power2.out"}},{position:.3f});')
-  edl.append({**m,'cold_open':is_cold,'timeline_start':position,'duration':length,'narration_duration':voice_duration,'narration_offset':voice_offset,'narration_present':not source_only,'creator':s['creator'],'source_url':s['url'],
+  edl.append({**m,'cold_open':is_cold,'timeline_start':position,'duration':length,'focus':focus,'focus_source':focus_source,'narration_duration':voice_duration,'narration_offset':voice_offset,'narration_present':not source_only,'creator':s['creator'],'source_url':s['url'],
               'original_audio_rms':rms,'original_audio_file':str(raw),'game_track':str(game),'narration_track':str(voice) if not source_only else None,'source_metadata':s.get('metadata',{}),'sound_check':sound_check})
   position+=length
  if not single and not listicle:html.append(f'<div id="checklist-complete" class="clip checklist" style="top:{panel_top}px" data-start="{position-.5:.3f}" data-duration="0.5" data-track-index="3">{checklist(len(moments)-1,True,moments)}</div>')
@@ -187,8 +269,8 @@ def _build(project,moments,sources,config=None,title='GTA 6 CRAZY MOMENTS',singl
 .backdrop{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;filter:blur(26px);opacity:.28;z-index:0}
 .gameplay{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;z-index:2}
 .facecam{position:absolute;right:30px;top:315px;width:330px;height:255px;object-fit:cover;z-index:4;border:3px solid #ff202f;border-radius:12px}
-.facecam.split{left:0;right:auto;top:260px;bottom:auto;width:1080px;height:720px;border:0;border-radius:0;object-fit:cover}
-.gameplay.split{top:980px;height:940px}
+.facecam.split{left:0;right:auto;top:FACE_TOP;bottom:auto;width:1080px;height:FACE_HEIGHT;border:0;border-radius:0;object-fit:cover}
+.gameplay.split{top:GAME_TOP;height:GAME_HEIGHT}
 .scrim{position:absolute;inset:0;z-index:3;background:linear-gradient(#000d 0%,#0008 14%,#0000 34%,#0000 88%,#0005 100%);pointer-events:none}
 .heading{position:absolute;left:30px;right:30px;top:42px;z-index:5;text-align:center;font-family:ArchivoBlack,Arial,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.5px;color:#ffffff;-webkit-text-stroke:10px #050505;paint-order:stroke fill;text-shadow:0 7px 10px rgba(0,0,0,.8);line-height:1}
 .heading .kicker{display:block;font-size:96px;color:#ffffff;margin-bottom:4px}
@@ -225,15 +307,18 @@ CONTENTS<div class="scrim"></div>HEADING</div>
   head=('<div id="compilation-title" class="heading"><span class="kicker">TOP '
         +str(len(moments))+'</span><span class="line">'+escape(title)+'</span></div>')
  document=document.replace('HEADING',head)
- if single and layout_for(moments[0])!='split':
+ if single and layout_for(moments[0],sources[moments[0]['source']])!='split':
   document=document.replace('.gameplay{position:absolute;inset:0;width:1080px;height:1920px;', '.gameplay{position:absolute;left:0;top:300px;width:1080px;height:1620px;')
   document=document.replace('right:30px;top:315px;width:330px;height:255px','right:30px;top:auto;bottom:180px;width:330px;height:255px')
+ for token,value in (('FACE_TOP',FACE_TOP),('FACE_HEIGHT',FACE_HEIGHT),('GAME_TOP',GAME_TOP),('GAME_HEIGHT',GAME_HEIGHT)):
+  document=document.replace(token,f'{value}px')
  (PROJECT/'index.html').write_text(document.replace('DURATION',f'{position:.3f}').replace('CONTENTS','\n'.join(html)).replace('ANIMATIONS','\n'.join(timeline)),encoding='utf-8')
- display_title=title.title() if (single or listicle) else f'Top {len(moments)} {title.title()}'
+ display_title=title.title() if (single or five_things) else title if explainer else f'Top {len(moments)} {title.title()}'
  workflow.save(PROJECT/'meta.json',{'id':PROJECT.parent.name,'name':display_title+' — Local Review','width':1080,'height':1920,'fps':30,'duration':position})
  workflow.save(PROJECT/'hyperframes.json',{'media':{'autoProxy':True}})
- workflow.save(PROJECT/'edit-plan.json',{'title':display_title,'format':'listicle' if listicle else ('single_clip' if single else 'top5'),'duration':position,'moments':edl,'private_review_only':True,'published':False,
-                                      'audio_design':'Short foreground narration, original audio retained underneath, original sound at full focus for each payoff.'})
+ workflow.save(PROJECT/'edit-plan.json',{'title':display_title,'format':'explainer' if explainer else ('listicle' if five_things else ('single_clip' if single else 'top5')),'duration':position,'moments':edl,'private_review_only':True,'published':False,
+                                      'source_audio':(config or {}).get('source_audio'),
+                                       'audio_design':('Narration-only mix; the source creator voice is muted by contract.' if mute_source else 'Short foreground narration, original audio retained underneath, original sound at full focus for each payoff.')})
  (PROJECT/'sources.txt').write_text('\n'.join(f'{x["rank"]}. {x["name"]}\n{x["creator"]}\n{x["source_url"]}\nSource trim: {x["start"]}–{x["end"]} seconds\n' for x in edl),encoding='utf-8')
  print('Project ready:',PROJECT,'duration',position,flush=True)
  workflow.save(PROJECT/'house-style.json',style)

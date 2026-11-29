@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">C</div>
+      <div>
+        <strong>Content Studio</strong>
+        <span>category-aware clip factory</span>
+      </div>
+    </div>
+
+    <nav id="nav">
+      <button class="nav-item is-active" data-view="overview"><span>01</span>Overview</button>
+      <button class="nav-item" data-view="schedule"><span>02</span>Schedule</button>
+      <button class="nav-item" data-view="library"><span>03</span>Library</button>
+      <button class="nav-item" data-view="analytics"><span>04</span>Analytics</button>
+      <button class="nav-item" data-view="create"><span>05</span>Create</button>
+      <button class="nav-item" data-view="system"><span>06</span>System</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div id="workerPill" class="pill pill-warn">checking worker</div>
+      <p id="accounts" class="muted small"></p>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- OVERVIEW -->
+    <section class="view is-active" id="view-overview">
+      <header class="page-head">
+        <div>
+          <p class="eyebrow">Control room</p>
+          <h1>Everything that is queued, built and live.</h1>
+        </div>
+        <div class="next-slot">
+          <span class="muted small">Next slot</span>
+          <strong id="nextSlotLocal">--</strong>
+          <span id="nextSlotUtc" class="muted small">--</span>
+          <span id="nextSlotCountdown" class="countdown">--</span>
+        </div>
+      </header>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h2>What is coming</h2><button class="link" data-jump="schedule">Open schedule</button></div>
+          <div id="upcoming" class="list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Latest videos</h2><button class="link" data-jump="library">Open library</button></div>
+          <div id="latestVideos" class="list"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head"><h2>How this release path works</h2></div>
+        <ol class="rules">
+          <li><strong>Nothing publishes on click.</strong> A slot is queued, then the worker posts it when the slot time arrives.</li>
+          <li><strong>Two hours apart.</strong> Every video takes the next free slot after the last publication.</li>
+          <li><strong>YouTube native scheduling, Instagram by worker.</strong> YouTube holds the post with <code>publishAt</code>; Instagram waits as <code>queued</code> until its slot.</li>
+          <li><strong>The disk is the truth.</strong> A job only shows progress when an episode folder actually exists.</li>
+        </ol>
+      </article>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="view" id="view-schedule">
+      <header class="page-head">
+        <div><p class="eyebrow">Release queue</p><h1>Slot ledger</h1></div>
+        <div class="head-actions">
+          <span id="scheduleSlot" class="tag">next slot --</span>
+          <span id="scheduleWorker" class="pill pill-warn">worker --</span>
+        </div>
+      </header>
+
+      <div class="two-col wide-left">
+        <article class="card">
+          <div class="card-head"><h2>Scheduled and published slots</h2></div>
+          <div class="table-wrap">
+            <table class="table" id="scheduleTable">
+              <thead><tr><th>Slot</th><th>Platform</th><th>Video</th><th>Status</th><th>Link</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><h2>Ready to schedule</h2></div>
+          <p class="muted small">Reviewed exports with no platform post yet. Queuing uses the next free slot and asks for the confirm token.</p>
+          <div id="readyList" class="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="view-library">
+      <header class="page-head">
+        <div><p class="eyebrow">Disk truth</p><h1>Library</h1></div>
+        <div class="head-actions">
+          <select id="categoryFilter" class="select">
+            <option value="">All categories</option>
+          </select>
+          <select id="kindFilter" class="select">
+            <option value="">All formats</option>
+          </select>
+          <select id="statusFilter" class="select">
+            <option value="">All statuses</option>
+            <option value="published">Published</option>
+            <option value="part_published">Part published</option>
+            <option value="unpublished">Not published</option>
+          </select>
+        </div>
+      </header>
+      <article class="card">
+        <div class="table-wrap">
+          <table class="table" id="libraryTable">
+            <thead><tr><th>Video</th><th>Category</th><th>Format</th><th>Status</th><th>Views</th><th>Created</th><th>Links</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="view" id="view-analytics">
+      <header class="page-head">
+        <div><p class="eyebrow">Measured only</p><h1>Performance</h1></div>
+        <div class="head-actions"><button id="refreshAnalytics" class="btn btn-ghost">Refresh</button></div>
+      </header>
+      <div class="stat-grid" id="analyticsStats"></div>
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h2>What went well</h2></div>
+          <ul class="notes good" id="wentWell"></ul>
+          <div class="card-head spaced"><h2>What did not</h2></div>
+          <ul class="notes bad" id="wentBadly"></ul>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>By format</h2></div>
+          <div class="table-wrap">
+            <table class="table" id="formatTable">
+              <thead><tr><th>Format</th><th>Videos</th><th>Measured</th><th>Views</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="card-head spaced"><h2>Data limits</h2></div>
+          <ul class="notes" id="dataNotes"></ul>
+        </article>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>What we can measure</h2><span class="muted small">a metric appears only when the platform returns it</span></div>
+        <div class="table-wrap">
+          <table class="table" id="metricTable">
+            <thead><tr><th>Metric</th><th>Formula</th><th>Why it matters</th><th>Source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Post samples</h2><span class="muted small">one sample is a snapshot, not growth</span></div>
+        <div class="table-wrap">
+          <table class="table" id="growthTable">
+            <thead><tr><th>Video</th><th>Platform</th><th>Samples</th><th>Latest views</th><th>Growth</th><th>Window</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- CREATE -->
+    <section class="view" id="view-create">
+      <header class="page-head">
+        <div><p class="eyebrow">Production wizard</p><h1>Make the next videos.</h1></div>
+        <div class="head-actions"><span id="jobSummary" class="tag">queue --</span></div>
+      </header>
+
+      <div class="wizard">
+        <article class="card">
+          <div class="card-head"><h2>1 &middot; Category</h2></div>
+          <div class="choice-grid" id="categoryChoices"></div>
+          <p class="muted small" id="categoryHint">A category owns its research adapter, topics and payoff rules. Planned categories stay visible until their adapter exists.</p>
+
+          <div class="card-head spaced"><h2>2 &middot; Format</h2></div>
+          <div class="choice-grid" id="formatChoices"></div>
+
+          <div class="card-head spaced"><h2>3 &middot; Topic</h2></div>
+          <input id="topicSearch" class="input" type="search" placeholder="Type to filter: bike crash, swimming, npcs, realism, random...">
+          <div class="choice-grid compact" id="topicChoices"></div>
+          <p class="muted small" id="topicHint">Topics come from <code>top5/settings.json</code>. Free text is resolved through known aliases.</p>
+
+          <div class="card-head spaced"><h2>4 &middot; How many</h2></div>
+          <div class="inline">
+            <button class="chip" data-count="1">1 video</button>
+            <button class="chip is-active" data-count="5">5 videos</button>
+            <button class="chip" data-count="10">10 videos</button>
+            <input id="countInput" class="input tiny" type="number" min="1" max="10" value="5">
+            <span class="muted small">max 10 per job</span>
+          </div>
+
+          <div class="card-head spaced"><h2>5 &middot; Release gap</h2></div>
+          <div class="inline">
+            <button class="chip is-active" data-cadence="120">2 hours</button>
+            <button class="chip" data-cadence="180">3 hours</button>
+            <button class="chip" data-cadence="360">6 hours</button>
+            <input id="cadenceInput" class="input tiny" type="number" min="30" max="1440" value="120">
+            <span class="muted small">minutes; 30 min - 24 h</span>
+          </div>
+
+          <div class="card-head spaced"><h2>6 &middot; Note</h2></div>
+          <input id="noteInput" class="input" maxlength="500" placeholder="Optional: what these videos should focus on">
+
+          <div class="wizard-foot">
+            <button id="queueJob" class="btn btn-primary">Queue job</button>
+            <span id="jobMessage" class="muted small"></span>
+          </div>
+        </article>
+
+        <aside class="card side-card">
+          <div class="card-head"><h2>Plan</h2></div>
+          <dl class="plan">
+            <dt>Category</dt><dd id="planCategory">--</dd>
+            <dt>Format</dt><dd id="planFormat">--</dd>
+            <dt>Topic</dt><dd id="planTopic">--</dd>
+            <dt>Videos</dt><dd id="planCount">--</dd>
+            <dt>Gap</dt><dd id="planCadence">--</dd>
+            <dt>Last slot</dt><dd id="planLast">--</dd>
+          </dl>
+          <p class="muted small">A job is a production plan. It becomes real video folders only when the pipeline creates them. Publishing still needs a confirmed slot.</p>
+
+          <div class="card-head spaced"><h2>Jobs</h2></div>
+          <div id="jobList" class="list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="view" id="view-system">
+      <header class="page-head">
+        <div><p class="eyebrow">Contract registry</p><h1>What each category, format and gate enforces.</h1></div>
+        <div class="head-actions"><span id="systemLedgerTag" class="tag">ledger --</span></div>
+      </header>
+
+      <div class="stat-grid" id="systemStats"></div>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h2>Categories</h2><span class="muted small">category &rarr; format</span></div>
+          <div class="table-wrap">
+            <table class="table" id="systemCategories">
+              <thead><tr><th>Category</th><th>State</th><th>Formats</th><th>Adapter</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Pipeline</h2></div>
+          <ol class="rules" id="systemPipeline"></ol>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head"><h2>Formats and their gates</h2><span class="muted small">required gates are hard; advisory checks never block</span></div>
+        <div class="table-wrap">
+          <table class="table" id="systemFormats">
+            <thead><tr><th>Format</th><th>Category</th><th>Status</th><th>Engine</th><th>Duration</th><th>Narration</th><th>Required gates</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head"><h2>Hard content gates</h2></div>
+          <div id="systemGates" class="list"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Rule ledger</h2><span id="systemLedgerUpdated" class="muted small"></span></div>
+          <div id="systemLedgerCounts" class="list"></div>
+          <p class="muted small">A rule is enforced only when a real code path rejects the failure. Advisory means measured and never blocking, by explicit instruction.</p>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head"><h2>Every standing rule</h2><span class="muted small">docs audited against code</span></div>
+        <div class="table-wrap">
+          <table class="table" id="systemLedgerTable">
+            <thead><tr><th>Group</th><th>Rule</th><th>Enforcement</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Game registry</h2><span class="muted small">gaming only; GTA 6 is one entry</span></div>
+        <div class="table-wrap">
+          <table class="table" id="systemGames">
+            <thead><tr><th>Game</th><th>Publisher</th><th>Accepted names</th><th>Not a stand-in for</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

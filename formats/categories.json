@@ -1,0 +1,107 @@
+{
+  "version": 2,
+  "note": "Categories are the top level of the content system. A category owns its topic list and its source adapter; a format owns the research, script, framing and payoff rules. A format may extend a shared archetype in formats/archetypes.json and override only what the category changes. Add a category here and one file per format; no renderer change is needed.",
+  "categories": [
+    {
+      "id": "gaming",
+      "label": "Video games",
+      "state": "active",
+      "summary": "Frame-verified game captures, from fresh streams for ranked moments and from evergreen play for teachable things. GTA 6 is one game in this category, not the category itself.",
+      "adapter": "gta6",
+      "topics_source": "settings",
+      "games": ["GTA6", "GTA5", "RDR2", "Cyberpunk2077", "EldenRing", "Minecraft", "Fortnite", "Valorant"],
+      "research": "fresh_primary_capture_or_evergreen_demo"
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen finds",
+      "state": "active",
+      "summary": "A gadget or ingredient shown doing the job it claims, with the price and the result visible.",
+      "adapter": "product",
+      "research": "outlier_within_niche",
+      "topics": [
+        {"id": "kitchen-finds", "label": "Kitchen finds", "test": "Five useful kitchen products, each shown doing the claimed job with a visible result."},
+        {"id": "gadget-tests", "label": "Gadget tests", "test": "Kitchen tools tested on camera: claim, attempt, result, verdict."},
+        {"id": "small-space", "label": "Small-space kitchen", "test": "Products that solve a real constraint in a small kitchen, demonstrated in place."},
+        {"id": "meal-prep", "label": "Meal prep tools", "test": "Tools that measurably shorten a prep task, shown before and after."},
+        {"id": "cooking-methods", "label": "Cooking methods", "test": "A method shown start to finish: the situation, the steps, the finished dish."},
+        {"id": "random", "label": "Surprise me (rotates topics)", "test": "Picks the least recently used topic in this category."}
+      ]
+    },
+    {
+      "id": "baby",
+      "label": "Baby & parenting",
+      "state": "active",
+      "summary": "A baby product, routine or technique shown working on a real baby in a real room, with the before and after visible.",
+      "adapter": "product",
+      "research": "outlier_within_niche",
+      "topics": [
+        {"id": "baby-gear", "label": "Baby gear that works", "test": "Five baby products, each shown being used on a real baby with the result visible."},
+        {"id": "sleep-routine", "label": "Sleep routines", "test": "A bedtime routine shown start to finish, with the settled baby visible at the end."},
+        {"id": "feeding", "label": "Feeding & weaning", "test": "A feeding method demonstrated: the setup, the baby eating, the result."},
+        {"id": "development-play", "label": "Development play", "test": "A play activity that targets a real milestone, shown with the baby doing it."},
+        {"id": "newborn-hacks", "label": "Newborn hacks", "test": "Five small techniques that solve a real newborn problem, each shown being done."},
+        {"id": "random", "label": "Surprise me (rotates topics)", "test": "Picks the least recently used topic in this category."}
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "Sports",
+      "state": "active",
+      "summary": "A match moment or a skills demonstration, ordered by what actually happened on the field, not by the caption.",
+      "adapter": "sports",
+      "research": "fresh_reported_event",
+      "topics": [
+        {"id": "football", "label": "Football", "test": "A dated match moment shown from the broadcast or an original capture, with the score or context visible."},
+        {"id": "cricket", "label": "Cricket", "test": "A dated cricket moment with the match situation visible, not a highlight montage."},
+        {"id": "basketball", "label": "Basketball", "test": "A dated basketball moment with the play and the reaction in one continuous cut."},
+        {"id": "motorsport", "label": "Motorsport", "test": "A dated race moment: the move, the consequence, the timing board if shown."},
+        {"id": "skills", "label": "Skills & drills", "test": "One skill demonstrated by a player, start to finish, with the result visible."},
+        {"id": "random", "label": "Surprise me (rotates topics)", "test": "Picks the least recently used topic in this category."}
+      ]
+    },
+    {
+      "id": "fitness",
+      "label": "Fitness",
+      "state": "active",
+      "summary": "A lift, drill or routine demonstrated with the setup, the work and the result visible, so the viewer can repeat it.",
+      "adapter": "product",
+      "research": "evergreen_demonstration",
+      "topics": [
+        {"id": "gym-form", "label": "Gym form", "test": "A lift taught properly: the setup, the rep, the common mistake and the correction."},
+        {"id": "home-workout", "label": "Home workouts", "test": "A routine done in a real room with the equipment and the result visible."},
+        {"id": "running", "label": "Running", "test": "A running drill or route shown with the measured result."},
+        {"id": "recovery", "label": "Recovery", "test": "A recovery method demonstrated with the before and after state."},
+        {"id": "random", "label": "Surprise me (rotates topics)", "test": "Picks the least recently used topic in this category."}
+      ]
+    },
+    {
+      "id": "garden",
+      "label": "Garden hacks",
+      "state": "active",
+      "summary": "A garden method demonstrated start to finish, with the result visible in the same cut.",
+      "adapter": "product",
+      "research": "evergreen_demonstration",
+      "topics": [
+        {"id": "garden-hacks", "label": "Garden hacks", "test": "Five methods or tools, each shown being used and producing the claimed result."},
+        {"id": "balcony-garden", "label": "Balcony garden", "test": "Small-space growing shown in place, with the constraint and the result visible."},
+        {"id": "plant-care", "label": "Plant care", "test": "A care method with a before/after that the same plant actually shows."},
+        {"id": "random", "label": "Surprise me (rotates topics)", "test": "Picks the least recently used topic in this category."}
+      ]
+    },
+    {
+      "id": "news",
+      "label": "News & updates",
+      "state": "planned",
+      "summary": "A dated, sourced change shown on screen - not a rumour read over stock footage.",
+      "adapter": "news",
+      "research": "fresh_reported_event",
+      "topics": [
+        {"id": "game-news", "label": "Game news", "test": "A dated game update shown in footage or an official post, with the source visible."},
+        {"id": "tech-news", "label": "Tech news", "test": "A dated product or platform change demonstrated or documented, not speculated."},
+        {"id": "local-news", "label": "Local news", "test": "A verified local event with an on-record source and no invented detail."},
+        {"id": "random", "label": "Surprise me (rotates topics)", "test": "Picks the least recently used topic in this category."}
+      ]
+    }
+  ]
+}

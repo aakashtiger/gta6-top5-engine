@@ -1,0 +1,552 @@
+{
+  "version": 1,
+  "note": "A format archetype is the reusable shape of a video. A category pack (formats/*.json) extends one and overrides only what that category changes: discovery, evidence, framing, payoff and gates. A pack that does not extend still works exactly as before.",
+  "archetypes": [
+    {
+      "id": "ranked-five",
+      "label": "Ranked five",
+      "engine": "top5",
+      "content_type": "top5",
+      "discovery": {
+        "mode": "fresh_capture",
+        "platforms": ["youtube", "instagram", "x", "reddit"],
+        "window_hours": [3, 24],
+        "rank_by": "event_strength_then_measured_reach",
+        "min_sample": 1,
+        "required_evidence": [
+          "a real publication timestamp inside the window at discovery",
+          "public counters recorded when available (ordering evidence only)",
+          "creator or performer identity",
+          "frame-level proof that the footage is what the title claims"
+        ],
+        "reject": ["third-party compilations and reposts", "undated results", "silent sources"]
+      },
+      "selection": {
+        "count": 5,
+        "rubric": "Five different events; each needs a turn and a visible consequence; the first item holds the highest editorial score.",
+        "must_show": [
+          "the payoff inside its window",
+          "the consequence after the peak",
+          "the peak inside the crop the renderer uses"
+        ],
+        "cut": {
+          "single": true,
+          "min_seconds": 6.0,
+          "max_seconds": 18.0,
+          "min_lead_seconds": 0.5,
+          "min_tail_seconds": 1.0,
+          "note": "One continuous cut per item with half a second before the onset and a full second after the consequence."
+        }
+      },
+      "script": {
+        "narration": true,
+        "narration_scope": "opening",
+        "kind": "ranked_cold_open",
+        "words_per_second": 3.0,
+        "hook_max_seconds": 3.0,
+        "structure": [
+          "native payoff open with the one spoken line",
+          "ranked item in its own continuous native-audio cut",
+          "setup, turn and visible consequence inside that cut"
+        ],
+        "story_gate": "peak_first_and_consequence",
+        "hook_lint": false,
+        "pacing_enforce": false,
+        "note": "Only the 3-second cold open is narrated. Items carry native audio: no per-item voice-over and no numbered lines."
+      },
+      "framing": {
+        "policy": "cover",
+        "subject": "measured action centre",
+        "notes": "Contain is allowed only where a cover crop would remove the context the line needs."
+      },
+      "payoff": {
+        "gate": "narrated_payoff_visible",
+        "definition": "The consequence the cold open names must be visible inside the payoff window and inside the crop actually used."
+      },
+      "duration_seconds": [35, 90],
+      "packaging": {
+        "caption_preview_chars": 125,
+        "hashtags": 3,
+        "title_max_chars": 60,
+        "disclosure": "Synthetic narration; fan edit.",
+        "notes": "Credits stay in the platform caption."
+      },
+      "gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "frame_level_verification",
+        "original_audio",
+        "distinct_events",
+        "story_peak",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "visual_review",
+        "audio_review"
+      ]
+    },
+    {
+      "id": "five-lessons",
+      "label": "Five teachable things",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "discovery": {
+        "mode": "evergreen_demonstration",
+        "platforms": ["youtube", "instagram", "tiktok", "reddit"],
+        "window_hours": [24, 2160],
+        "rank_by": "lesson_strength_then_event_strength",
+        "min_sample": 1,
+        "required_evidence": [
+          "a real publication timestamp",
+          "creator identity",
+          "a transferable lesson the clip demonstrates",
+          "the setup, action and consequence seconds inside the chosen cut"
+        ],
+        "reject": [
+          "third-party compilations and reposts",
+          "silent sources",
+          "moments with no teachable lesson, however dramatic",
+          "clips that only work with a facecam or the creator's voice"
+        ]
+      },
+      "selection": {
+        "count": 5,
+        "rubric": "Five different decisions. Each item names the situation, the method, the wrong default and the visible result, and the footage starts on the situation.",
+        "must_show": [
+          "the situation on screen before the action, never a clip starting mid-action",
+          "the method as it is performed",
+          "the consequence and a settle after it",
+          "visible proof of that exact lesson as it is spoken"
+        ],
+        "lesson": {
+          "required": true,
+          "block_version": 2,
+          "kinds": ["mechanic", "setting", "tip", "system", "method", "rule"],
+          "block": "lesson: {kind, trigger, learned, how, result, why_not_obvious, applies_to}",
+          "opens_by_seconds": 0.6,
+          "min_context_seconds": 2.0,
+          "min_tail_seconds": 0.8,
+          "min_distinct_ratio": 0.55,
+          "note": "Two items may not teach the same decision."
+        },
+        "sync": {
+          "required": true,
+          "action_phrase_words_min": 3,
+          "tolerance_seconds": 1.0,
+          "block": "sync: {action:{phrase,at}, result:{phrase,at}}"
+        },
+        "cut": {
+          "single": true,
+          "min_lead_seconds": 0.6,
+          "min_tail_seconds": 0.8,
+          "min_context_seconds": 2.0,
+          "opens_by_seconds": 0.6,
+          "note": "One continuous take with the situation, the action and the settle."
+        },
+        "audio": {"source_audio": "muted"},
+        "framing": {"mode": "full", "facecam": "never"},
+        "happening": {
+          "required": true,
+          "allowed_types": ["*"],
+          "min_action_seconds": 0.2,
+          "max_action_seconds": 5.0,
+          "min_tail_seconds": 0.35,
+          "min_contrast": 38.0,
+          "max_dark_fraction": 0.72,
+          "min_state_change": 4.0,
+          "min_active_fraction": 0.012,
+          "max_active_fraction": 0.72,
+          "min_action_share": 0.3,
+          "settle_ratio": 0.78,
+          "settle_window_seconds": 1.2,
+          "sample_fps": 8,
+          "note": "Declare the visible change in plain words; the measured frames must confirm it."
+        }
+      },
+      "script": {
+        "narration": true,
+        "kind": "continuous_listicle",
+        "words_per_second": 3.5,
+        "hook_max_seconds": 3.0,
+        "max_sentence_words": 18,
+        "structure": [
+          "spoken promise over the first item's own action",
+          "the situation the lesson solves",
+          "the visible method",
+          "the result it produced"
+        ],
+        "story_gate": "claim_proof_result",
+        "lesson_gate": "lesson",
+        "sync_gate": "narration_action_sync",
+        "hook_lint": false,
+        "pacing_enforce": false
+      },
+      "framing": {
+        "policy": "full",
+        "facecam": "never",
+        "subject": "each item's demonstrated change",
+        "notes": "Full-frame view of the subject. No title card, checklist, source label or end card on screen."
+      },
+      "payoff": {
+        "gate": "claim_proof_visible",
+        "definition": "Each item's stated lesson must be visible as it is spoken; the result lands before the next item starts."
+      },
+      "duration_seconds": [58, 75],
+      "packaging": {
+        "caption_preview_chars": 125,
+        "hashtags": 3,
+        "title_max_chars": 60,
+        "disclosure": "Synthetic narration; fan edit.",
+        "notes": "The spoken promise is the reference line."
+      },
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ]
+    },
+    {
+      "id": "five-products",
+      "label": "Five products demonstrated",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "discovery": {
+        "mode": "outlier_within_niche",
+        "platforms": ["youtube", "instagram", "tiktok"],
+        "window_hours": [24, 2160],
+        "rank_by": "demonstrated_result_then_measured_reach",
+        "min_sample": 1,
+        "required_evidence": [
+          "a real publication timestamp",
+          "creator identity",
+          "the product name and the claim it makes",
+          "the same cut showing the product before use and the result after",
+          "a visible price or a stated 'no price shown'"
+        ],
+        "reject": [
+          "stock-photo or slideshow product lists",
+          "products that are never shown doing the claimed job",
+          "affiliate reads with no demonstration",
+          "silent sources"
+        ]
+      },
+      "selection": {
+        "count": 5,
+        "rubric": "Five different products, each shown doing the job it claims in one continuous cut, with the result visible.",
+        "must_show": [
+          "the product on screen before it is used",
+          "the claimed job being done, not a finished still",
+          "the result in the same cut",
+          "the price or an honest 'price not shown'"
+        ],
+        "lesson": {"required": false, "block_version": 0},
+        "product": {
+          "required": true,
+          "block": "product: {name, claim, demo, result, price_seen, verdict}",
+          "opens_by_seconds": 0.8,
+          "min_context_seconds": 1.5,
+          "min_tail_seconds": 1.0
+        },
+        "cut": {
+          "single": true,
+          "min_lead_seconds": 0.8,
+          "min_tail_seconds": 1.0,
+          "min_context_seconds": 1.5,
+          "opens_by_seconds": 0.8,
+          "note": "One continuous take: product idle, the demonstration, the result."
+        },
+        "audio": {"source_audio": "muted"},
+        "framing": {"mode": "full", "facecam": "never"},
+        "happening": {
+          "required": true,
+          "allowed_types": ["*"],
+          "min_action_seconds": 0.2,
+          "max_action_seconds": 6.0,
+          "min_tail_seconds": 0.5,
+          "min_contrast": 20.0,
+          "max_dark_fraction": 0.8,
+          "min_state_change": 2.0,
+          "min_active_fraction": 0.004,
+          "max_active_fraction": 0.85,
+          "min_action_share": 0.2,
+          "settle_ratio": 0.85,
+          "settle_window_seconds": 1.2,
+          "sample_fps": 6,
+          "note": "A product demonstration is a state change too: the job happens and the result is visible."
+        }
+      },
+      "script": {
+        "narration": true,
+        "kind": "continuous_roundup",
+        "words_per_second": 3.5,
+        "hook_max_seconds": 3.0,
+        "structure": [
+          "spoken promise over the first demonstration",
+          "name the product and the claim",
+          "show the job being done",
+          "the result and the honest verdict"
+        ],
+        "story_gate": "claim_proof_result",
+        "product_gate": "product_demo",
+        "sync_gate": "narration_action_sync",
+        "hook_lint": false,
+        "pacing_enforce": false
+      },
+      "framing": {
+        "policy": "full",
+        "facecam": "never",
+        "subject": "the product and the result",
+        "notes": "No creator face overlay and no price sticker the footage does not show."
+      },
+      "payoff": {
+        "gate": "product_result_visible",
+        "definition": "The product's claimed job must be visible as the line claims it, with the result in the same take."
+      },
+      "duration_seconds": [45, 75],
+      "packaging": {
+        "caption_preview_chars": 125,
+        "hashtags": 3,
+        "title_max_chars": 60,
+        "disclosure": "Synthetic narration; fan edit; no affiliation with the brands shown.",
+        "notes": "State the price only when the footage shows it."
+      },
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "product_demo",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ]
+    },
+    {
+      "id": "one-moment",
+      "label": "One complete moment",
+      "engine": "single",
+      "content_type": "single_best",
+      "discovery": {
+        "mode": "fresh_capture",
+        "platforms": ["youtube", "instagram", "x"],
+        "window_hours": [1, 48],
+        "rank_by": "event_strength_then_measured_reach",
+        "min_sample": 1,
+        "required_evidence": [
+          "a real publication timestamp",
+          "creator or performer identity",
+          "the whole event from beginning to consequence"
+        ],
+        "reject": ["fragments cut mid-event", "reposts", "silent sources"]
+      },
+      "selection": {
+        "count": 1,
+        "rubric": "One complete event with a real beginning, a visible response and a consequence; not a fragment.",
+        "must_show": [
+          "the whole arc from beginning to consequence in 30-60 seconds",
+          "a visible response inside the crop",
+          "the payoff inside the crop"
+        ],
+        "happening": {
+          "required": true,
+          "allowed_types": ["*"],
+          "min_action_seconds": 0.2,
+          "max_action_seconds": 5.0,
+          "min_tail_seconds": 0.35,
+          "min_contrast": 38.0,
+          "max_dark_fraction": 0.72,
+          "min_state_change": 4.0,
+          "min_active_fraction": 0.012,
+          "max_active_fraction": 0.72,
+          "min_action_share": 0.3,
+          "settle_ratio": 0.78,
+          "settle_window_seconds": 1.2,
+          "sample_fps": 8
+        }
+      },
+      "script": {
+        "narration": false,
+        "optional_narration": true,
+        "kind": "native_event_with_optional_hook",
+        "words_per_second": 3.0,
+        "hook_max_seconds": 3.0,
+        "structure": ["native payoff hook", "complete event", "visible response", "consequence"],
+        "story_gate": null,
+        "hook_lint": false,
+        "pacing_enforce": false
+      },
+      "framing": {
+        "policy": "cover",
+        "subject": "the event's subject",
+        "notes": "Native-only is allowed when the source window passes the audible-audio gate."
+      },
+      "payoff": {
+        "gate": "visible_response",
+        "definition": "The named response must be visible, or with native only the event's peak must be audible and visible."
+      },
+      "duration_seconds": [30, 60],
+      "packaging": {
+        "caption_preview_chars": 125,
+        "hashtags": 3,
+        "title_max_chars": 60,
+        "disclosure": "Synthetic narration when used; fan edit.",
+        "notes": "Never a second upload of the five-item export."
+      },
+      "gates": [
+        "source_policy",
+        "source_window",
+        "original_audio",
+        "complete_event",
+        "visible_response",
+        "visible_happening",
+        "payoff_audit",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ]
+    },
+    {
+      "id": "one-demo",
+      "label": "One demonstrated method",
+      "engine": "explainer",
+      "content_type": "explainer",
+      "discovery": {
+        "mode": "evergreen_demonstration",
+        "platforms": ["youtube", "instagram", "tiktok"],
+        "window_hours": [24, 2160],
+        "rank_by": "method_completeness",
+        "min_sample": 1,
+        "required_evidence": [
+          "a real publication timestamp",
+          "creator identity",
+          "one continuous demonstration from start state to result"
+        ],
+        "reject": ["stitched montages", "slideshows", "silent sources"]
+      },
+      "selection": {
+        "count": 1,
+        "rubric": "One method, one session, start state to finished result, with every step visible.",
+        "must_show": [
+          "the start state",
+          "each step in order",
+          "the finished result",
+          "no gap longer than two seconds"
+        ],
+        "cut": {"single": true, "min_lead_seconds": 0.5, "min_tail_seconds": 1.0}
+      },
+      "script": {
+        "narration": true,
+        "kind": "continuous_howto",
+        "words_per_second": 3.5,
+        "hook_max_seconds": 3.0,
+        "structure": ["the promise", "the start state", "the steps in order", "the finished result"],
+        "story_gate": "claim_proof_result",
+        "hook_lint": false,
+        "pacing_enforce": false
+      },
+      "framing": {
+        "policy": "full",
+        "subject": "the work and its result",
+        "notes": "Show the hands and the object, not a talking head."
+      },
+      "payoff": {
+        "gate": "result_visible",
+        "definition": "The finished result must be on screen before the narration claims it."
+      },
+      "duration_seconds": [40, 90],
+      "packaging": {
+        "caption_preview_chars": 125,
+        "hashtags": 3,
+        "title_max_chars": 60,
+        "disclosure": "Synthetic narration; fan edit.",
+        "notes": "Steps may be numbered here; the explainer format may not."
+      },
+      "gates": [
+        "source_policy",
+        "source_window",
+        "complete_event",
+        "claim_proof_result",
+        "result_visible",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ]
+    },
+    {
+      "id": "dated-update",
+      "label": "Dated update",
+      "engine": "news_explainer",
+      "content_type": "explainer",
+      "discovery": {
+        "mode": "fresh_reported_event",
+        "platforms": ["youtube", "x", "reddit", "instagram"],
+        "window_hours": [1, 72],
+        "rank_by": "source_quality_then_recency",
+        "min_sample": 1,
+        "required_evidence": [
+          "a dated, on-record source",
+          "the change shown on screen or in an official post",
+          "the source visible in the video or caption"
+        ],
+        "reject": ["rumours", "undated screenshots", "stock footage over a claim"]
+      },
+      "selection": {
+        "count": 1,
+        "rubric": "One dated change with a visible source, not a rumour read over stock footage.",
+        "must_show": ["the dated source", "the change itself", "the consequence"],
+        "cut": {"single": true, "min_lead_seconds": 0.5, "min_tail_seconds": 1.0}
+      },
+      "script": {
+        "narration": true,
+        "kind": "news_brief",
+        "words_per_second": 3.5,
+        "hook_max_seconds": 3.0,
+        "structure": ["what changed", "when and where it was said", "what it means"],
+        "story_gate": "claim_proof_result",
+        "hook_lint": false,
+        "pacing_enforce": false
+      },
+      "framing": {"policy": "full", "subject": "the dated evidence", "notes": "Never dress a rumour as footage."},
+      "payoff": {"gate": "source_visible", "definition": "The dated source must be visible before the claim is made."},
+      "duration_seconds": [30, 75],
+      "packaging": {
+        "caption_preview_chars": 125,
+        "hashtags": 3,
+        "title_max_chars": 60,
+        "disclosure": "Synthetic narration; sources cited on screen and in the caption.",
+        "notes": "A dated claim without a source is not a news video."
+      },
+      "gates": [
+        "source_policy",
+        "source_window",
+        "dated_source",
+        "claim_proof_result",
+        "source_visible",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ]
+    }
+  ]
+}

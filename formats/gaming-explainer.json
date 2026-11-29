@@ -1,0 +1,159 @@
+﻿{
+  "id": "gaming-explainer",
+  "order": 4,
+  "aliases": [
+    "explainer",
+    "money-explainer",
+    "system-explainer"
+  ],
+  "category": "gaming",
+  "label": "System / money explainer",
+  "engine": "listicle",
+  "adapter": "gta6",
+  "status": "active",
+  "content_type": "explainer",
+  "summary": "One continuous, chronological explanation of one GTA 6 system or money loop, cut from a single session and narrated from the first frame to the last.",
+  "discovery": {
+    "mode": "fresh_primary_capture",
+    "platforms": [
+      "youtube",
+      "instagram",
+      "x",
+      "reddit",
+      "twitch"
+    ],
+    "window_hours": [
+      3,
+      24
+    ],
+    "rank_by": "event_strength_then_measured_reach",
+    "min_sample": 1,
+    "required_evidence": [
+      "real publication timestamp inside the 3-24 h window at discovery",
+      "public counters recorded when available (ordering evidence only, never a gate)",
+      "frame-level game verification",
+      "creator or performer identity",
+      "the source transcript, read before cutting, with the loop mapped in order"
+    ],
+    "reject": [
+      "third-party compilations and reposts",
+      "legacy GTA V/5 footage",
+      "leaks, concepts and generated footage",
+      "silent sources",
+      "any source that does not demonstrate the whole loop by itself"
+    ]
+  },
+  "selection": {
+    "count": 5,
+    "single_source": true,
+    "chronological": true,
+    "max_gap_seconds": 2.0,
+    "rubric": "Five ordered beats of one real system or money loop, all inside one session. Read the transcript first, map the loop, then keep one continuous passage in which each beat follows the previous one. The narration explains the chain; the footage is the chain.",
+    "must_show": [
+      "one system or money loop, not five unrelated facts and not five creators",
+      "five beats that happen in this order in the one source, with gaps of at most two seconds",
+      "every beat demonstrated on screen: claim, visible proof, landed result",
+      "an explanation a viewer can follow without prior knowledge, spoken end to end"
+    ],
+    "happening": {
+      "required": true,
+      "allowed_types": [
+        "*"
+      ],
+      "banned_types": [
+        "wedge",
+        "drive",
+        "park",
+        "smoke",
+        "bump",
+        "idle",
+        "walk",
+        "drift"
+      ],
+      "min_action_seconds": 0.2,
+      "max_action_seconds": 5.0,
+      "min_tail_seconds": 0.35,
+      "min_contrast": 38.0,
+      "max_dark_fraction": 0.72,
+      "min_state_change": 4.0,
+      "min_active_fraction": 0.012,
+      "max_active_fraction": 0.72,
+      "min_action_share": 0.3,
+      "settle_ratio": 0.78,
+      "settle_window_seconds": 1.2,
+      "sample_fps": 8,
+      "note": "Open vocabulary: declare the visible change in plain words. Banned types stay rejected; motion, legibility, consequence, settle and editorial gates still apply."
+    }
+  },
+  "script": {
+    "narration": true,
+    "kind": "single_source_explainer",
+    "words_per_second": 3.5,
+    "hook_max_seconds": 3.0,
+    "narration_scope": "wall_to_wall",
+    "structure": [
+      "spoken promise on the first frame",
+      "continuous explanation of the next visible beat",
+      "visible proof",
+      "landed result",
+      "closing takeaway"
+    ],
+    "story_gate": "explainer_story",
+    "hook_lint": false,
+    "pacing_enforce": false,
+    "note": "No numbered steps and no gaps: the voice explains the chain from the first frame to the last. The creator's own voice is muted; the video carries game sound as a low bed only."
+  },
+  "explainer": {
+    "opening_line": "Here is how GTA 6 money actually works, start to finish.",
+    "closing_line": "That is the loop: the risk pays, but only if the getaway works.",
+    "subject": "money loop",
+    "numbered_steps": false,
+    "single_source": true,
+    "source_audio": "muted",
+    "max_silence_seconds": 1.2
+  },
+  "review": {
+    "frames": true,
+    "audio": true,
+    "transcript": true,
+    "note": "An explainer cannot pass on frames alone. The reviewer reads the final transcript, listens to the mixed audio, and checks the frames for the same words. The machine transcribes the export and refuses it when the spoken words do not match the script."
+  },
+  "framing": {
+    "policy": "cover",
+    "subject": "the demonstrated change in the one session",
+    "split": "facecam top half / gameplay bottom half when a cam is visible",
+    "notes": "No title card, checklist, step number, source label or end card on screen. A continuous chain must look continuous."
+  },
+  "payoff": {
+    "gate": "claim_proof_visible",
+    "definition": "Every spoken claim must match the frame under it and the result must land before the next beat begins."
+  },
+  "duration_seconds": [
+    55,
+    80
+  ],
+  "packaging": {
+    "caption_preview_chars": 125,
+    "hashtags": 3,
+    "title_max_chars": 60,
+    "disclosure": "Synthetic narration; fan edit; not affiliated with Rockstar Games.",
+    "notes": "Never claim a confirmed system from one ambiguous clip; label what is observed."
+  },
+  "gates": [
+    "source_policy",
+    "freshness_window",
+    "traction_evidence",
+    "game_frame_verification",
+    "original_audio",
+    "distinct_events",
+    "claim_proof_result",
+    "payoff_audit",
+    "visible_happening",
+    "framing_policy",
+    "single_source_chain",
+    "critic",
+    "visual_review",
+    "audio_review",
+    "transcript_review"
+  ]
+}

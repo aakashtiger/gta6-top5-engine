@@ -76,23 +76,82 @@ Commands (from this workspace, prefix with .venv\Scripts\python.exe):
  top5.py social report --episode ID   measured growth, not a guess
  See top5/SOCIAL-AUTOMATION.txt for gates, limits and the credential template.
 
+SHARED CANDIDATE POOL (BATCH-FIRST RESEARCH)
+One research pass should feed several videos. Build a pool once, inspect and
+verify every lead once, then allocate distinct events to the active lanes. A plan
+is an allocation, not a build: validate/build/review still run per episode or
+standalone video, and every existing media/QA gate stays authoritative.
+
+  top5.py pool new BATCH --request "CURRENT REQUEST" [--window 3 16]
+  top5.py pool fetch BATCH --url URL --platform twitch [--creator NAME]
+  top5.py pool fetch BATCH --file urls.txt --platform twitch --workers 3
+  top5.py pool fetch BATCH --candidates outputs/top5/ID/candidates.json
+  top5.py pool inspect BATCH                 inspect fetched cards, 3 workers
+  top5.py pool inspect BATCH --id ID --all   re-inspect a named card
+  top5.py pool verify BATCH --id ID --provenance-type original_stream \
+    --provenance-evidence "..." --game-evidence "..." --content-type gameplay \
+    --no-streamer --reuse-basis reference_creator --reuse-reference "..."
+  top5.py pool tag BATCH --id ID --event-type crash --consequence "..." \
+    --cuts 0 13 --payoff 5 8 --score 24 --status qualified
+  top5.py pool tag BATCH --id ID --status rejected --reject "actual reason"
+  top5.py pool plan BATCH [--outputs top5,listicle,standalone] [--include-stale]
+  top5.py pool handoff BATCH [--plan PLAN_ID]   write the editable work order
+  top5.py pool status BATCH
+
+Pool files live under outputs/pool/BATCH/: pool.json (candidate cards),
+plan.json, progress.json, sources/<id>/source.json and the bounded excerpt and
+optional transcript under evidence/<id>-<start>-<end>/. Review copies live under
+outputs/scan/<key>/: a 360–480p copy of the whole source, its audio, a transcript
+attempt, a silent 5 fps proxy and the per-second change strip. The pool keeps the
+configured 3–24 hour window measured at discovery, with a 48 hour review grace;
+there is no separate build-time age gate. A card is supply only when it is
+qualified and
+carries verified provenance, frame-level GTA 6 verification, content type, the
+streamer flag, an editorial reuse basis, an observed happening and consequence,
+cuts, a payoff window, an editorial score of at least 21 and observed framing.
+The planner never reuses an event, URL or file hash from history or the
+user-rejection ledger.
+
+Lane rules; never pad:
+- Top 5: five distinct happening-qualified events, ranked 5 to 1.
+- Five things: five distinct complete micro-stories (claim, setup, turn,
+  consequence); the five_things_story gate still runs at build.
+- Standalone: one complete event, 30–60 seconds including its hook.
+When supply is short, the blocked lane receives no candidates and the plan
+recommends the smaller valid scope (usually one standalone) or asks for more
+qualified events. Parallelism covers independent low-resolution review copies and
+bounded windows (3–4 at a time); the local Whisper transcript is serialized and
+only one thread writes pool.json or a manifest. Build, review and final QA remain
+sequential.
+
+Standalone preview/final split:
+  top5.py clips build BATCH --clip ID --preview   draft-quality review render
+  top5.py clips render BATCH --clip ID            final checked export
+The draft preview is never reviewed, recorded or published as the final export.
+
 Combined five-platform research is preferred, but each platform must be actually
 checked or truthfully blocked. Primary captures only: the streamer's own stream or
 highlight upload, or original gameplay footage. Do not build from third-party
 compilation/fails/reaction-roundup channels, reposts, GTA V/5 footage, leaks,
-concepts or silent sources. Sources must be 3–24 hours old with real counters.
-Streamer clips render as a top-half facecam / bottom-half gameplay split; gameplay
+concepts or silent sources. Sources must have been 3–24 hours old when discovered,
+or still inside the 48 hour review grace; counters are ordering evidence, never a
+gate. Streamer clips render as a top-half facecam / bottom-half gameplay split; gameplay
 captures keep a properly framed full-frame view. Three outputs are supported: the
-ranked Top 5, one continuous 45–90 second best clip
+ranked Top 5, one continuous 30–60 second best clip
 (top5.py clips new ID --request "..." --single), and the reference creator's
 five-things listicle (top5.py new --theme five-things). Every format starts with
 2–3 seconds of the event's own payoff and original audio and puts the narrator
 line inside those 3 seconds. Top 5 narrates "Top 5 GTA 6 TOPIC moments." and
-shows only TOPIC in red. The listicle needs observed real gunfire; it is blocked
-rather than faked when that footage is absent.
+shows only TOPIC in red. The listicle opens on the rank-1 item's own action with
+the spoken "In GTA 6 ... five things ... no spoilers" promise; there is no
+gunshot beat and nothing is fabricated.
+Story is part of the build: read top5/STORYTELLING.md. Every clip or item needs a
+turn and a visible consequence; ranked #1 must carry the highest editorial score;
+five-things items must pass app/storytelling.py and leave story-review.json.
 Theme rotation is least-recently-used with a three-episode cooldown. The theme
 catalog is top5/settings.json. No automatic erotic/pornographic theme exists.
-Freshness/traction gates require recorded evidence, with user-selected exceptions
+Freshness is judged at discovery with a 48 hour review grace; traction is recorded
+evidence and an ordering signal, not a gate. User-selected exceptions stay
 explicitly traceable. There is no minimum platform quota in the final five, but
 research must check each platform or truthfully record why access was blocked.
 Every build requires exactly five different source clips AND event keys. History
@@ -120,12 +179,14 @@ another AI client. It reuses this machine's installed runtime; models, .venv,
 browser logins, media and live episode history are deliberately kept on disk.
 Run top5.py package after updating the workflow to refresh that archive.
 
-INTEGRATED RESEARCH / DOWNLOAD / AUDIO CHAIN
+INTEGRATED RESEARCH / REVIEW / AUDIO CHAIN
 research -> candidates.json + per-platform source health + native search URLs
-fetch / fetch-list -> public yt-dlp media, metadata, content hash, source receipt
+scan one -> whole-source 360–480p review copy, audio, transcript attempt,
+            silent 5 fps proxy watched at 12x, per-second change strip
+fetch / fetch-list -> bounded 1080p window (--section for anything over 30 min)
 inspect -> six sequential real frames, playable excerpt, timed local Whisper ASR
-validate -> 3–24h primary-capture window, measured traction, GTA 6 verification,
-            five unique events, split/full layout and provenance
+validate -> 3–24h window at discovery (48h grace), recorded traction, GTA 6
+            verification, five unique events, split/full layout and provenance
 narrate / build -> Kokoro ONNX (af_heart), presence EQ, reduced bass, original audio
                    preserved and ducked only during brief narration
 build -> Hyperframes lint/runtime/layout/contrast checks, portrait MP4, safe master

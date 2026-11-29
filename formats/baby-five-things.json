@@ -1,0 +1,54 @@
+{
+  "id": "baby-five-things",
+  "order": 20,
+  "aliases": ["baby-five-things", "baby"],
+  "category": "baby",
+  "label": "Five baby things that work",
+  "extends": "five-lessons",
+  "adapter": "product",
+  "status": "active",
+  "summary": "Five baby techniques or products, each shown solving a real situation on a real baby, with the before and after visible.",
+  "discovery": {
+    "mode": "evergreen_demonstration",
+    "platforms": ["youtube", "instagram", "tiktok"],
+    "window_hours": [24, 2160],
+    "rank_by": "lesson_strength_then_measured_reach",
+    "required_evidence": [
+      "a real publication timestamp",
+      "creator identity",
+      "a real baby and a real room, not a stock clip",
+      "the situation, the action and the settled result inside one cut"
+    ],
+    "reject": [
+      "stock footage and slideshows",
+      "advice with no baby on screen",
+      "medical claims that the footage does not show",
+      "silent sources"
+    ]
+  },
+  "script": {
+    "narration": true,
+    "kind": "continuous_listicle",
+    "words_per_second": 3.3,
+    "hook_max_seconds": 3.0,
+    "structure": [
+      "spoken promise over the first item's own action",
+      "the situation the parent is in",
+      "the technique or product being used",
+      "the settled result"
+    ],
+    "story_gate": "claim_proof_result",
+    "lesson_gate": "lesson",
+    "sync_gate": "narration_action_sync",
+    "hook_lint": false,
+    "pacing_enforce": false
+  },
+  "duration_seconds": [55, 75],
+  "packaging": {
+    "caption_preview_chars": 125,
+    "hashtags": 3,
+    "title_max_chars": 60,
+    "disclosure": "Synthetic narration; fan edit. Not medical advice.",
+    "notes": "Never claim a milestone or a health outcome the clip does not show."
+  }
+}

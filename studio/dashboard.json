@@ -1,0 +1,2614 @@
+{
+  "accounts": {
+    "youtube": "@AAKASHTIGER",
+    "instagram": "aakashtiger10"
+  },
+  "release": {
+    "schedule_only": true,
+    "gap_minutes": 120,
+    "schedule": {
+      "now": "2026-11-29T10:45:38+00:00",
+      "next_slot": "2026-11-29T10:55:38+00:00",
+      "pending": [],
+      "open": [
+        {
+          "id": "20261128T093000Z-youtube-20261127-133547-171467-money-system",
+          "run_at": "2026-11-28T09:30:00+00:00",
+          "platform": "youtube",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-133547-171467-money-system"
+          },
+          "label": "20261127-133547-171467-money-system",
+          "status": "scheduled",
+          "attempts": 0,
+          "created_at": "2026-11-27T18:07:52.697191+00:00",
+          "url": "https://www.youtube.com/shorts/rfrG6r8xmlI",
+          "video_id": "rfrG6r8xmlI",
+          "publish_at": "2026-11-28T09:30:00+00:00"
+        },
+        {
+          "id": "20261128T131500Z-youtube-20261127-135724-491823-five-things",
+          "run_at": "2026-11-28T13:15:00+00:00",
+          "platform": "youtube",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-135724-491823-five-things"
+          },
+          "label": "20261127-135724-491823-five-things",
+          "status": "scheduled",
+          "attempts": 0,
+          "created_at": "2026-11-28T12:59:56.143116+00:00",
+          "url": "https://www.youtube.com/shorts/t0hK3VUYt44",
+          "video_id": "t0hK3VUYt44",
+          "publish_at": "2026-11-28T13:15:00+00:00"
+        }
+      ],
+      "ledger": "Y:\\GTA6\\data\\publish-schedule.json",
+      "entries": [
+        {
+          "id": "20261122T192000Z-instagram-quin69-underpass-standalone-quin69-pillar",
+          "run_at": "2026-11-22T19:20:00+00:00",
+          "platform": "instagram",
+          "kind": "clip",
+          "target": {
+            "batch": "quin69-underpass-standalone",
+            "clip": "quin69-pillar"
+          },
+          "label": "quin69-underpass-standalone/quin69-pillar",
+          "status": "published",
+          "attempts": 0,
+          "created_at": "2026-11-22T19:09:36.975939+00:00",
+          "started_at": "2026-11-22T19:20:50.302903+00:00",
+          "updated_at": "2026-11-22T19:21:28.719851+00:00",
+          "url": "https://www.instagram.com/reel/DgDiyBWgfd0/",
+          "published_at": "2026-11-22T19:21:28.718851+00:00",
+          "error": null
+        },
+        {
+          "id": "20261125T133000Z-youtube-20261124-105410-478264-vehicle-chaos",
+          "run_at": "2026-11-25T13:30:00+00:00",
+          "platform": "youtube",
+          "kind": "episode",
+          "target": {
+            "episode": "20261124-105410-478264-vehicle-chaos"
+          },
+          "label": "20261124-105410-478264-vehicle-chaos",
+          "status": "published",
+          "attempts": 0,
+          "created_at": "2026-11-24T20:50:55.601033+00:00",
+          "url": "https://www.youtube.com/shorts/TuinwwYNq7w",
+          "video_id": "TuinwwYNq7w",
+          "publish_at": "2026-11-25T13:30:00+00:00",
+          "published_at": "2026-11-25T13:30:04+00:00",
+          "note": "The platform made this upload public at the queued slot; time read back from the YouTube Data API.",
+          "updated_at": "2026-11-27T22:44:51.918177+00:00"
+        },
+        {
+          "id": "20261125T133000Z-instagram-20261124-105410-478264-vehicle-chaos",
+          "run_at": "2026-11-25T13:30:00+00:00",
+          "platform": "instagram",
+          "kind": "episode",
+          "target": {
+            "episode": "20261124-105410-478264-vehicle-chaos"
+          },
+          "label": "20261124-105410-478264-vehicle-chaos",
+          "status": "cancelled",
+          "attempts": 0,
+          "created_at": "2026-11-24T20:50:55.601033+00:00",
+          "error": "Cancelled 2026-11-27: overdue queued row with no current publish request; schedule-only mode must never post unattended.",
+          "updated_at": "2026-11-27T06:29:17.487661+00:00"
+        },
+        {
+          "id": "20261127T103000Z-youtube-20261127-standalone-vaporized-vaporized-bridge-sideswipe",
+          "run_at": "2026-11-27T10:30:00+00:00",
+          "platform": "youtube",
+          "kind": "clip",
+          "target": {
+            "batch": "20261127-standalone-vaporized",
+            "clip": "vaporized-bridge-sideswipe"
+          },
+          "label": "20261127-standalone-vaporized/vaporized-bridge-sideswipe",
+          "status": "published",
+          "attempts": 0,
+          "created_at": "2026-11-27T07:31:14.980080+00:00",
+          "url": "https://www.youtube.com/shorts/VW0hR-5tz3c",
+          "video_id": "VW0hR-5tz3c",
+          "publish_at": "2026-11-27T10:30:00+00:00",
+          "published_at": "2026-11-27T10:30:27+00:00",
+          "note": "The platform made this upload public at the queued slot; time read back from the YouTube Data API.",
+          "updated_at": "2026-11-27T22:44:41.087665+00:00"
+        },
+        {
+          "id": "20261127T103000Z-instagram-20261127-standalone-vaporized-vaporized-bridge-sideswipe",
+          "run_at": "2026-11-27T10:30:00+00:00",
+          "platform": "instagram",
+          "kind": "clip",
+          "target": {
+            "batch": "20261127-standalone-vaporized",
+            "clip": "vaporized-bridge-sideswipe"
+          },
+          "label": "20261127-standalone-vaporized/vaporized-bridge-sideswipe",
+          "status": "cancelled",
+          "attempts": 0,
+          "created_at": "2026-11-27T07:31:14.980080+00:00",
+          "error": "Instagram has no native schedule; a queued slot would post unattended, which schedule-only mode forbids.",
+          "updated_at": "2026-11-27T07:32:32.213928+00:00"
+        },
+        {
+          "id": "20261128T073000Z-youtube-20261127-151056-842601-crazy",
+          "run_at": "2026-11-28T07:30:00+00:00",
+          "platform": "youtube",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-151056-842601-crazy"
+          },
+          "label": "20261127-151056-842601-crazy",
+          "status": "published",
+          "attempts": 0,
+          "created_at": "2026-11-27T10:58:01.085708+00:00",
+          "url": "https://www.youtube.com/shorts/u9HQ56blghk",
+          "video_id": "u9HQ56blghk",
+          "publish_at": "2026-11-28T07:30:00+00:00",
+          "published_at": "2026-11-27T21:39:23+00:00",
+          "note": "The platform made this upload public before the queued slot; status and time read back from the YouTube Data API.",
+          "updated_at": "2026-11-27T22:43:29.440550+00:00"
+        },
+        {
+          "id": "20261128T073000Z-instagram-20261127-151056-842601-crazy",
+          "run_at": "2026-11-28T07:30:00+00:00",
+          "platform": "instagram",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-151056-842601-crazy"
+          },
+          "label": "20261127-151056-842601-crazy",
+          "status": "cancelled",
+          "attempts": 0,
+          "created_at": "2026-11-27T10:58:01.085708+00:00",
+          "error": "Instagram has no native schedule; a queued slot would post unattended, which schedule-only mode forbids.",
+          "updated_at": "2026-11-27T10:59:17.807720+00:00"
+        },
+        {
+          "id": "20261128T093000Z-youtube-20261127-133547-171467-money-system",
+          "run_at": "2026-11-28T09:30:00+00:00",
+          "platform": "youtube",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-133547-171467-money-system"
+          },
+          "label": "20261127-133547-171467-money-system",
+          "status": "scheduled",
+          "attempts": 0,
+          "created_at": "2026-11-27T18:07:52.697191+00:00",
+          "url": "https://www.youtube.com/shorts/rfrG6r8xmlI",
+          "video_id": "rfrG6r8xmlI",
+          "publish_at": "2026-11-28T09:30:00+00:00"
+        },
+        {
+          "id": "20261128T093000Z-instagram-20261127-133547-171467-money-system",
+          "run_at": "2026-11-28T09:30:00+00:00",
+          "platform": "instagram",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-133547-171467-money-system"
+          },
+          "label": "20261127-133547-171467-money-system",
+          "status": "cancelled",
+          "attempts": 0,
+          "created_at": "2026-11-27T18:07:52.697191+00:00",
+          "error": "Instagram has no native schedule; a queued slot would post unattended, which schedule-only mode forbids.",
+          "updated_at": "2026-11-27T18:07:52.697191+00:00"
+        },
+        {
+          "id": "20261128T131500Z-youtube-20261127-135724-491823-five-things",
+          "run_at": "2026-11-28T13:15:00+00:00",
+          "platform": "youtube",
+          "kind": "episode",
+          "target": {
+            "episode": "20261127-135724-491823-five-things"
+          },
+          "label": "20261127-135724-491823-five-things",
+          "status": "scheduled",
+          "attempts": 0,
+          "created_at": "2026-11-28T12:59:56.143116+00:00",
+          "url": "https://www.youtube.com/shorts/t0hK3VUYt44",
+          "video_id": "t0hK3VUYt44",
+          "publish_at": "2026-11-28T13:15:00+00:00"
+        }
+      ]
+    }
+  },
+  "formats": [
+    {
+      "id": "gaming-top5",
+      "label": "Top 5 ranked moments",
+      "category": "gaming",
+      "status": "active",
+      "engine": "top5",
+      "content_type": "top5",
+      "duration_seconds": [
+        35,
+        90
+      ],
+      "gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "distinct_events",
+        "story_peak",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "visual_review",
+        "audio_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "distinct_events",
+        "story_peak",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "visual_review",
+        "audio_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "gaming-listicle",
+      "label": "5 things I learned",
+      "category": "gaming",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "duration_seconds": [
+        58,
+        75
+      ],
+      "gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "no_streamer_face",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "no_streamer_face",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "gaming-standalone",
+      "label": "One standalone moment",
+      "category": "gaming",
+      "status": "active",
+      "engine": "single",
+      "content_type": "single_best",
+      "duration_seconds": [
+        30,
+        60
+      ],
+      "gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "complete_event",
+        "visible_response",
+        "visible_happening",
+        "payoff_audit",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "complete_event",
+        "visible_response",
+        "visible_happening",
+        "payoff_audit",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "advisory_checks": [
+        "packaging"
+      ],
+      "not_applicable": [
+        "narration",
+        "story",
+        "pacing",
+        "hook"
+      ],
+      "narration": false
+    },
+    {
+      "id": "gaming-explainer",
+      "label": "System / money explainer",
+      "category": "gaming",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "explainer",
+      "duration_seconds": [
+        55,
+        80
+      ],
+      "gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "distinct_events",
+        "claim_proof_result",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "single_source_chain",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "transcript_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "game_frame_verification",
+        "original_audio",
+        "distinct_events",
+        "claim_proof_result",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "single_source_chain",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "transcript_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "kitchen-finds",
+      "label": "Five kitchen finds",
+      "category": "kitchen",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "duration_seconds": [
+        45,
+        70
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "product_demo",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "product_demo",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "kitchen-how-to",
+      "label": "One cooking method",
+      "category": "kitchen",
+      "status": "planned",
+      "engine": "explainer",
+      "content_type": "explainer",
+      "duration_seconds": [
+        45,
+        90
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "complete_event",
+        "claim_proof_result",
+        "result_visible",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "complete_event",
+        "claim_proof_result",
+        "result_visible",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "baby-five-things",
+      "label": "Five baby things that work",
+      "category": "baby",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "duration_seconds": [
+        55,
+        75
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "baby-gear",
+      "label": "Five baby products that work",
+      "category": "baby",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "duration_seconds": [
+        45,
+        70
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "product_demo",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "product_demo",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "sports-top5",
+      "label": "Top 5 match moments",
+      "category": "sports",
+      "status": "active",
+      "engine": "top5",
+      "content_type": "top5",
+      "duration_seconds": [
+        40,
+        90
+      ],
+      "gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "frame_level_verification",
+        "original_audio",
+        "distinct_events",
+        "story_peak",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "visual_review",
+        "audio_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "freshness_window",
+        "traction_evidence",
+        "frame_level_verification",
+        "original_audio",
+        "distinct_events",
+        "story_peak",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "visual_review",
+        "audio_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "sports-moment",
+      "label": "One sports moment",
+      "category": "sports",
+      "status": "active",
+      "engine": "single",
+      "content_type": "single_best",
+      "duration_seconds": [
+        25,
+        60
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "original_audio",
+        "complete_event",
+        "visible_response",
+        "visible_happening",
+        "payoff_audit",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "original_audio",
+        "complete_event",
+        "visible_response",
+        "visible_happening",
+        "payoff_audit",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "advisory_checks": [
+        "packaging"
+      ],
+      "not_applicable": [
+        "narration",
+        "story",
+        "pacing",
+        "hook"
+      ],
+      "narration": false
+    },
+    {
+      "id": "fitness-five-things",
+      "label": "Five form fixes",
+      "category": "fitness",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "duration_seconds": [
+        55,
+        75
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "garden-hacks",
+      "label": "Five garden methods",
+      "category": "garden",
+      "status": "active",
+      "engine": "listicle",
+      "content_type": "five_things",
+      "duration_seconds": [
+        55,
+        75
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "distinct_events",
+        "claim_proof_result",
+        "lesson_gate",
+        "narration_action_sync",
+        "listicle_cut_complete",
+        "payoff_audit",
+        "visible_happening",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review",
+        "sync_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    },
+    {
+      "id": "news-update",
+      "label": "Dated update",
+      "category": "news",
+      "status": "planned",
+      "engine": "news_explainer",
+      "content_type": "explainer",
+      "duration_seconds": [
+        30,
+        75
+      ],
+      "gates": [
+        "source_policy",
+        "source_window",
+        "dated_source",
+        "claim_proof_result",
+        "source_visible",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "required_gates": [
+        "source_policy",
+        "source_window",
+        "dated_source",
+        "claim_proof_result",
+        "source_visible",
+        "framing_policy",
+        "critic",
+        "visual_review",
+        "audio_review"
+      ],
+      "advisory_checks": [
+        "packaging",
+        "pacing"
+      ],
+      "not_applicable": [],
+      "narration": true
+    }
+  ],
+  "categories": [
+    {
+      "id": "gaming",
+      "label": "Video games",
+      "state": "active",
+      "summary": "Frame-verified game captures, from fresh streams for ranked moments and from evergreen play for teachable things. GTA 6 is one game in this category, not the category itself.",
+      "adapter": "gta6",
+      "format_count": 4,
+      "active_formats": [
+        "gaming-top5",
+        "gaming-listicle",
+        "gaming-standalone",
+        "gaming-explainer"
+      ],
+      "available": true
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen finds",
+      "state": "active",
+      "summary": "A gadget or ingredient shown doing the job it claims, with the price and the result visible.",
+      "adapter": "product",
+      "format_count": 2,
+      "active_formats": [
+        "kitchen-finds"
+      ],
+      "available": true
+    },
+    {
+      "id": "baby",
+      "label": "Baby & parenting",
+      "state": "active",
+      "summary": "A baby product, routine or technique shown working on a real baby in a real room, with the before and after visible.",
+      "adapter": "product",
+      "format_count": 2,
+      "active_formats": [
+        "baby-five-things",
+        "baby-gear"
+      ],
+      "available": true
+    },
+    {
+      "id": "sports",
+      "label": "Sports",
+      "state": "active",
+      "summary": "A match moment or a skills demonstration, ordered by what actually happened on the field, not by the caption.",
+      "adapter": "sports",
+      "format_count": 2,
+      "active_formats": [
+        "sports-top5",
+        "sports-moment"
+      ],
+      "available": true
+    },
+    {
+      "id": "fitness",
+      "label": "Fitness",
+      "state": "active",
+      "summary": "A lift, drill or routine demonstrated with the setup, the work and the result visible, so the viewer can repeat it.",
+      "adapter": "product",
+      "format_count": 1,
+      "active_formats": [
+        "fitness-five-things"
+      ],
+      "available": true
+    },
+    {
+      "id": "garden",
+      "label": "Garden hacks",
+      "state": "active",
+      "summary": "A garden method demonstrated start to finish, with the result visible in the same cut.",
+      "adapter": "product",
+      "format_count": 1,
+      "active_formats": [
+        "garden-hacks"
+      ],
+      "available": true
+    },
+    {
+      "id": "news",
+      "label": "News & updates",
+      "state": "planned",
+      "summary": "A dated, sourced change shown on screen - not a rumour read over stock footage.",
+      "adapter": "news",
+      "format_count": 1,
+      "active_formats": [],
+      "available": false
+    }
+  ],
+  "gates": {
+    "lesson": {
+      "title": "Teachable item",
+      "module": "app/lesson.py",
+      "enforces": "Every narrated item names a situation, a method, the wrong default it corrects, the visible result and where else it applies.",
+      "fields": [
+        "kind",
+        "trigger",
+        "learned",
+        "how",
+        "result",
+        "why_not_obvious",
+        "applies_to"
+      ],
+      "kinds": [
+        "mechanic",
+        "setting",
+        "tip",
+        "system",
+        "method",
+        "rule"
+      ],
+      "defaults": {
+        "opens_by_seconds": 0.6,
+        "min_context_seconds": 2.0,
+        "min_tail_seconds": 0.8,
+        "min_distinct_ratio": 0.55
+      },
+      "context": [
+        "starts_at",
+        "problem",
+        "onset",
+        "consequence",
+        "ends_at",
+        "observation"
+      ],
+      "applies_to": [
+        "gaming-listicle",
+        "baby-five-things",
+        "fitness-five-things",
+        "garden-hacks"
+      ],
+      "note": "The cut must open on the situation, hold the setup, and keep the result on screen; a clip that starts mid-action fails."
+    },
+    "product": {
+      "title": "Demonstrated product",
+      "module": "app/product.py",
+      "enforces": "A product roundup shows the product doing the claimed job, the result, the price actually seen, and an honest verdict.",
+      "fields": [
+        "name",
+        "claim",
+        "demo",
+        "result",
+        "verdict",
+        "price_seen"
+      ],
+      "defaults": {
+        "opens_by_seconds": 0.8,
+        "min_context_seconds": 1.5,
+        "min_tail_seconds": 1.0,
+        "min_distinct_ratio": 0.6
+      },
+      "context": [
+        "starts_at",
+        "problem",
+        "onset",
+        "consequence",
+        "ends_at",
+        "observation"
+      ],
+      "applies_to": [
+        "kitchen-finds",
+        "baby-gear"
+      ],
+      "note": "The product must be on screen before use; a clip that opens with the job half done cannot show what changed."
+    },
+    "script": {
+      "title": "Narrative lint",
+      "module": "app/storytelling.py",
+      "enforces": "Narrated formats never say \"and then\"; formats that set script.max_sentence_words also cap sentence length.",
+      "applies_to": [
+        "gaming-top5",
+        "gaming-listicle",
+        "gaming-explainer",
+        "kitchen-finds",
+        "kitchen-how-to",
+        "baby-five-things",
+        "baby-gear",
+        "sports-top5",
+        "fitness-five-things",
+        "garden-hacks",
+        "news-update"
+      ],
+      "note": "Product packs set their own cap or none, because a demo line is not a lesson line."
+    }
+  },
+  "games": [
+    {
+      "id": "GTA6",
+      "label": "GTA 6",
+      "publisher": "Rockstar Games",
+      "aliases": [
+        "GTA6",
+        "GTA 6",
+        "GTA VI",
+        "Grand Theft Auto VI",
+        "Grand Theft Auto 6"
+      ],
+      "legacy": [
+        "GTA V",
+        "GTA 5",
+        "GTAV",
+        "Grand Theft Auto V",
+        "Grand Theft Auto 5"
+      ],
+      "related": [
+        "GTA IV",
+        "GTA 4",
+        "Red Dead Redemption 2",
+        "RDR2"
+      ]
+    },
+    {
+      "id": "GTA5",
+      "label": "Grand Theft Auto V",
+      "publisher": "Rockstar Games",
+      "aliases": [
+        "GTA5",
+        "GTA V",
+        "GTAV",
+        "Grand Theft Auto V"
+      ],
+      "legacy": [
+        "GTA VI",
+        "GTA 6",
+        "Grand Theft Auto VI"
+      ],
+      "related": [
+        "GTA IV",
+        "Red Dead Redemption 2"
+      ]
+    },
+    {
+      "id": "RDR2",
+      "label": "Red Dead Redemption 2",
+      "publisher": "Rockstar Games",
+      "aliases": [
+        "RDR2",
+        "Red Dead Redemption 2",
+        "RDR 2"
+      ],
+      "legacy": [
+        "Red Dead Redemption",
+        "RDR1"
+      ],
+      "related": [
+        "GTA V",
+        "GTA 6"
+      ]
+    },
+    {
+      "id": "CYBERPUNK2077",
+      "label": "Cyberpunk 2077",
+      "publisher": "CD Projekt Red",
+      "aliases": [
+        "Cyberpunk 2077",
+        "Cyberpunk",
+        "CP2077"
+      ],
+      "legacy": [],
+      "related": []
+    },
+    {
+      "id": "ELDENRING",
+      "label": "Elden Ring",
+      "publisher": "FromSoftware",
+      "aliases": [
+        "Elden Ring",
+        "EldenRing",
+        "ER"
+      ],
+      "legacy": [],
+      "related": [
+        "Dark Souls",
+        "Sekiro"
+      ]
+    },
+    {
+      "id": "MINECRAFT",
+      "label": "Minecraft",
+      "publisher": "Mojang",
+      "aliases": [
+        "Minecraft",
+        "MC"
+      ],
+      "legacy": [],
+      "related": [
+        "Minecraft Dungeons"
+      ]
+    },
+    {
+      "id": "FORTNITE",
+      "label": "Fortnite",
+      "publisher": "Epic Games",
+      "aliases": [
+        "Fortnite",
+        "FN"
+      ],
+      "legacy": [],
+      "related": []
+    },
+    {
+      "id": "VALORANT",
+      "label": "Valorant",
+      "publisher": "Riot Games",
+      "aliases": [
+        "Valorant",
+        "Val"
+      ],
+      "legacy": [],
+      "related": [
+        "CS2",
+        "Counter-Strike 2"
+      ]
+    }
+  ],
+  "pipeline": [
+    {
+      "stage": "Category",
+      "detail": "What kind of content; owns topics and the source adapter."
+    },
+    {
+      "stage": "Format",
+      "detail": "How it is researched, scripted, framed and paid off."
+    },
+    {
+      "stage": "Discovery",
+      "detail": "Platforms, window, rank key and required evidence."
+    },
+    {
+      "stage": "Selection",
+      "detail": "Distinct events, one cut each, setup before action."
+    },
+    {
+      "stage": "Script",
+      "detail": "Narration shape and lint, or a silent native cut."
+    },
+    {
+      "stage": "Gates",
+      "detail": "Lesson/product, happening, payoff, framing and critic."
+    },
+    {
+      "stage": "Review",
+      "detail": "Frames, audio and transcript are checked before export."
+    },
+    {
+      "stage": "Export",
+      "detail": "A reviewed file; publishing still needs a confirmed slot."
+    }
+  ],
+  "ledger": {
+    "version": 2,
+    "updated": "2026-11-29",
+    "counts": {
+      "enforced": 67,
+      "advisory": 3,
+      "unstated_in_code": 4,
+      "conflicting": 0,
+      "fixed_this_pass": 11
+    },
+    "rules": [
+      {
+        "id": "src-3-24h-window",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "A fresh gaming capture is 3-24 h old at discovery.",
+        "source": "SOP s3; settings",
+        "enforcement": "top5_engine.check_source_policy",
+        "status": "enforced",
+        "gap": "Window is checked at discovery only."
+      },
+      {
+        "id": "src-48h-review-grace",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "A lead found inside the window stays usable for 48 h of review.",
+        "source": "settings review_grace_hours",
+        "enforcement": "check_source_policy(window=False); content_pool._inside_window",
+        "status": "enforced",
+        "gap": "The default validation path re-checks the window."
+      },
+      {
+        "id": "src-primary-capture-only",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "Reposts, compilations and re-uploads are never usable.",
+        "source": "AGENTS.md; SOP s3",
+        "enforcement": "check_source_policy + is_compilation",
+        "status": "enforced",
+        "gap": "Detection is a title heuristic plus reviewer attestation."
+      },
+      {
+        "id": "src-verify-real-footage",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "The reviewer confirms the frames are the claimed game.",
+        "source": "SOP s3.2",
+        "enforcement": "check_source_policy(game=...) + games.accepts",
+        "status": "enforced",
+        "gap": "Boolean attestation; no vision model."
+      },
+      {
+        "id": "src-game-registry",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "A gaming episode names its game, and another title cannot stand in.",
+        "source": "user: GTA 6 is one game, not the system",
+        "enforcement": "formats/games.json + app/games.py + check_source_policy",
+        "status": "enforced",
+        "gap": "Legacy-title detection is a title match, not a frame check."
+      },
+      {
+        "id": "src-no-fan-made-substitute",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "Fan-made footage cannot stand in for gameplay and needs a visible label.",
+        "source": "SOP s3.4",
+        "enforcement": "check_source_policy + validate",
+        "status": "enforced",
+        "gap": "Label presence is asserted, not measured in the render."
+      },
+      {
+        "id": "src-native-audio-required",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "Every clip carries its own original audio.",
+        "source": "house-style audio.source_required",
+        "enforcement": "composition.build; clip_batches",
+        "status": "enforced",
+        "gap": "Music-only audio is not distinguished from native."
+      },
+      {
+        "id": "src-coverage-before-shortage",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "A sources-exhausted claim requires all 8 required platform/method rows.",
+        "source": "SOP s3.3",
+        "enforcement": "source_coverage.require_complete",
+        "status": "enforced",
+        "gap": "CLI-only; discovery never calls it."
+      },
+      {
+        "id": "src-coverage-record-honesty",
+        "group": "SOURCING & FRESHNESS",
+        "rule": "A zero result says what was scanned; a blocked source records the real error.",
+        "source": "SOP s3.3",
+        "enforcement": "source_coverage.record",
+        "status": "enforced",
+        "gap": "detail is free text."
+      },
+      {
+        "id": "sel-exactly-five",
+        "group": "SELECTION & EVENTS",
+        "rule": "Every episode has exactly five moments.",
+        "source": "AGENTS.md; FIVE-THINGS-SPEC",
+        "enforcement": "validate; composition.build",
+        "status": "enforced",
+        "gap": "none"
+      },
+      {
+        "id": "sel-ranked-order",
+        "group": "SELECTION & EVENTS",
+        "rule": "Top 5 moments are ordered 5,4,3,2,1.",
+        "source": "STORYTELLING s4.1",
+        "enforcement": "validate",
+        "status": "enforced",
+        "gap": "Top 5 is 5 to 1; the five-things listicle is 1 to 5 (documented)"
+      },
+      {
+        "id": "sel-listicle-order",
+        "group": "SELECTION & EVENTS",
+        "rule": "five_things items run 1 to 5.",
+        "source": "FIVE-THINGS-SPEC s4",
+        "enforcement": "composition.build_listicle",
+        "status": "enforced",
+        "gap": "STORYTELLING still says 5 to 1 for the listicle."
+      },
+      {
+        "id": "sel-editorial-floor",
+        "group": "SELECTION & EVENTS",
+        "rule": "No moment below editorial score 21 ships.",
+        "source": "SOP s5.3; settings",
+        "enforcement": "validate + content_pool eligibility",
+        "status": "enforced",
+        "gap": "Floor duplicated in house-style."
+      },
+      {
+        "id": "sel-ship-bar-23",
+        "group": "SELECTION & EVENTS",
+        "rule": "Episodes ship only at editorial score 23+.",
+        "source": "SOP s5.3",
+        "enforcement": "validate via settings.min_editorial_score=21; 23 is a documented preference",
+        "status": "enforced",
+        "gap": "none"
+      },
+      {
+        "id": "sel-theme-cooldown",
+        "group": "SELECTION & EVENTS",
+        "rule": "The last 3 themes are excluded from the next pick.",
+        "source": "settings",
+        "enforcement": "next_theme",
+        "status": "enforced",
+        "gap": "Falls back to all themes when exhausted."
+      },
+      {
+        "id": "sel-max-same-creator",
+        "group": "SELECTION & EVENTS",
+        "rule": "At most 2 clips from one creator.",
+        "source": "settings max_same_creator=2",
+        "enforcement": "validate",
+        "status": "enforced",
+        "gap": "Compares a free-text creator string."
+      },
+      {
+        "id": "sel-max-same-source",
+        "group": "SELECTION & EVENTS",
+        "rule": "At most 1 clip per source.",
+        "source": "house-style maximum_same_source=1",
+        "enforcement": "validate distinct-source check (explainer/single_source exempt)",
+        "status": "enforced",
+        "gap": "one selected moment per source file"
+      },
+      {
+        "id": "sel-distinct-events",
+        "group": "SELECTION & EVENTS",
+        "rule": "Each moment is a distinct real event with a stable key.",
+        "source": "SOP s5",
+        "enforcement": "validate; rejections",
+        "status": "enforced",
+        "gap": "Key is author-supplied."
+      },
+      {
+        "id": "sel-visible-happening",
+        "group": "SELECTION & EVENTS",
+        "rule": "A moment shows a visible state change; routine driving/idling is filler.",
+        "source": "SOP s6",
+        "enforcement": "happening.analyse/require",
+        "status": "enforced",
+        "gap": "Pixel heuristics only."
+      },
+      {
+        "id": "sel-peak-is-rank-1",
+        "group": "SELECTION & EVENTS",
+        "rule": "The highest-scoring moment is rank 1.",
+        "source": "STORYTELLING s4.1",
+        "enforcement": "storytelling.check_peak",
+        "status": "enforced",
+        "gap": "Score ordering only."
+      },
+      {
+        "id": "sel-rejection-ledger",
+        "group": "SELECTION & EVENTS",
+        "rule": "A rejected source is never reused.",
+        "source": "rejections.py",
+        "enforcement": "rejections.require_clear",
+        "status": "enforced",
+        "gap": "A re-encoded copy with a new URL is missed."
+      },
+      {
+        "id": "sel-one-honest-discovery",
+        "group": "SELECTION & EVENTS",
+        "rule": "five_things contains one honest, non-spoiler discovery.",
+        "source": "FIVE-THINGS-SPEC",
+        "enforcement": "storytelling.check_claim_proof",
+        "status": "enforced",
+        "gap": "Gaming lesson listicles only; product roundups use product.audit."
+      },
+      {
+        "id": "story-score-75",
+        "group": "STORY & LESSON",
+        "rule": "A moment scores 75+ with a turn, an outcome and a personal stake.",
+        "source": "STORYTELLING s2",
+        "enforcement": "storytelling.analyse",
+        "status": "enforced",
+        "gap": "Keyword/structural, not comprehension."
+      },
+      {
+        "id": "story-lesson-per-item",
+        "group": "STORY & LESSON",
+        "rule": "Every five_things item teaches a transferable lesson.",
+        "source": "house-style listicle.lesson; user feedback 2026-11-29",
+        "enforcement": "app/lesson.py (block_version 2) + validate + critic",
+        "status": "enforced",
+        "gap": "Needs lesson.trigger/how/result/why_not_obvious/applies_to and a measured context block."
+      },
+      {
+        "id": "story-lesson-context",
+        "group": "STORY & LESSON",
+        "rule": "The lesson clip opens on the situation, with 2 s of setup and 0.8 s after the result.",
+        "source": "user: show how the ATM hook-up starts, then the cops",
+        "enforcement": "lesson.lesson geometry + check_listicle_cut",
+        "status": "enforced",
+        "gap": "Narration is matched lexically, not by vision."
+      },
+      {
+        "id": "story-product-demo",
+        "group": "STORY & LESSON",
+        "rule": "A product roundup shows the product doing the claimed job, with the result and an honest price.",
+        "source": "user: generic clipping for kitchen/baby/garden",
+        "enforcement": "app/product.py + validate + critic",
+        "status": "enforced",
+        "gap": "Price is a text field; the frame is not OCR-checked."
+      },
+      {
+        "id": "story-explainer-chain",
+        "group": "STORY & LESSON",
+        "rule": "Explainer beats form a causal chain, not a list.",
+        "source": "STORYTELLING s5",
+        "enforcement": "check_explainer_chain",
+        "status": "enforced",
+        "gap": "Chain is lexical."
+      },
+      {
+        "id": "story-claim-proof",
+        "group": "STORY & LESSON",
+        "rule": "A narration claim is evidenced by what is shown.",
+        "source": "claims.py; payoff_audit.py",
+        "enforcement": "payoff claim audit",
+        "status": "enforced",
+        "gap": "Vocabulary-level only."
+      },
+      {
+        "id": "story-no-and-then",
+        "group": "STORY & LESSON",
+        "rule": "The script never uses 'and then'.",
+        "source": "SOP s9.3",
+        "enforcement": "storytelling.require_lint, called by validate and critic",
+        "status": "enforced",
+        "gap": "none"
+      },
+      {
+        "id": "story-sentence-length",
+        "group": "STORY & LESSON",
+        "rule": "Sentences stay at or under 18 words.",
+        "source": "SOP s9.3",
+        "enforcement": "storytelling.lint_script; formats opt in with script.max_sentence_words (lesson packs 18)",
+        "status": "enforced",
+        "gap": "Per-format by design: a product demo is not failed for a lesson sentence cap it never set."
+      },
+      {
+        "id": "story-review-artifacts",
+        "group": "STORY & LESSON",
+        "rule": "Explainer and five_things need explicit review files before build.",
+        "source": "SOP s6",
+        "enforcement": "require_explainer_review / require_listicle_review",
+        "status": "enforced",
+        "gap": "Review files are agent-authored."
+      },
+      {
+        "id": "story-cold-open-theme-line",
+        "group": "STORY & LESSON",
+        "rule": "One spoken line inside the cold open names the theme.",
+        "source": "house-style opening_narration",
+        "enforcement": "style_reference.opening_line + composition",
+        "status": "enforced",
+        "gap": "Theme word is not checked against the clips."
+      },
+      {
+        "id": "cut-single-take",
+        "group": "CUT & SYNC",
+        "rule": "Each ranked item is one continuous cut, never a montage.",
+        "source": "SOP s7",
+        "enforcement": "check_ranked_cut; check_listicle_cut",
+        "status": "enforced",
+        "gap": "A long enough take must exist."
+      },
+      {
+        "id": "cut-pre-roll",
+        "group": "CUT & SYNC",
+        "rule": "Keep lead-in before the onset (0.6 s listicle; 1-2 s Top 5).",
+        "source": "settings; SOP s7",
+        "enforcement": "check_listicle_cut; check_ranked_cut",
+        "status": "enforced",
+        "gap": "Top 5 pre-roll above 1 s stays advisory."
+      },
+      {
+        "id": "cut-context-geometry",
+        "group": "CUT & SYNC",
+        "rule": "A lesson item starts within 0.6 s of the situation and holds 2 s of setup.",
+        "source": "user feedback 2026-11-29",
+        "enforcement": "check_listicle_cut context branch; lesson.py",
+        "status": "enforced",
+        "gap": "Only when selection.lesson.required."
+      },
+      {
+        "id": "cut-tail",
+        "group": "CUT & SYNC",
+        "rule": "Keep a settle after the consequence (0.8 s settings; 1 s SOP; 0.5 s payoff audit).",
+        "source": "settings; SOP s7",
+        "enforcement": "check_ranked_cut 1.0s; check_listicle_cut 0.8s; payoff_audit.MIN_TAIL_SECONDS 0.8s",
+        "status": "enforced",
+        "gap": "The contract picks the tail; no constant is looser than its format"
+      },
+      {
+        "id": "cut-never-on-hit",
+        "group": "CUT & SYNC",
+        "rule": "Never cut on the impact.",
+        "source": "SOP s7",
+        "enforcement": "check_listicle_cut; happening.settle_ratio",
+        "status": "enforced",
+        "gap": "Heuristic settle measure."
+      },
+      {
+        "id": "cut-narration-off-payoff",
+        "group": "CUT & SYNC",
+        "rule": "Narration does not sit on top of the payoff.",
+        "source": "STORYTELLING s4",
+        "enforcement": "critic.plan_checks",
+        "status": "enforced",
+        "gap": "Plan-level only."
+      },
+      {
+        "id": "cut-numeral-matches-rank",
+        "group": "CUT & SYNC",
+        "rule": "The spoken numeral equals the item's rank.",
+        "source": "style_reference.py",
+        "enforcement": "validate",
+        "status": "enforced",
+        "gap": "Numeral only."
+      },
+      {
+        "id": "cut-narration-describes-frame",
+        "group": "CUT & SYNC",
+        "rule": "Narration describes the frame on screen at that second.",
+        "source": "SOP s9.2",
+        "enforcement": "check_narration_action_sync",
+        "status": "enforced",
+        "gap": "String match, not vision; 1 s tolerance."
+      },
+      {
+        "id": "cut-sync-tolerance",
+        "group": "CUT & SYNC",
+        "rule": "Sync tolerance is 1.0 s.",
+        "source": "settings",
+        "enforcement": "check_narration_action_sync",
+        "status": "enforced",
+        "gap": "Wide enough for a beat to drift."
+      },
+      {
+        "id": "frame-full-frame",
+        "group": "FRAMING & AUDIO",
+        "rule": "Output is 1080x1920 full-frame 9:16.",
+        "source": "AGENTS.md; SOP s8",
+        "enforcement": "framing_policy + composition",
+        "status": "enforced",
+        "gap": "none"
+      },
+      {
+        "id": "frame-streamer-split",
+        "group": "FRAMING & AUDIO",
+        "rule": "Streamer sources use top-half facecam / bottom-half gameplay.",
+        "source": "house-style layouts",
+        "enforcement": "framing_policy",
+        "status": "enforced",
+        "gap": "Facecam rectangle must be observed."
+      },
+      {
+        "id": "frame-no-burned-overlay",
+        "group": "FRAMING & AUDIO",
+        "rule": "Clips with burned-in captions, logos or watermarks are rejected.",
+        "source": "SOP s3.3",
+        "enforcement": "critic.overlay_checks",
+        "status": "advisory",
+        "gap": "Fires only when the source already carries the flag."
+      },
+      {
+        "id": "aud-native-payoff",
+        "group": "FRAMING & AUDIO",
+        "rule": "Native audio returns for each payoff.",
+        "source": "house-style payoff_game_gain",
+        "enforcement": "composition + audit_audio",
+        "status": "enforced",
+        "gap": "Correlation window <=3 s."
+      },
+      {
+        "id": "aud-listicle-muted",
+        "group": "FRAMING & AUDIO",
+        "rule": "five_things mutes the source creator's audio.",
+        "source": "house-style listicle.source_audio=muted",
+        "enforcement": "composition",
+        "status": "enforced",
+        "gap": "Muting asserted in the plan; audit_audio profiles the mix."
+      },
+      {
+        "id": "aud-explainer-muted",
+        "group": "FRAMING & AUDIO",
+        "rule": "Explainer mutes creator audio and runs narration wall to wall.",
+        "source": "formats/gaming-explainer.json",
+        "enforcement": "composition",
+        "status": "enforced",
+        "gap": "Silence measured on the plan, not the export."
+      },
+      {
+        "id": "aud-no-music-sfx-endcard",
+        "group": "FRAMING & AUDIO",
+        "rule": "No music bed, no item SFX, no end card.",
+        "source": "house-style captions",
+        "enforcement": "none",
+        "status": "unstated_in_code",
+        "gap": "No code reads these keys. A music bed would ship untouched."
+      },
+      {
+        "id": "frame-caption-style",
+        "group": "FRAMING & AUDIO",
+        "rule": "Captions are 1-2 words, 11 chars or fewer, 65 px at y=1160, stroke 12.",
+        "source": "house-style captions",
+        "enforcement": "style_reference constants",
+        "status": "enforced",
+        "gap": "Continuous formats only."
+      },
+      {
+        "id": "aud-cold-open-2-3s",
+        "group": "FRAMING & AUDIO",
+        "rule": "The cold open is one 2-3 s unbroken native-audio trim.",
+        "source": "house-style cold_open",
+        "enforcement": "style_reference.OPENING_SECONDS/MIN",
+        "status": "enforced",
+        "gap": "STORYTELLING says 1-3 s; align the doc."
+      },
+      {
+        "id": "aud-no-gunshot-beat",
+        "group": "FRAMING & AUDIO",
+        "rule": "Never fabricate a gunshot/whoosh/stinger for the hook.",
+        "source": "house-style cold_open",
+        "enforcement": "none",
+        "status": "unstated_in_code",
+        "gap": "No sample audit; a stock stinger is undetectable."
+      },
+      {
+        "id": "dur-top5-total",
+        "group": "DURATION & PACING",
+        "rule": "Top 5 totals about 58-70 s (90 max).",
+        "source": "house-style",
+        "enforcement": "critic.duration_check (advisory=True)",
+        "status": "advisory",
+        "gap": "Advisory by explicit user instruction; the measured runtime is recorded, never gated."
+      },
+      {
+        "id": "dur-five-things-total",
+        "group": "DURATION & PACING",
+        "rule": "five_things totals about 58-75 s.",
+        "source": "house-style",
+        "enforcement": "critic.duration_check (advisory=True)",
+        "status": "advisory",
+        "gap": "Advisory by explicit user instruction; content gates remain hard."
+      },
+      {
+        "id": "dur-explainer-word-floor",
+        "group": "DURATION & PACING",
+        "rule": "Explainer narration has a minimum word count.",
+        "source": "SOP s9.1 (120); settings (100); code floor",
+        "enforcement": "validate floor = max(settings 100, 2.8 x runtime)",
+        "status": "enforced",
+        "gap": "Settings value is the absolute floor; runtime scaling is tighter"
+      },
+      {
+        "id": "dur-no-dead-air",
+        "group": "DURATION & PACING",
+        "rule": "Quiet stretches stay under 15% of runtime.",
+        "source": "house-style audio.max_quiet_fraction",
+        "enforcement": "audio_quality.profile; composition",
+        "status": "enforced",
+        "gap": "Measured on auditor-chosen windows."
+      },
+      {
+        "id": "pub-per-episode-authorization",
+        "group": "PUBLISHING",
+        "rule": "Publishing needs the current user request for that episode.",
+        "source": "PUBLISHING.txt",
+        "enforcement": "record_publish; social_cli --authorized",
+        "status": "enforced",
+        "gap": "Boolean attestation."
+      },
+      {
+        "id": "pub-schedule-only",
+        "group": "PUBLISHING",
+        "rule": "Nothing goes live at upload; uploads are scheduled.",
+        "source": "settings schedule_only",
+        "enforcement": "social_cli",
+        "status": "enforced",
+        "gap": "Flippable in settings.json."
+      },
+      {
+        "id": "pub-two-hour-gap",
+        "group": "PUBLISHING",
+        "rule": "Releases are one per 120-minute slot.",
+        "source": "settings release_gap_minutes",
+        "enforcement": "publish_schedule",
+        "status": "enforced",
+        "gap": "A failed slot frees the gap."
+      },
+      {
+        "id": "pub-slot-lead-timezone",
+        "group": "PUBLISHING",
+        "rule": "Slots need 10+ minutes lead and an explicit timezone offset.",
+        "source": "social_cli; publish_schedule",
+        "enforcement": "publish_schedule.parse",
+        "status": "enforced",
+        "gap": "10 min is shorter than platform processing."
+      },
+      {
+        "id": "pub-frozen-export",
+        "group": "PUBLISHING",
+        "rule": "Only the exact reviewed export (sha256) may publish.",
+        "source": "PUBLISHING.txt s1",
+        "enforcement": "social_cli",
+        "status": "enforced",
+        "gap": "none"
+      },
+      {
+        "id": "pub-no-duplicate",
+        "group": "PUBLISHING",
+        "rule": "Never post twice; inspect the account instead.",
+        "source": "PUBLISHING.txt",
+        "enforcement": "social_cli",
+        "status": "enforced",
+        "gap": "An out-of-band post is invisible."
+      },
+      {
+        "id": "pub-verify-account",
+        "group": "PUBLISHING",
+        "rule": "Confirm the signed-in account is the authorised channel.",
+        "source": "PUBLISHING.txt s4",
+        "enforcement": "social_cli (Instagram expected username)",
+        "status": "enforced",
+        "gap": "YouTube identity is verified by eye."
+      },
+      {
+        "id": "pub-instagram-9x16",
+        "group": "PUBLISHING",
+        "rule": "Instagram upload explicitly selects 9:16, never 1:1.",
+        "source": "PUBLISHING.txt",
+        "enforcement": "none",
+        "status": "unstated_in_code",
+        "gap": "instagram_upload keys are never consumed; a 1:1 crop would publish."
+      },
+      {
+        "id": "pub-no-fabricated-receipt",
+        "group": "PUBLISHING",
+        "rule": "A receipt may only be written from a real platform confirmation.",
+        "source": "PUBLISHING.txt",
+        "enforcement": "record_publish (verified + evidence)",
+        "status": "enforced",
+        "gap": "Attestation-based."
+      },
+      {
+        "id": "sys-validate-before-build",
+        "group": "SYSTEM & WORKFLOW",
+        "rule": "An episode passes validate against current hashes before build.",
+        "source": "PUBLISHING.txt s1",
+        "enforcement": "top5_engine.validate",
+        "status": "enforced",
+        "gap": "none"
+      },
+      {
+        "id": "sys-no-code-edits",
+        "group": "SYSTEM & WORKFLOW",
+        "rule": "Do not modify .py files while running the workflow.",
+        "source": "user request",
+        "enforcement": "none",
+        "status": "unstated_in_code",
+        "gap": "No mid-run guard."
+      },
+      {
+        "id": "sys-planned-format-refusal",
+        "group": "SYSTEM & WORKFLOW",
+        "rule": "A format whose status is not active cannot run.",
+        "source": "formats/*.json",
+        "enforcement": "formats.new",
+        "status": "enforced",
+        "gap": "blocked_reason is descriptive."
+      },
+      {
+        "id": "sys-history-never-pads",
+        "group": "SYSTEM & WORKFLOW",
+        "rule": "A lane is never padded to reach five.",
+        "source": "content_pool.py",
+        "enforcement": "content_pool._lane_eligible",
+        "status": "enforced",
+        "gap": "The shortfall is not forced into the user report."
+      },
+      {
+        "id": "sys-critic-before-publish",
+        "group": "SYSTEM & WORKFLOW",
+        "rule": "The critic passes on the current export before publishing.",
+        "source": "PUBLISHING.txt; SOP s11",
+        "enforcement": "social_cli reviewed-export check",
+        "status": "enforced",
+        "gap": "Advisory duration rows make 'reviewed' weaker than it sounds."
+      },
+      {
+        "id": "cat-categories-as-data",
+        "group": "CATEGORY GENERALISATION",
+        "rule": "New categories are data (categories.json + one format file), not code paths.",
+        "source": "EDITORIAL-PORT.md; user 2026-11-29",
+        "enforcement": "formats registry + archetypes",
+        "status": "enforced",
+        "gap": "The renderer still assumes a five-item continuous shape for the listicle engine."
+      },
+      {
+        "id": "cat-archetype-extends",
+        "group": "CATEGORY GENERALISATION",
+        "rule": "A category pack extends a shared video archetype and overrides only its differences.",
+        "source": "user: top 5 applies across categories, listicle may not",
+        "enforcement": "formats.py _deep_merge/extends + archetypes.json",
+        "status": "enforced",
+        "gap": "List replacement is deliberate; a pack can silently drop a gate."
+      },
+      {
+        "id": "cat-category-choice",
+        "group": "CATEGORY GENERALISATION",
+        "rule": "The user chooses the category, then the format/subcategory.",
+        "source": "user 2026-11-29",
+        "enforcement": "top5.py categories; formats --tree; new --category/--format",
+        "status": "enforced",
+        "gap": "Only formats with a wired engine can create an episode; others refuse honestly."
+      },
+      {
+        "id": "cat-no-hardcoded-gta",
+        "group": "CATEGORY GENERALISATION",
+        "rule": "Validators stay category-neutral; GTA 6 is one game.",
+        "source": "EDITORIAL-PORT.md; user 2026-11-29",
+        "enforcement": "games.py + episode_game + category-aware check_source_policy/research_plan",
+        "status": "enforced",
+        "gap": "A few copy strings still say GTA 6; they do not gate."
+      },
+      {
+        "id": "cat-planned-formats-blocked",
+        "group": "CATEGORY GENERALISATION",
+        "rule": "A category without its adapter/gate stays planned with a real reason.",
+        "source": "formats/kitchen-how-to.json, news-update.json",
+        "enforcement": "formats status gate",
+        "status": "enforced",
+        "gap": "News and how-to remain unavailable until their engines land."
+      }
+    ]
+  },
+  "system_summary": {
+    "categories": 7,
+    "active_categories": 6,
+    "formats": 13,
+    "active_formats": 11,
+    "planned_formats": 2,
+    "narrated_formats": 11,
+    "gates": 29,
+    "enforced_rules": 67,
+    "advisory_rules": 3,
+    "unstated_rules": 4,
+    "conflicting_rules": 0
+  },
+  "pools": [
+    {
+      "id": "20261124-0423-batch",
+      "path": "Y:\\GTA6\\outputs\\pool\\20261124-0423-batch",
+      "candidates": 35,
+      "by_status": {
+        "inspected": 29,
+        "qualified": 6
+      },
+      "qualified": 6,
+      "acquisition": [
+        {
+          "method": "twitch/clip_pages",
+          "findings": 19,
+          "captured": 3,
+          "newest_finding_age_hours": 102.7,
+          "state": "ok"
+        },
+        {
+          "method": "twitch/live",
+          "findings": 3,
+          "captured": 0,
+          "newest_finding_age_hours": 102.7,
+          "state": "never_acquired"
+        },
+        {
+          "method": "twitch/vod_list",
+          "findings": 49,
+          "captured": 0,
+          "newest_finding_age_hours": 51.8,
+          "state": "never_acquired"
+        },
+        {
+          "method": "youtube/live",
+          "findings": 201,
+          "captured": 0,
+          "newest_finding_age_hours": 52.6,
+          "state": "never_acquired"
+        },
+        {
+          "method": "youtube/long_form",
+          "findings": 153,
+          "captured": 0,
+          "newest_finding_age_hours": 18.4,
+          "state": "never_acquired"
+        },
+        {
+          "method": "youtube/shorts",
+          "findings": 11,
+          "captured": 0,
+          "newest_finding_age_hours": 52.5,
+          "state": "never_acquired"
+        }
+      ],
+      "lanes": [
+        {
+          "format": "gaming-top5",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 5, found 1 usable (already used in published history: 5)"
+        },
+        {
+          "format": "gaming-listicle",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 5, found 1 usable (already used in published history: 5)"
+        },
+        {
+          "format": "gaming-standalone",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 1, found 0 usable (already used in published history: 5, cut needs 30–60s including the hook: 1)"
+        },
+        {
+          "format": "gaming-explainer",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 5, found 1 usable (already used in published history: 5)"
+        }
+      ],
+      "planned_at": null
+    },
+    {
+      "id": "20261125-0230-batch",
+      "path": "Y:\\GTA6\\outputs\\pool\\20261125-0230-batch",
+      "candidates": 25,
+      "by_status": {
+        "inspected": 19,
+        "qualified": 1,
+        "fetched": 5
+      },
+      "qualified": 1,
+      "acquisition": [
+        {
+          "method": "twitch/clip_pages",
+          "findings": 19,
+          "captured": 19,
+          "newest_finding_age_hours": 102.7,
+          "state": "ok"
+        },
+        {
+          "method": "twitch/live",
+          "findings": 3,
+          "captured": 0,
+          "newest_finding_age_hours": 102.7,
+          "state": "never_acquired"
+        },
+        {
+          "method": "twitch/vod_list",
+          "findings": 49,
+          "captured": 2,
+          "newest_finding_age_hours": 51.8,
+          "state": "ok"
+        },
+        {
+          "method": "youtube/live",
+          "findings": 201,
+          "captured": 0,
+          "newest_finding_age_hours": 52.6,
+          "state": "never_acquired"
+        },
+        {
+          "method": "youtube/long_form",
+          "findings": 153,
+          "captured": 4,
+          "newest_finding_age_hours": 18.4,
+          "state": "ok"
+        },
+        {
+          "method": "youtube/shorts",
+          "findings": 11,
+          "captured": 0,
+          "newest_finding_age_hours": 52.5,
+          "state": "never_acquired"
+        }
+      ],
+      "lanes": [
+        {
+          "format": "gaming-top5",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 5, found 1 usable"
+        },
+        {
+          "format": "gaming-listicle",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 5, found 0 usable (missing a five-things micro-story: 1)"
+        },
+        {
+          "format": "gaming-standalone",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 1, found 0 usable (cut needs 30–60s including the hook: 1)"
+        },
+        {
+          "format": "gaming-explainer",
+          "status": "blocked",
+          "candidates": 0,
+          "reason": "insufficient supply: need 5, found 0 usable (missing a five-things micro-story: 1)"
+        }
+      ],
+      "planned_at": null
+    },
+    {
+      "id": "20261128-lessons",
+      "path": "Y:\\GTA6\\outputs\\pool\\20261128-lessons",
+      "candidates": 7,
+      "by_status": {
+        "fetched": 1,
+        "inspected": 6
+      },
+      "qualified": 0,
+      "acquisition": [
+        {
+          "method": "twitch/clip_pages",
+          "findings": 19,
+          "captured": 0,
+          "newest_finding_age_hours": 102.7,
+          "state": "never_acquired"
+        },
+        {
+          "method": "twitch/live",
+          "findings": 3,
+          "captured": 0,
+          "newest_finding_age_hours": 102.7,
+          "state": "never_acquired"
+        },
+        {
+          "method": "twitch/vod_list",
+          "findings": 49,
+          "captured": 0,
+          "newest_finding_age_hours": 51.8,
+          "state": "never_acquired"
+        },
+        {
+          "method": "youtube/live",
+          "findings": 201,
+          "captured": 0,
+          "newest_finding_age_hours": 52.6,
+          "state": "never_acquired"
+        },
+        {
+          "method": "youtube/long_form",
+          "findings": 153,
+          "captured": 7,
+          "newest_finding_age_hours": 18.4,
+          "state": "ok"
+        },
+        {
+          "method": "youtube/shorts",
+          "findings": 11,
+          "captured": 0,
+          "newest_finding_age_hours": 52.5,
+          "state": "never_acquired"
+        }
+      ],
+      "lanes": [],
+      "planned_at": null
+    }
+  ],
+  "episodes": [
+    {
+      "id": "20261118-233957-106080-crazy",
+      "format": null,
+      "content_type": null,
+      "theme": "crazy",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "27f530272f32789ac991abde4239a434b577ec9bc39831af68cbdcb480e17154",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261120-003623-519595-animals",
+      "format": null,
+      "content_type": null,
+      "theme": "animals",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "d69edde530bd520b66c16b0dae0afd5b55e3c52876c8a039882ede8cfb393d23",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261121-164641-528069-crazy",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "crazy",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "fb2028756d195bfa873894c57373ba1359ceacb02df3503ac4514c03d23de1a3",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261121-182639-883191-vehicle-chaos",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "vehicle-chaos",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "1b0bf37d73f2d18bbb8cd323fc23508582afda109ac618dc563f61b03ac94940",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261121-190529-990629-five-things",
+      "format": "gaming-listicle",
+      "content_type": "five_things",
+      "theme": "five-things",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "d00033896ee71c00e6fe3a249cf88295680239aef28823281f79700f853c2f7a",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261122-020305-278927-gun-npc",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "gun-npc",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "fadb95810677a2d773538543e78fd20b9fb718a1276403e90ac80ae43194f19b",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261122-071450-230106-five-things",
+      "format": "gaming-listicle",
+      "content_type": "five_things",
+      "theme": "five-things",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "c5c9c58aec49579e7f374a073ce7caf1a20c33975168095d7ad03c3c79d3648f",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261122-143531-511574-gun-npc",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "gun-npc",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "c8360aa72fb90bdcfd7a17c25031f3408f553e61294bbce8cd056e1dbebf532a",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261122-162119-700512-npc-roasts",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "world-reactions",
+      "status": "published",
+      "detail": "Both platforms published.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "f06badea995d6de3563b4e228c20359c1d6820bba3956f05561bcda92cb34142",
+      "next_action": "Both platforms published."
+    },
+    {
+      "id": "20261123-160945-893315-crazy",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "crazy",
+      "status": "finished",
+      "detail": "Export-only episode complete; no publication was claimed.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": null,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "de9f7219283d227da93c503ba96be1f0b38a5dcdde7bc857e55d8de16da76a2d",
+      "next_action": "Export-only episode complete; no publication was claimed."
+    },
+    {
+      "id": "20261124-105410-478264-vehicle-chaos",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "vehicle-chaos",
+      "status": "finished",
+      "detail": "Publication recorded on youtube; no second destination is queued.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": true,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "afdf8b132ddcddc80154755af218889288c46ecf46c2984e5309f216ac9b6eba",
+      "next_action": "Publication recorded on youtube; no second destination is queued."
+    },
+    {
+      "id": "20261127-133547-171467-money-system",
+      "format": "gaming-explainer",
+      "content_type": "explainer",
+      "theme": "money-system",
+      "status": "finished",
+      "detail": "Export-only episode complete; no publication was claimed.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": true,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "4a1c7b316ea156de826c792552a62bef57a80dbce862d59abd04a33937ee1675",
+      "next_action": "Export-only episode complete; no publication was claimed."
+    },
+    {
+      "id": "20261127-135724-491823-five-things",
+      "format": "gaming-listicle",
+      "content_type": "five_things",
+      "theme": "five-things",
+      "status": "ready",
+      "detail": "Checked export ready. Publish only if requested; otherwise finish the export-only episode.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": true,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "70fbb63819d1525868006dcb41854ae45fc59c0abba8e7de755d40d78b2f6e5f",
+      "next_action": "Checked export ready. Publish only if requested; otherwise finish the export-only episode."
+    },
+    {
+      "id": "20261127-151056-842601-crazy",
+      "format": "gaming-top5",
+      "content_type": "top5",
+      "theme": "crazy",
+      "status": "finished",
+      "detail": "Publication recorded on youtube; no second destination is queued.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": true,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "29231b687ba8cf30e433f2a953397237b0587fa1fe942afc9368718763d1b154",
+      "next_action": "Publication recorded on youtube; no second destination is queued."
+    },
+    {
+      "id": "20261128-185242-694509-money-system",
+      "format": "gaming-explainer",
+      "content_type": "explainer",
+      "theme": "money-system",
+      "status": "ready",
+      "detail": "Checked export ready. Publish only if requested; otherwise finish the export-only episode.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": true,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "0f025c101c9939d05ecb6005dee7f011efa2c4f90acba271e6db6be5dec04540",
+      "next_action": "Checked export ready. Publish only if requested; otherwise finish the export-only episode."
+    },
+    {
+      "id": "20261128-234340-479939-five-things",
+      "format": "gaming-listicle",
+      "content_type": "five_things",
+      "theme": "five-things",
+      "status": "ready",
+      "detail": "Checked export ready. Publish only if requested; otherwise finish the export-only episode.",
+      "moments": 5,
+      "duration": null,
+      "critic_passed": true,
+      "critic_failures": [],
+      "has_export": true,
+      "export_sha256": "c51307dd908f735fe33baa0ff421ca20e61a3e64429d10ad27687b0547269c0c",
+      "next_action": "Checked export ready. Publish only if requested; otherwise finish the export-only episode."
+    }
+  ],
+  "clips": [
+    {
+      "batch": "20261120-stream-batch",
+      "id": "lunch-thief",
+      "title": "LUNCH THIEF",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261120-stream-batch",
+      "id": "road-rage-quits",
+      "title": "HE JUST QUIT THE FIGHT",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261120-stream-batch",
+      "id": "scooter-karma",
+      "title": "SCOOTER KARMA",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261120-stream-batch",
+      "id": "bear-rescue-backfires",
+      "title": "BEAR RESCUE BACKFIRES",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261120-stream-batch",
+      "id": "watkins-reaction",
+      "title": "WAIT... THAT IS MY NAME",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261121-standalone-car-ragdoll",
+      "id": "car-ragdoll-mount-kalaga",
+      "title": "MOUNT KALAGA RAGDOLL",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261122-standalone-clix-chopper",
+      "id": "clix-rooftop-chopper-rpg",
+      "title": "ROOFTOP CHOPPER TAKEDOWN",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261122-standalone-jtw-interrogation",
+      "id": "jtw-nightclub-gunpoint-interrogation",
+      "title": "Nightclub gunpoint interrogation",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261122-standalone-kai-cops",
+      "id": "kreek-vault-shootout",
+      "title": "Vault Heist Shootout",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "20261127-standalone-vaporized",
+      "id": "vaporized-bridge-sideswipe",
+      "title": "Vaporized",
+      "status": "published",
+      "critic_passed": true,
+      "critic_failures": []
+    },
+    {
+      "batch": "quin69-underpass-standalone",
+      "id": "quin69-pillar",
+      "title": "Underpass pillar crash",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    },
+    {
+      "batch": "twitch-best",
+      "id": "wrestlemania-slam",
+      "title": "Sidewalk WrestleMania",
+      "status": "published",
+      "critic_passed": null,
+      "critic_failures": []
+    }
+  ],
+  "coverage": {
+    "required": 8,
+    "checked": 8,
+    "gaps": 0,
+    "pending": [],
+    "methods": [
+      {
+        "platform": "twitch",
+        "method": "live",
+        "label": "Twitch live: directory by game, then channel hop",
+        "must_record": [
+          "stream_id",
+          "channel",
+          "utc_start",
+          "capture_time"
+        ],
+        "gotcha": "VOD expires; capture within 24 h",
+        "at": "2026-11-27T06:55:54.919342+00:00",
+        "status": "checked",
+        "count": 0,
+        "detail": "4 channel hop(s) from the live directory; 4 failed; scanned 4",
+        "url": "",
+        "error": ""
+      },
+      {
+        "platform": "twitch",
+        "method": "vod_list",
+        "label": "Twitch VOD: channel VOD list",
+        "must_record": [
+          "vod_id",
+          "offset"
+        ],
+        "gotcha": "VOD expires; record the offset while the VOD is still up",
+        "at": "2026-11-27T06:55:59.767110+00:00",
+        "status": "checked",
+        "count": 40,
+        "detail": "4 channel VOD list(s) enumerated; 0 failed; scanned 4",
+        "url": "",
+        "error": ""
+      },
+      {
+        "platform": "twitch",
+        "method": "clip_pages",
+        "label": "Twitch clips: clip pages",
+        "must_record": [
+          "clip_slug",
+          "offset"
+        ],
+        "gotcha": "clips are already edited - run the overlay check",
+        "at": "2026-11-27T06:14:05.628578+00:00",
+        "status": "checked",
+        "count": 0,
+        "detail": "0 clip page(s) from the 24 h category directory; scanned 0",
+        "url": "",
+        "error": ""
+      },
+      {
+        "platform": "youtube",
+        "method": "live",
+        "label": "YouTube live: Live filter, then Recently ended",
+        "must_record": [
+          "video_id",
+          "start_time",
+          "live_flag"
+        ],
+        "gotcha": "live chat overlay must not be in frame",
+        "at": "2026-11-27T06:11:35.818359+00:00",
+        "status": "checked",
+        "count": 92,
+        "detail": "10 live search pages + Live filter pages, live flag confirmed per video; scanned 165",
+        "url": "",
+        "error": ""
+      },
+      {
+        "platform": "youtube",
+        "method": "long_form",
+        "label": "YouTube long-form: search + channel back-catalogue",
+        "must_record": [
+          "video_id",
+          "publish_date",
+          "duration"
+        ],
+        "gotcha": "compilations hide in funny moments titles",
+        "at": "2026-11-28T16:19:03.341995+00:00",
+        "status": "checked",
+        "count": 15,
+        "detail": "6 seeds x2 orders + 25 channel back-catalogues, 12 search pages; scanned 30",
+        "url": "",
+        "error": ""
+      },
+      {
+        "platform": "youtube",
+        "method": "shorts",
+        "label": "YouTube Shorts: channel shorts tab, search",
+        "must_record": [
+          "video_id",
+          "views",
+          "date"
+        ],
+        "gotcha": "most carry captions or logos - reject",
+        "at": "2026-11-27T06:14:03.409205+00:00",
+        "status": "checked",
+        "count": 5,
+        "detail": "6 shorts surfaces + 8 search pages, 14 pages; scanned 225",
+        "url": "",
+        "error": ""
+      },
+      {
+        "platform": "reddit",
+        "method": "post_links",
+        "label": "Reddit: subreddit hot/top, direct post links",
+        "must_record": [
+          "post_id",
+          "author",
+          "timestamp"
+        ],
+        "gotcha": "needs OAuth or an export; 403 without it",
+        "at": "2026-11-27T08:58:35.709675+00:00",
+        "status": "blocked",
+        "count": 0,
+        "detail": "1 subreddit listing(s) attempted",
+        "url": "https://www.reddit.com/r/GTA6/new.json",
+        "error": "r/GTA6: HTTP 403 text/html"
+      },
+      {
+        "platform": "x",
+        "method": "status_links",
+        "label": "X: direct status links, or the public embed timeline per account",
+        "must_record": [
+          "status_id",
+          "author",
+          "timestamp"
+        ],
+        "gotcha": "video often lower bitrate; search needs login",
+        "at": "2026-11-27T08:58:36.409623+00:00",
+        "status": "blocked",
+        "count": 0,
+        "detail": "nothing to enumerate",
+        "url": "https://x.com/search",
+        "error": "X search requires login; no account handle or status link was supplied for the public embed timeline"
+      }
+    ]
+  },
+  "findings": 436,
+  "failures": {
+    "path": "Y:\\GTA6\\data\\failure-log.jsonl",
+    "total": 3,
+    "unique": 3,
+    "recurring": 0,
+    "by_gate": {
+      "standalone": 2,
+      "retry": 1
+    },
+    "last_at": "2026-11-28T09:20:52.389356+00:00"
+  },
+  "recurring_failures": []
+}

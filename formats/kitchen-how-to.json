@@ -1,0 +1,24 @@
+{
+  "id": "kitchen-how-to",
+  "order": 11,
+  "aliases": ["kitchen-how-to"],
+  "category": "kitchen",
+  "label": "One cooking method",
+  "extends": "one-demo",
+  "adapter": "product",
+  "status": "planned",
+  "blocked_reason": "The explainer engine still requires exactly five beats; a three-to-six step how-to needs the beat count to come from the contract before this can run.",
+  "summary": "One cooking method demonstrated start to finish: the ingredients, the steps, the finished dish.",
+  "discovery": {
+    "mode": "evergreen_demonstration",
+    "platforms": ["youtube", "instagram", "tiktok"],
+    "window_hours": [24, 2160],
+    "required_evidence": [
+      "a real publication timestamp",
+      "creator identity",
+      "the start state, each step and the finished dish"
+    ],
+    "reject": ["stitched montages", "recipe slideshows", "silent sources"]
+  },
+  "duration_seconds": [45, 90]
+}

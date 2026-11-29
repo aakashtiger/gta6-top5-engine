@@ -201,12 +201,17 @@ def cold_open_window(moment, seconds=OPENING_SECONDS, minimum=2.0):
     return [round(begin, 3), round(begin + span, 3)]
 
 
-def opening_line(topic):
+def opening_line(topic, game=None, subject=None):
     """Top 5 openings must name the topic inside three seconds, like the brief."""
     topic = ' '.join(str(topic or '').split())
     if not topic:
         raise ValueError('Top 5 opening needs a topic')
-    return f'Top 5 GTA 6 {topic} moments.'
+    name = ' '.join(str(subject or '').split()) or 'GTA 6'
+    if game:
+        import games
+        row = games.get(game)
+        name = row['aliases'][0] if row.get('aliases') else row['id']
+    return f'Top 5 {name} {topic} moments.'
 
 
 def heading_html(prefix, keyword, suffix):
@@ -215,20 +220,42 @@ def heading_html(prefix, keyword, suffix):
             f'{html.escape(suffix)}')
 
 
-def topic_from_title(title):
+def topic_from_title(title, game=None):
     """'GTA 6 CRAZY MOMENTS' -> 'CRAZY MOMENTS' minus the format suffix."""
-    words = str(title or '').replace('GTA 6', ' ', 1).split()
+    text = str(title or '')
+    stripped = False
+    if game:
+        import games
+        for alias in sorted(games.get(game).get('aliases') or [], key=len, reverse=True):
+            pattern = re.compile(r'\b' + re.escape(alias) + r'\b', re.I)
+            if pattern.search(text):
+                text = pattern.sub(' ', text, count=1)
+                stripped = True
+                break
+    if not stripped:
+        text = text.replace('GTA 6', ' ', 1)
+    words = text.split()
     if words and words[-1].upper() in ('MOMENTS', 'MOMENT'):
         words = words[:-1]
     return ' '.join(words) or 'CRAZY'
 
 
-def check_listicle_intro(script):
-    """The third format must keep the reference creator's own opening line."""
-    words = str(script or '').lower()
-    if not words.startswith('in gta 6'):
-        raise ValueError('Listicle opening must start with "In GTA 6"')
-    if 'spoil' not in words or 'five things' not in words:
+def check_listicle_intro(script, subject=None):
+    """The third format must keep the reference creator's own opening line.
+
+    `subject` is the game for a gaming episode, or the category's own label for
+    a kitchen/baby/fitness listicle. Accept any registered alias, but the line
+    must name the subject, promise five things, and not spoil them.
+    """
+    words = ' '.join(str(script or '').split())
+    low = words.lower()
+    subjects = subject if isinstance(subject, (list, tuple, set)) else [subject or 'GTA 6']
+    names = [' '.join(str(name).split()).lower() for name in subjects if str(name).strip()]
+    if not names:
+        names = ['gta 6']
+    if not any(low.startswith('in ' + name) for name in names):
+        raise ValueError(f'Listicle opening must start with "In {names[0].title()}"')
+    if 'spoil' not in low or 'five things' not in low:
         raise ValueError('Listicle opening must promise five things without spoilers')
     return True
 

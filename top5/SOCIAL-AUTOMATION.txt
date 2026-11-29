@@ -56,6 +56,26 @@ IMPLEMENTED (app/social/ + top5.py social)
   not return stays absent; negative/NaN/unknown metrics are refused.
 - social_cli.py: commands below, wired as `top5.py social ...`.
 
+SCHEDULE-ONLY RELEASE QUEUE (current user instruction)
+Nothing publishes directly any more. `settings.json` now carries
+`"schedule_only": true`, and while it is set the CLI refuses a YouTube upload
+without `--publish-at` and refuses a direct `instagram-publish`. The only release
+path is `social schedule`, which queues both platforms of one reviewed video into
+the same two-hour slot.
+- publish_schedule.py owns data/publish-schedule.json. `release_gap_minutes` in
+  settings.json is the cadence (120 = two hours). A slot must be at least ten
+  minutes out, must not fall inside the gap after the previous video, and one
+  video may not be queued twice on the same platform.
+- YouTube uses native `status.publishAt`: the video is uploaded private and the
+  channel flips it public at the slot even if this machine is asleep.
+- Instagram has no native schedule, so the slot stays `queued` in the ledger and
+  `social run-due` publishes it when the time arrives. `publish_worker.py` calls
+  `run-due` every minute, writes data/publish-worker.status.json, appends to
+  data/publish-worker.log and stops on data/publish-worker.stop.
+- A 15-video run therefore spans about 30 hours (two hours per video) and then
+  repeats with fresh research. Videos ahead of the queue stay visible as
+  unfinished work; nothing is backdated or re-dated to fake cadence.
+
 COMMANDS
   .venv\Scripts\python.exe top5.py social youtube-login --client PATH
       One-time consent in the user's browser using the Desktop-app OAuth
@@ -72,8 +92,8 @@ COMMANDS
       (or --batch B --clip C) reports whether the reviewed export may publish.
   .venv\Scripts\python.exe top5.py social youtube-upload --episode ID \
       --publish-at 2026-11-21T13:00:00+05:30 --authorized
-      Uploads the reviewed export; default privacy is private, so a private
-      upload needs --publish-at or an explicit --privacy public/unlisted.
+      Uploads the reviewed export private and schedules it. Under schedule-only
+      mode a call without --publish-at is refused; prefer `social schedule`.
   .venv\Scripts\python.exe top5.py social instagram-login --file PATH
       Reads app_id, app_secret and short_token from a small JSON file you
       create; exchanges the short-lived token for a 60-day token, confirms the
@@ -87,9 +107,16 @@ COMMANDS
       token; run monthly, or when doctor shows the token nearing expiry.
   .venv\Scripts\python.exe top5.py social instagram-publish --episode ID \
       --authorized
-      Uploads the reviewed local export through Meta's resumable upload and
-      publishes the Reel. Pass --video-url https://public-host/export.mp4 only
-      when the exact export is already hosted publicly.
+      Refused in schedule-only mode: Instagram publishes only from the queue.
+      Kept for the internal `run-due` path. It uploads the reviewed local export
+      through Meta's resumable upload and publishes the Reel.
+  .venv\Scripts\python.exe top5.py social schedule --episode ID --authorized
+      The only release path. Queues YouTube (native publishAt) and Instagram
+      (worker-published) together in the next free two-hour slot.
+  .venv\Scripts\python.exe top5.py social schedule-status
+      Shows the next free slot, the queue and the worker heartbeat.
+  .venv\Scripts\python.exe top5.py social run-due
+      Publishes queued Instagram slots whose time has arrived.
   .venv\Scripts\python.exe top5.py social sample --episode ID
       Appends YouTube statistics/analytics and Instagram insights.
   .venv\Scripts\python.exe top5.py social report --episode ID | --all
@@ -111,7 +138,9 @@ keeps a from/to/basis correction record. It refuses to guess when more than one
 video matches.
 
 KNOWN LIMITS (kept visible)
-- Instagram has no native schedule: run the command at the target time.
+- Instagram has no native schedule, so its half of a slot is published by the
+  local worker (`publish_worker.py` -> `social run-due`). If the worker is not
+  running at the slot, Instagram publishes late; YouTube still flips on time.
 - Resumable upload records the exact bytes it sent. For masters that exceed the
   ingest budget that is the derived 720x1280 copy, not the reviewed master; both
   instagram-publish-response.json and the platform entry in
@@ -123,8 +152,9 @@ KNOWN LIMITS (kept visible)
 - The stored Instagram token lasts about 60 days; `instagram-refresh` extends
   it. An expired token needs `instagram-login` again.
 - YouTube Analytics can lag; statistics still record when analytics is denied.
-- There is no background daemon. `sample` and scheduled publishing are run by
-  the agent or the user; nothing pretends to have run on its own.
+- Scheduling is the agent's job; sampling metrics is still run by the agent or
+  the user. The worker publishes Instagram slots and writes a heartbeat, and
+  never fabricates a post.
 - No thumbnails, comments, DMs, inboxes, AI writers or link-in-bio features.
 
 Reuse only the MIT code if a helper is genuinely needed, with attribution in

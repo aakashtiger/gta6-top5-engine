@@ -193,7 +193,7 @@ class InstagramPublish(unittest.TestCase):
                     return {'permalink': 'https://www.instagram.com/reel/media-1/'}
 
             args = SimpleNamespace(authorized=True, video_url=None, wait=60, episode='e',
-                                   batch=None, clip=None)
+                                   batch=None, clip=None, from_queue=True)
             with patch.object(social_cli, 'target', return_value=item), \
                  patch.object(social_cli, 'reviewed', return_value=(export, 'sha')), \
                  patch.object(social_cli, 'metadata', return_value=('title', 'desc', 'caption')), \
@@ -536,6 +536,32 @@ class Reconcile(unittest.TestCase):
             self.assertEqual(receipt['youtube']['corrections'][0]['from'],
                              'https://youtube.com/shorts/gULUw2IVTvI')
             self.assertEqual(receipt['youtube']['evidence'], 'proof.png')
+
+
+class ScheduleOnlyMode(unittest.TestCase):
+    """Nothing in schedule-only mode may publish straight from the CLI."""
+
+    def test_upload_without_a_slot_is_refused(self):
+        args = SimpleNamespace(authorized=True, episode='e', batch=None, clip=None,
+                               publish_at=None, privacy='private', no_notify=False)
+        with patch.object(social_cli, 'settings', return_value={'schedule_only': True}):
+            with self.assertRaisesRegex(ValueError, 'Schedule-only mode'):
+                social_cli.youtube_upload(args)
+
+    def test_instagram_direct_post_is_refused(self):
+        args = SimpleNamespace(authorized=True, episode='e', batch=None, clip=None,
+                               video_url=None, wait=60)
+        with patch.object(social_cli, 'settings', return_value={'schedule_only': True}):
+            with self.assertRaisesRegex(ValueError, 'release queue'):
+                social_cli.instagram_publish(args)
+
+    def test_queue_worker_is_allowed(self):
+        args = SimpleNamespace(authorized=True, episode='e', batch=None, clip=None,
+                               video_url=None, wait=60, from_queue=True)
+        with patch.object(social_cli, 'settings', return_value={'schedule_only': True}), \
+             patch.object(social_cli, 'target', side_effect=RuntimeError('reached the queue path')):
+            with self.assertRaisesRegex(RuntimeError, 'queue path'):
+                social_cli.instagram_publish(args)
 
 
 if __name__ == '__main__':

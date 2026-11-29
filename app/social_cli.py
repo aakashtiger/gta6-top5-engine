@@ -1,4 +1,4 @@
-"""Publish reviewed exports and collect performance with the user's own apps.
+﻿"""Publish reviewed exports and collect performance with the user's own apps.
 
 Deliberately narrow: it uploads an export that already passed review, records a
 receipt only after the platform returns a real id, and appends raw counters.
@@ -8,10 +8,11 @@ import argparse
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 
 import clip_batches
+import publish_schedule
 import top5_engine
 from social import api, credentials, delivery, google_auth, instagram, instagram_auth, perf, youtube
 from top5_engine import ROOT, canonical, digest, folder, now, read, runtime_environment, write
@@ -62,7 +63,7 @@ def reviewed(item, platform):
     long as its own receipt is not already marked published.
     """
     state = read(item['state_path'])
-    if state.get('status') not in ('ready', 'publishing'):
+    if state.get('status') not in ('ready', 'publishing', 'finished'):
         raise ValueError('Only a reviewed export awaiting publication can be published (current status: '
                          + str(state.get('status')) + ')')
     export = item['project'] / 'short.mp4'
@@ -76,8 +77,12 @@ def reviewed(item, platform):
         if report.get('passed') is not True or report.get('export_sha256') != sha:
             raise ValueError(name + ' does not match the current export')
     receipt = read(item['receipt_path']) if item['receipt_path'].exists() else {}
-    if (receipt.get(platform) or {}).get('status') == 'published':
+    entry = receipt.get(platform) or {}
+    if entry.get('status') == 'published':
         raise ValueError('Already published on ' + platform + '; inspect the account, do not duplicate')
+    if entry.get('status') == 'scheduled':
+        raise ValueError('Already scheduled on ' + platform + ' for ' + str(entry.get('scheduled_for'))
+                         + '; cancel that slot instead of uploading twice')
     return export, sha
 
 
@@ -208,12 +213,12 @@ def reconcile(args):
     return proposal
 
 
-def record(item, platform, url, evidence, verification=None, delivery=None):
+def record(item, platform, url, evidence, verification=None, delivery=None, scheduled_for=None):
     if item['kind'] == 'episode':
         return top5_engine.record_publish(item['folder'], platform, url, handle(platform), evidence, True,
-                                          verification, delivery)
+                                          verification, delivery, scheduled_for)
     return clip_batches.record(item['batch_folder'], item['clip_id'], platform, url, handle(platform),
-                               evidence, verification, delivery)
+                               evidence, verification, delivery, scheduled_for)
 
 
 def evidence_file(item, name):
@@ -223,6 +228,10 @@ def evidence_file(item, name):
 def youtube_upload(args):
     if not args.authorized:
         raise ValueError('Pass --authorized only when the current user request approves this upload')
+    if settings().get('schedule_only') and not args.publish_at:
+        raise ValueError('Schedule-only mode: nothing goes live on upload. Use '
+                         '`top5.py social schedule --episode ... --authorized` so the video '
+                         'enters the two-hour release queue')
     item = target(args)
     export, sha = reviewed(item, 'youtube')
     title, description, _ = metadata(item)
@@ -242,7 +251,8 @@ def youtube_upload(args):
                      'authorization': {'requested_by': 'user', 'recorded_at': now()},
                      'recorded_at': now()})
     receipt = record(item, 'youtube', result['url'], str(evidence),
-                     'YouTube Data API videos.insert response; video id returned by the platform')
+                     'YouTube Data API videos.insert response; video id returned by the platform',
+                     scheduled_for=result.get('scheduled_for'))
     return {'platform': 'youtube', 'video_id': result['id'], 'url': result['url'],
             'scheduled_for': result['scheduled_for'], 'receipt': receipt}
 
@@ -274,6 +284,9 @@ def upload_with_retry(client, caption, source, attempts=3):
 def instagram_publish(args):
     if not args.authorized:
         raise ValueError('Pass --authorized only when the current user request approves this post')
+    if settings().get('schedule_only') and not getattr(args, 'from_queue', False):
+        raise ValueError('Schedule-only mode: Instagram posts are published from the release '
+                         'queue. Use `top5.py social schedule --episode ... --authorized`')
     item = target(args)
     export, sha = reviewed(item, 'instagram')
     _, _, caption = metadata(item)
@@ -318,6 +331,124 @@ def instagram_publish(args):
         result['delivery'] = {key: delivery_record[key]
                               for key in ('reason', 'master_sha256', 'variant_sha256')}
     return result
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def local_time(value):
+    return publish_schedule.parse(value).astimezone(IST).isoformat(timespec='minutes')
+
+
+def slug(text):
+    return re.sub(r'[^a-z0-9]+', '-', str(text).lower()).strip('-')[:60]
+
+
+def schedule_post(args):
+    """Put one reviewed video into the next free two-hour release slot.
+
+    YouTube uploads immediately as private with `publishAt`, so the platform
+    makes it public on time even if this machine is asleep. Instagram has no
+    native schedule, so its slot waits in the ledger for `run-due`.
+    """
+    if not args.authorized:
+        raise ValueError('Pass --authorized only when the current user request approves publication')
+    item = target(args)
+    platforms = ('youtube', 'instagram') if args.platform == 'both' else (args.platform,)
+    for platform in platforms:
+        reviewed(item, platform)
+    at = datetime.now(timezone.utc)
+    slot = publish_schedule.parse(args.at) if args.at else publish_schedule.next_slot(at)
+    if slot < at + publish_schedule.MINIMUM_LEAD:
+        raise ValueError('A slot needs to be at least 10 minutes away so YouTube can schedule it; '
+                         'the next free slot is ' + local_time(publish_schedule.next_slot(at)))
+    target_ref = ({'episode': args.episode} if item['kind'] == 'episode'
+                  else {'batch': args.batch, 'clip': args.clip})
+    label = (args.episode if item['kind'] == 'episode'
+             else f'{args.batch}/{args.clip}')
+    stamp = slot.strftime('%Y%m%dT%H%M%SZ')
+    rows = []
+    for platform in platforms:
+        rows.append({'id': f'{stamp}-{platform}-{slug(label)}', 'run_at': publish_schedule.iso(slot),
+                     'platform': platform, 'kind': item['kind'], 'target': target_ref,
+                     'label': label, 'status': 'queued', 'attempts': 0, 'created_at': now()})
+    data = publish_schedule.load()
+    for row in rows:
+        publish_schedule.validate(row, data)
+    uploaded = None
+    for row in rows:
+        if row['platform'] != 'youtube':
+            continue
+        upload = argparse.Namespace(episode=args.episode, batch=args.batch, clip=args.clip,
+                                    publish_at=publish_schedule.iso(slot), privacy='private',
+                                    no_notify=args.no_notify, authorized=True)
+        uploaded = youtube_upload(upload)
+        row.update(status='scheduled', url=uploaded['url'], video_id=uploaded['video_id'],
+                   publish_at=publish_schedule.iso(slot))
+    try:
+        publish_schedule.add_many(rows)
+    except Exception as error:
+        if uploaded:
+            # The platform already holds the video; never lose that fact just
+            # because the ledger write failed.
+            orphan = ROOT / 'data' / 'unrecorded-uploads.json'
+            prior = read(orphan) if orphan.exists() else {'version': 1, 'entries': []}
+            prior.setdefault('entries', []).append({
+                'url': uploaded['url'], 'video_id': uploaded['video_id'], 'label': label,
+                'publish_at': publish_schedule.iso(slot),
+                'error': type(error).__name__ + ': ' + str(error), 'recorded_at': now()})
+            write(orphan, prior)
+            raise ValueError('YouTube accepted ' + uploaded['url'] + ' for '
+                             + publish_schedule.iso(slot) + ' but the release queue rejected the slot ('
+                             + str(error) + '). The upload is already scheduled and was logged in '
+                             + str(orphan) + '; queue it before that time passes.') from error
+        raise
+    for row in rows:
+        print(f'Scheduled {row["platform"]} for {local_time(row["run_at"])} ({row["label"]})',
+              file=sys.stderr, flush=True)
+    return {'slot': publish_schedule.iso(slot), 'slot_local': local_time(slot),
+            'youtube': uploaded, 'entries': rows}
+
+
+def schedule_status(args):
+    view = publish_schedule.describe()
+    view['entries'] = [{**entry, 'run_at_local': local_time(entry['run_at'])}
+                       for entry in publish_schedule.entries()]
+    worker = ROOT / 'data' / 'publish-worker.status.json'
+    if worker.exists():
+        status = read(worker)
+        status['heartbeat_local'] = local_time(status['heartbeat_at'])
+        view['worker'] = status
+    return view
+
+
+def run_due(args):
+    """Publish queued Instagram slots whose time has arrived, one at a time."""
+    at = datetime.now(timezone.utc)
+    with top5_engine.lock('publish'):
+        rows = publish_schedule.due(at)
+        if args.dry_run:
+            return {'at': now(), 'due': rows}
+        results = []
+        for entry in rows:
+            publish_schedule.mark(entry['id'], status='publishing', started_at=now())
+            ref = entry['target']
+            queued = argparse.Namespace(episode=ref.get('episode'), batch=ref.get('batch'),
+                                        clip=ref.get('clip'), video_url=None, wait=900,
+                                        authorized=True, from_queue=True)
+            try:
+                result = instagram_publish(queued)
+            except Exception as error:
+                publish_schedule.mark(entry['id'], status='failed',
+                                      error=type(error).__name__ + ': ' + str(error))
+                results.append({'id': entry['id'], 'status': 'failed', 'error': str(error)})
+                print(f'Instagram slot {entry["id"]} failed: {error}', file=sys.stderr, flush=True)
+                continue
+            publish_schedule.mark(entry['id'], status='published', url=result['url'],
+                                  published_at=now(), error=None)
+            results.append({'id': entry['id'], 'status': 'published', 'url': result['url']})
+            print(f'Instagram slot {entry["id"]} published {result["url"]}', file=sys.stderr, flush=True)
+        return {'at': now(), 'results': results}
 
 
 def sample(args):
@@ -496,6 +627,18 @@ def main():
     i.add_argument('--wait', type=int, default=900)
     i.add_argument('--authorized', action='store_true')
 
+    s = sub.add_parser('schedule', help='Queue one reviewed video into the next two-hour slot')
+    s.add_argument('--episode')
+    s.add_argument('--batch')
+    s.add_argument('--clip')
+    s.add_argument('--at', help='ISO 8601 with offset; default is the next free slot')
+    s.add_argument('--platform', choices=('both', 'youtube', 'instagram'), default='both')
+    s.add_argument('--no-notify', action='store_true')
+    s.add_argument('--authorized', action='store_true')
+    sub.add_parser('schedule-status', help='Show the release queue and the local worker heartbeat')
+    rd = sub.add_parser('run-due', help='Publish Instagram slots whose time has arrived')
+    rd.add_argument('--dry-run', action='store_true')
+
     sub.choices['report'].add_argument('--all', action='store_true')
     sub.choices['sample'].add_argument('--start', help='Analytics start date YYYY-MM-DD')
     sub.choices['sample'].add_argument('--end', help='Analytics end date YYYY-MM-DD')
@@ -514,6 +657,12 @@ def main():
             print(json.dumps(instagram_login(args), ensure_ascii=False, indent=2)); return
         if args.command == 'instagram-refresh':
             print(json.dumps(instagram_refresh(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'schedule':
+            print(json.dumps(schedule_post(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'schedule-status':
+            print(json.dumps(schedule_status(args), ensure_ascii=False, indent=2)); return
+        if args.command == 'run-due':
+            print(json.dumps(run_due(args), ensure_ascii=False, indent=2)); return
         result = (youtube_upload(args) if args.command == 'youtube-upload'
                   else instagram_publish(args) if args.command == 'instagram-publish'
                   else sample(args) if args.command == 'sample' else report(args))
@@ -525,3 +674,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

@@ -1,0 +1,54 @@
+{
+  "id": "fitness-five-things",
+  "order": 40,
+  "aliases": ["fitness-five-things", "fitness"],
+  "category": "fitness",
+  "label": "Five form fixes",
+  "extends": "five-lessons",
+  "adapter": "product",
+  "status": "active",
+  "summary": "Five lifting or training fixes, each shown as a mistake, the correction and the result on the same body.",
+  "discovery": {
+    "mode": "evergreen_demonstration",
+    "platforms": ["youtube", "instagram", "tiktok"],
+    "window_hours": [24, 2160],
+    "rank_by": "lesson_strength_then_measured_reach",
+    "required_evidence": [
+      "a real publication timestamp",
+      "creator identity",
+      "the setup, the rep and the correction inside one cut",
+      "the result on the same body, not a second person"
+    ],
+    "reject": [
+      "physique shots with no demonstration",
+      "supplement claims the clip cannot show",
+      "stock footage",
+      "silent sources"
+    ]
+  },
+  "script": {
+    "narration": true,
+    "kind": "continuous_listicle",
+    "words_per_second": 3.6,
+    "hook_max_seconds": 3.0,
+    "structure": [
+      "spoken promise over the first rep",
+      "the mistake the viewer makes",
+      "the correction, shown",
+      "the rep that proves it"
+    ],
+    "story_gate": "claim_proof_result",
+    "lesson_gate": "lesson",
+    "sync_gate": "narration_action_sync",
+    "hook_lint": false,
+    "pacing_enforce": false
+  },
+  "duration_seconds": [55, 75],
+  "packaging": {
+    "caption_preview_chars": 125,
+    "hashtags": 3,
+    "title_max_chars": 60,
+    "disclosure": "Synthetic narration; fan edit. Not medical advice.",
+    "notes": "Never promise a body change the clip does not show."
+  }
+}

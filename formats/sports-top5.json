@@ -1,0 +1,47 @@
+{
+  "id": "sports-top5",
+  "order": 30,
+  "aliases": ["sports-top5", "sports"],
+  "category": "sports",
+  "label": "Top 5 match moments",
+  "extends": "ranked-five",
+  "adapter": "sports",
+  "status": "active",
+  "summary": "Five different dated match moments ranked 5 to 1, each in one continuous native-audio cut with the score or context visible.",
+  "discovery": {
+    "mode": "fresh_reported_event",
+    "platforms": ["youtube", "x", "reddit"],
+    "window_hours": [1, 72],
+    "rank_by": "event_strength_then_measured_reach",
+    "required_evidence": [
+      "a real publication timestamp inside the window",
+      "the match, the teams and the score or situation",
+      "the broadcast or an original capture, not a highlight montage",
+      "the moment and its consequence in one continuous cut"
+    ],
+    "reject": [
+      "highlight montages and compilations",
+      "clips with the score cropped out when the score is the context",
+      "undated results",
+      "silent sources"
+    ]
+  },
+  "selection": {
+    "count": 5,
+    "cut": {"single": true, "min_seconds": 5.0, "max_seconds": 20.0,
+            "min_lead_seconds": 1.0, "min_tail_seconds": 1.5}
+  },
+  "framing": {
+    "policy": "cover",
+    "subject": "the ball and the players in the play",
+    "notes": "Keep the scoreboard in frame when the line refers to it."
+  },
+  "duration_seconds": [40, 90],
+  "packaging": {
+    "caption_preview_chars": 125,
+    "hashtags": 3,
+    "title_max_chars": 60,
+    "disclosure": "Synthetic narration; fan edit; match footage credited in the caption.",
+    "notes": "Never claim a result the scoreboard does not show."
+  }
+}

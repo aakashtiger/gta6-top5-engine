@@ -30,7 +30,7 @@ class Studio(tk.Tk):
         for key,text,width in [('theme','EPISODE / THEME',300),('status','STATE',150),('detail','NEXT STEP',570)]:self.jobs.heading(key,text=text);self.jobs.column(key,width=width)
         self.jobs.pack(fill='x',padx=22);self.jobs.bind('<<TreeviewSelect>>',lambda e:self.show())
         row=ttk.Frame(self);row.pack(fill='x',padx=22,pady=12)
-        for label,callback in [('Research sources',self.research),('Build selected',self.build),('Hyperframes',self.preview),('Video',self.video),('Episode folder',self.open_folder),('Instructions',lambda:os.startfile(ROOT/'top5'/'README.txt'))]:ttk.Button(row,text=label,command=callback).pack(side='left',padx=(0,7))
+        for label,callback in [('Research sources',self.research),('Build selected',self.build),('Hyperframes',self.preview),('Video',self.video),('Pool status',self.pool_status),('Dashboard',self.dashboard),('Episode folder',self.open_folder),('Instructions',lambda:os.startfile(ROOT/'top5'/'README.txt'))]:ttk.Button(row,text=label,command=callback).pack(side='left',padx=(0,7))
         self.status=ttk.Label(self,text='Prepare an episode, then copy its self-contained handoff into your AI agent.');self.status.pack(anchor='w',padx=22)
         self.console=tk.Text(self,font=('Consolas',10),wrap='word',height=20);self.console.pack(fill='both',expand=True,padx=22,pady=(10,20))
         self.refresh();self.show();self.after(200,self.poll)
@@ -102,6 +102,17 @@ class Studio(tk.Tk):
     def video(self):
         p=self.selected()
         if p and (p/'project/short.mp4').exists():os.startfile(p/'project/short.mp4')
+    def pool_status(self):
+        pools=[p for p in (ROOT/'outputs'/'pool').glob('*/pool.json') if p.is_file()]
+        if not pools:self.status.configure(text='No shared candidate pool exists yet; create one with top5.py pool new.')
+        else:self.run(['pool','status',max(pools,key=lambda p:p.stat().st_mtime).parent.name])
+    def dashboard(self):
+        import dashboard
+        try:
+            result=dashboard.write()
+            self.status.configure(text=f"Dashboard refreshed: {result['episodes']} episodes, {result['pools']} pools, {result['failures']} logged failures.")
+            webbrowser.open(Path(result['html']).resolve().as_uri())
+        except Exception as exc:self.status.configure(text=str(exc))
     def open_folder(self):
         p=self.selected()
         if p:os.startfile(p)
