@@ -48,7 +48,7 @@ main{padding:24px 28px 120px;max-width:1440px;margin:0 auto}
 
 .field{display:grid;gap:6px;margin:14px 0}
 .field label{font-weight:500}
-input[type=text],input[type=number],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input[type=text],input[type=number],input[type=password],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
 textarea{min-height:90px;resize:vertical}
 
 /* ---- new project */
@@ -112,6 +112,21 @@ textarea{min-height:90px;resize:vertical}
   background:var(--paper);cursor:pointer;text-align:left}
 .alt img{width:96px;height:54px;object-fit:cover;background:#000}
 
+.conn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-top:12px;max-width:900px}
+.conn summary{cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:baseline;list-style:none}
+.conn summary::-webkit-details-marker{display:none}
+.jobs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:700px){.jobs3{grid-template-columns:1fr}}
+.jobs3 div{border-left:3px solid var(--line);padding-left:10px;font-size:14px}
+.jobs3 div.ready{border-color:var(--strong)} .jobs3 div.todo{border-color:var(--weak)}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pill.ok{border-color:var(--strong);color:var(--strong)} .pill.todo{border-color:var(--weak)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.leads{display:grid;gap:6px;max-height:300px;overflow:auto;margin-top:8px}
+.leads label{display:grid;grid-template-columns:auto 1fr auto;gap:8px;font-size:14px;align-items:start}
+.cov{font-size:13px;color:var(--muted);margin:6px 0 0;padding-left:18px}
+.progress{height:4px;background:var(--track);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
 .gates{list-style:none;padding:0;margin:10px 0 0;font-size:13px;display:grid;gap:4px}
 .gates li{padding-left:14px;position:relative}
 .gates li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%}
@@ -134,6 +149,7 @@ td.num,th.num{text-align:right}
     <a href="#projects" data-nav="projects">Projects</a>
     <a href="#new" data-nav="new">New video</a>
     <a href="#performance" data-nav="performance">Performance</a>
+    <a href="#connections" data-nav="connections">Connections</a>
   </nav>
 </header>
 <main id="app" tabindex="-1"></main>
@@ -170,6 +186,7 @@ async function route(){
   if (h.startsWith("p-")) { state.pid = h.slice(2); state.video = 0; state.selected = null; return viewProject(); }
   if (h === "new") return viewNew();
   if (h === "performance") return viewPerformance();
+  if (h === "connections") return viewConnections();
   return viewProjects();
 }
 window.addEventListener("hashchange", route);
@@ -273,6 +290,10 @@ async function viewProject(){
           <button class="btn" data-step="render" ${s.built?"":"disabled"}>Render</button>
           <button class="btn quiet" id="pub" ${s.renders.length?"":"disabled"}>Publish…</button>
         </div>
+        <div class="actions"><button class="btn quiet" id="find">Find sources for me</button>
+          <button class="btn quiet" id="narrbtn">Narration and voice…</button></div>
+        <div class="progress" id="prog" hidden><i></i></div><p class="muted" id="progmsg" style="margin:4px 0 0;font-size:13px"></p>
+        <div id="researchbox"></div>
         <div class="field"><label for="more">Add more links</label>
           <textarea id="more" placeholder="One link per line"></textarea>
           <div><button class="btn quiet" id="addmore">Add links</button></div></div>
@@ -282,18 +303,95 @@ async function viewProject(){
     </div>
     <section class="trackwrap" id="trackwrap"></section>`;
   app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => busy(b, async () => {
-    const r = await api(`/api/projects/${state.pid}/${b.dataset.step}`, {});
-    if (r.warning) toast(r.warning, true); else toast({analyse:"Moments found", build:"Timeline built", render:"Rendered"}[b.dataset.step]);
+    const r = await runJob(b.dataset.step, {});
+    const warn = r.warning || (r.renders || []).flatMap(x => x.warnings || [])[0];
+    if (warn) toast(warn, true); else toast({analyse:"Moments found", build:"Timeline built", render:"Rendered"}[b.dataset.step]);
     viewProject();
   }));
+  $("#find").onclick = e => busy(e.target, drawResearch);
+  $("#narrbtn").onclick = () => drawNarration();
   $("#addmore").onclick = e => busy(e.target, async () => {
     const urls = $("#more").value.split(/\n+/).map(x => x.trim()).filter(Boolean);
-    const r = await api(`/api/projects/${state.pid}/sources`, {urls, rights: s.sources[0]?.rights || "unknown"});
+    const r = await runJob("sources", {urls, rights: s.sources[0]?.rights || "unknown"});
     toast(`${r.added.length} added${r.failed.length ? `, ${r.failed.length} failed: ${r.failed[0].error}` : ""}`, !!r.failed.length);
     viewProject();
   });
   $("#pub").onclick = () => drawPublish();
   if (s.built) await drawTimeline(); else drawInspectorEmpty();
+}
+
+async function runJob(kind, body){
+  const {job_id} = await api(`/api/projects/${state.pid}/jobs/${kind}`, body || {});
+  const bar = $("#prog"), msg = $("#progmsg");
+  if (bar) bar.hidden = false;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 700));
+    const j = await api(`/api/jobs/${job_id}`);
+    if (bar) bar.firstElementChild.style.width = Math.round(j.progress * 100) + "%";
+    if (msg) msg.textContent = j.state === "running" ? j.message : "";
+    if (j.state === "done") { if (bar) bar.hidden = true; return j.result || {}; }
+    if (j.state === "failed") { if (bar) bar.hidden = true; throw new Error(j.error || "That step failed"); }
+  }
+}
+
+async function drawResearch(){
+  const r = await api(`/api/projects/${state.pid}/research`, {max_leads: 15});
+  const label = c => ({checked: `looked at ${c.looked_at?.length || 0} searches, found ${c.found}`, blocked: `could not run: ${c.error}`,
+    needs_setup: "needs an account", links_only: "no search exists; paste links", no_matching_kind: "not used for this format"}[c.status] || c.status);
+  $("#researchbox").innerHTML = `<h3 style="margin-top:14px">Sources found</h3>
+    <ul class="cov">${r.coverage.map(c => `<li><b>${esc(c.platform)}</b>${c.method ? " " + esc(c.method.replace("_"," ")) : ""}: ${esc(label(c))}${c.status==="needs_setup" ? ` <a href="#connections">Set up</a>` : ""}</li>`).join("")}</ul>
+    ${r.leads.length ? `<div class="leads">${r.leads.map((l,i) => `<label><input type="checkbox" value="${esc(l.url)}" ${i<5?"checked":""}>
+        <span>${esc(l.title)}<br><span class="muted">${esc(l.creator)} on ${esc(l.platform)}${l.age_hours!=null ? `, ${Math.round(l.age_hours)} h old` : ""}</span></span>
+        <span class="num muted">${(+l.views).toLocaleString()}</span></label>`).join("")}</div>
+      <div class="field"><label for="rrights">These are other people's videos. How will you use them?</label>
+        <select id="rrights"><option value="transformative">With my narration and commentary</option><option value="licensed">I have permission</option><option value="unknown">Not sure yet</option></select></div>
+      <button class="btn" id="addleads">Add selected</button>`
+      : `<p class="muted">Nothing usable found. ${r.screened_out.length ? `${r.screened_out.length} results were screened out (${esc(r.screened_out[0].why)}).` : "Paste links, or add a topic when creating the project."}</p>`}`;
+  const btn = $("#addleads");
+  if (btn) btn.onclick = e => busy(e.target, async () => {
+    const urls = [...$("#researchbox").querySelectorAll("input:checked")].map(x => x.value);
+    if (!urls.length) throw new Error("Select at least one video");
+    const res = await runJob("sources", {urls, rights: $("#rrights").value});
+    toast(`${res.added.length} added${res.failed.length ? `, ${res.failed.length} failed` : ""}`, !!res.failed.length);
+    viewProject();
+  });
+}
+
+async function drawNarration(){
+  const [n, voices] = await Promise.all([api(`/api/projects/${state.pid}/narration`), api("/api/voices")]);
+  const st = n.settings;
+  const opt = (v, sel) => `<option value="${esc(v.id)}" ${v.id===sel?"selected":""} ${v.ready?"":"disabled"}>${esc(v.name)} (${esc(v.gender)}, ${esc(v.style)})${v.ready?"":" · needs setup"}</option>`;
+  const names = {none:"No narration", hook:"One opening line", light:"A short line before each clip", full:"Narration throughout"};
+  $("#inspector").innerHTML = `<h3>Narration and voice</h3>
+    <p class="muted" style="margin:4px 0 0">This format normally uses: ${esc(names[n.format_default].toLowerCase())}. Script style: ${esc(n.script_style.replace("_"," "))}.</p>
+    <div class="field"><label for="amt">How much narration</label>
+      <select id="amt"><option value="auto" ${st.amount==="auto"?"selected":""}>Let the format decide</option>
+      ${Object.entries(names).map(([k,v]) => `<option value="${k}" ${st.amount===k?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div class="field"><label for="spd">Speaking speed <span class="muted num" id="spdv">${(+st.speed).toFixed(2)}x</span></label>
+      <input id="spd" type="range" min="0.7" max="1.5" step="0.05" value="${st.speed}"></div>
+    <div class="field"><label for="tone">Tone <span class="muted">(optional)</span></label>
+      <input id="tone" type="text" value="${esc(st.tone)}" placeholder="e.g. calm, hype, dry humour"></div>
+    <div class="row2">
+      <div class="field"><label for="v1">Voice</label><select id="v1"><option value="">Format default</option>${voices.map(v => opt(v, st.voices[0] || st.voice)).join("")}</select></div>
+      <div class="field"><label for="v2">Second voice <span class="muted">(alternates)</span></label><select id="v2"><option value="">None</option>${voices.map(v => opt(v, st.voices[1])).join("")}</select></div>
+    </div>
+    <div class="field"><label for="co">Open on the strongest 2 to 3 seconds</label>
+      <select id="co"><option value="auto" ${st.cold_open==="auto"?"selected":""}>Let the format decide</option><option value="on" ${st.cold_open==="on"?"selected":""}>Always</option><option value="off" ${st.cold_open==="off"?"selected":""}>Never</option></select></div>
+    <div class="actions"><button class="btn" id="savenarrset">Save</button><button class="btn quiet" id="rewrite">Rewrite scripts</button><button class="btn quiet" id="closenarr">Close</button></div>
+    <p id="narrwarn" style="color:var(--danger)">${esc(n.warning || "")}</p>`;
+  $("#spd").oninput = e => $("#spdv").textContent = (+e.target.value).toFixed(2) + "x";
+  $("#closenarr").onclick = () => drawInspectorEmpty();
+  $("#savenarrset").onclick = e => busy(e.target, async () => {
+    const v1 = $("#v1").value, v2 = $("#v2").value;
+    const r = await api(`/api/projects/${state.pid}/narration`, {amount: $("#amt").value, speed: +$("#spd").value, tone: $("#tone").value,
+      voice: v2 ? "" : v1, voices: v2 ? [v1 || voices.find(v => v.ready)?.id, v2].filter(Boolean) : [], cold_open: $("#co").value});
+    toast(r.warning || "Narration saved. Render again to hear it.", !!r.warning);
+    await viewProject(); drawNarration();
+  });
+  $("#rewrite").onclick = e => busy(e.target, async () => {
+    await api(`/api/projects/${state.pid}/script`, {regenerate: true});
+    toast("Scripts rewritten. Lines you wrote yourself were kept."); await viewProject();
+  });
 }
 
 function drawInspectorEmpty(){
@@ -309,7 +407,13 @@ async function drawTimeline(){
     `<button class="btn ${i===state.video?"":"quiet"}" data-video="${i}">Video ${i+1}</button>`).join(" ")}</span>` : "";
   $("#trackwrap").innerHTML = `
     <div class="trackhead"><h3>Timeline <span class="tc">${tc(total)}, version ${t.version}</span></h3>${tabs}</div>
-    <div class="field" style="margin-top:0"><label for="hook">Opening line</label>
+    <div class="row2">
+      <div class="field" style="margin-top:0"><label for="ttl">Title</label><input id="ttl" type="text" maxlength="100" value="${esc(t.title)}" placeholder="Written when you render"></div>
+      <div class="field" style="margin-top:0"><label for="tags">Hashtags</label><input id="tags" type="text" value="${esc((t.hashtags||[]).join(" "))}"></div>
+    </div>
+    <div class="field" style="margin-top:0"><label for="dsc">Description</label><textarea id="dsc" style="min-height:56px">${esc(t.description)}</textarea>
+      <div><button class="btn quiet" id="savemeta">Save title and description</button></div></div>
+    <div class="field" style="margin-top:0"><label for="hook">Opening line${t.cold_open ? ` <span class="muted">(spoken over a ${(t.cold_open.end - t.cold_open.start).toFixed(1)}s cold open)</span>` : ""}</label>
       <div style="display:flex;gap:8px"><input id="hook" type="text" value="${esc(t.hook)}"><button class="btn quiet" id="savehook">Save</button></div></div>
     <div class="track" role="listbox" aria-label="Clips in order">${t.items.map(it => {
       return `<button class="block" role="option" data-item="${esc(it.item_id)}" aria-selected="${state.selected===it.item_id}"
@@ -319,6 +423,11 @@ async function drawTimeline(){
         <span class="meta"><b>${esc(it.label || "Clip")}</b><br><span class="num muted">${it.seconds}s</span></span></button>`;}).join("")}</div>
     <div class="ruler num"><span>0:00.0</span><span>${tc(total/2)}</span><span>${tc(total)}</span></div>`;
   $("#savehook").onclick = e => busy(e.target, () => edit("hook", {text: $("#hook").value}, "Opening line saved"));
+  $("#savemeta").onclick = e => busy(e.target, async () => {
+    const r = await api(`/api/projects/${state.pid}/timeline/${state.video}/metadata`, {title: $("#ttl").value, description: $("#dsc").value,
+      hashtags: $("#tags").value.split(/[\s,]+/).filter(Boolean)});
+    toast(r.problems.length ? "Saved, but: " + r.problems[0] : "Title and description saved", !!r.problems.length);
+  });
   $("#trackwrap").querySelectorAll("[data-video]").forEach(b => b.onclick = () => { state.video = +b.dataset.video; state.selected = null; viewProject(); });
   $("#trackwrap").querySelectorAll(".block").forEach(b => b.onclick = () => { state.selected = b.dataset.item; drawTimelineSelection(); drawInspector(); });
   if (state.selected) drawInspector(); else drawInspectorEmpty();
@@ -349,7 +458,9 @@ function drawInspector(){
     ${it.transcript ? `<p class="muted" style="font-size:13px">“${esc(it.transcript)}”</p>` : ""}
     <div class="field"><label for="narr">Narration over this clip</label>
       <textarea id="narr" placeholder="Leave empty to keep only the original audio">${esc(it.narration)}</textarea>
-      <div><button class="btn quiet" id="savenarr">Save narration</button></div></div>
+      <div><button class="btn quiet" id="savenarr">Save narration</button>
+        <span class="muted" style="font-size:13px;margin-left:8px">${it.written_by === "user" ? "Your line: never rewritten" : it.narration ? "Written automatically" : ""}</span></div>
+      ${(it.flags||[]).length ? `<p class="muted" style="font-size:13px;margin:0">${it.flags.map(f => esc(({narration_trimmed:"Shortened to fit before the action", claim_removed:"A number the clip never shows was removed", needs_script:"Needs a script: connect a model or write the line", voice_failed:"The voice could not be generated", narration_sped_up:"Spoken slightly faster to fit", narration_overruns:"Runs longer than its slot", narration_lint:"Wording breaks a house rule"})[f] || f)).join(". ")}.</p>` : ""}</div>
     <div class="field"><label>Trim</label>
       <div class="actions" style="margin:0">
         <button class="btn quiet" data-trim="-1,0">Start 1s earlier</button>
@@ -400,11 +511,14 @@ function drawInspector(){
   });
 }
 
-function drawPublish(){
+async function drawPublish(){
+  const cs = await api("/api/connections");
+  const route = Object.fromEntries(cs.platforms.map(p => [p.name, p.publish]));
+  const tag = p => route[p].mode === "unsupported" ? "" : route[p].mode === "manual" ? `<span class="pill">upload kit</span>` : route[p].ready ? `<span class="pill ok">connected</span>` : `<span class="pill todo"><a href="#connections">set up</a></span>`;
   $("#inspector").innerHTML = `<h3>Publish</h3>
     <p class="muted">Videos are spaced across the next days at good posting times. Footage with unclear rights is held back, with the reason shown.</p>
     <fieldset class="field" style="border:0;padding:0"><legend style="font-weight:500;margin-bottom:6px">Platforms</legend>
-      ${["youtube","instagram","facebook","x","reddit","tiktok"].map(p => `<label><input type="checkbox" value="${p}" ${p==="youtube"?"checked":""}> ${{youtube:"YouTube",instagram:"Instagram",facebook:"Facebook",x:"X",reddit:"Reddit",tiktok:"TikTok"}[p]}</label>`).join("<br>")}
+      ${["youtube","instagram","facebook","x","reddit","tiktok"].map(p => `<label><input type="checkbox" value="${p}" ${route[p].ready?"checked":""} ${route[p].mode==="key" && !route[p].ready ? "disabled" : ""}> ${{youtube:"YouTube",instagram:"Instagram",facebook:"Facebook",x:"X",reddit:"Reddit",tiktok:"TikTok"}[p]} ${tag(p)}</label>`).join("<br>")}
     </fieldset>
     <label><input type="checkbox" id="sched" checked> Schedule instead of posting now</label>
     <div class="actions"><button class="btn" id="go">Publish</button><button class="btn quiet" id="cancel">Cancel</button></div>
@@ -416,7 +530,7 @@ function drawPublish(){
     const r = await api(`/api/projects/${state.pid}/publish`, {platforms, schedule: $("#sched").checked});
     const blocked = Object.entries(r.blocked);
     $("#pubres").innerHTML = `${blocked.map(([i,p]) => `<p style="color:var(--danger)">Video ${+i+1} held back: ${esc(p.join("; "))}</p>`).join("")}
-      <ul style="padding-left:18px">${r.results.filter(x => !x.blocked).map(x => `<li>Video ${x.video+1} on ${esc(x.platform)}: ${x.error ? esc(x.error) : x.scheduled ? "scheduled " + esc(new Date(x.scheduled).toLocaleString()) : "published"}</li>`).join("")}</ul>`;
+      <ul style="padding-left:18px">${r.results.filter(x => !x.blocked).map(x => `<li>Video ${x.video+1} on ${esc(x.platform)}: ${x.error ? esc(x.error) : x.skipped ? esc(x.skipped) : x.manual ? "upload kit ready in " + esc(x.kit) : x.queued ? "queued for " + esc(new Date(x.scheduled).toLocaleString()) + " (keep the app running)" : x.scheduled ? "scheduled " + esc(new Date(x.scheduled).toLocaleString()) : "published"}${x.warning ? `<br><span style="color:var(--danger)">${esc(x.warning)}</span>` : ""}</li>`).join("")}</ul>`;
     toast(blocked.length ? "Published, some videos held back" : "Published");
   });
 }
@@ -437,6 +551,56 @@ async function viewPerformance(){
   app.querySelectorAll("[data-learn]").forEach(b => b.onclick = () => busy(b, async () => {
     const r = await api(`/api/learn/${b.dataset.learn}`, {});
     toast(typeof r.changes === "string" ? `Not enough data yet (${r.videos} videos)` : "Format updated from your results");
+  }));
+}
+
+/* ------------------------------------------------ connections */
+async function viewConnections(){
+  const [cs, doc] = await Promise.all([api("/api/connections"), api("/api/doctor")]);
+  const jobName = {research: "Finding videos", publish: "Uploading", analytics: "Reading results"};
+  const needsKey = p => ["research","publish","analytics"].some(j => p[j].mode === "key");
+  const pill = p => p.connected ? ["ok", "connected"] : !needsKey(p) ? ["", p.publish.mode === "manual" ? "no setup: you post from an upload kit" : "no setup needed"]
+    : p.publish.mode === "key" ? ["todo", "set up to upload"] : ["", "optional"];
+  const order = ["client_id", "client_secret", "access_token", "ig_user_id", "page_id", "page_access_token", "username", "password", "refresh_token"];
+  const fieldsOf = p => [...new Set([...p.missing, ...p.saved_fields])].filter(f => !(p.name === "youtube" && f === "refresh_token") && f !== "channel_id")
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const card = p => `<details class="conn">
+      <summary><h3>${esc(p.label)}</h3><span class="pill ${pill(p)[0]}">${pill(p)[1]}</span></summary>
+      <div class="jobs3">${["research","publish","analytics"].map(j => `<div class="${p[j].ready ? "ready" : p[j].mode==="key" ? "todo" : ""}"><b>${jobName[j]}</b><br>${esc(p[j].state)}${p[j].cost ? `<br><span class="muted">${esc(p[j].cost)}</span>` : ""}${p[j].note ? `<br><span class="muted">${esc(p[j].note)}</span>` : ""}</div>`).join("")}</div>
+      ${["research","publish"].map(j => p[j].steps ? `<h3 style="font-size:14px;margin-top:10px">To set up ${jobName[j].toLowerCase()}</h3><ol style="margin:6px 0;padding-left:20px">${p[j].steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+        ${(p[j].warnings||[]).map(w => `<p style="font-size:14px;margin:6px 0"><b>Know this first:</b> ${esc(w)}</p>`).join("")}
+        ${p[j].docs ? `<p style="font-size:13px;margin:4px 0"><a href="${esc(p[j].docs)}" target="_blank" rel="noopener">${esc(p.label)}'s own guide</a></p>` : ""}` : "").join("")}
+      ${needsKey(p) && fieldsOf(p).length ? `<div class="row2" style="margin-top:10px">${fieldsOf(p).map(f => `<div class="field" style="margin:0"><label for="f_${p.name}_${f}">${esc(f.replaceAll("_"," ").replace(/^./, c => c.toUpperCase()).replace(/\bid\b/i, "ID").replace("Ig ", "Instagram "))}</label><input id="f_${p.name}_${f}" data-conn="${p.name}" data-field="${f}" type="password" autocomplete="off" placeholder="${p.saved_fields.includes(f) ? "Saved (hidden)" : ""}"></div>`).join("")}</div>
+        <div class="actions"><button class="btn quiet" data-save="${p.name}">Save</button>
+          ${p.name === "youtube" ? `<button class="btn" id="ytsignin" ${p.saved_fields.includes("client_id") && p.saved_fields.includes("client_secret") ? "" : "disabled"}>${p.connected ? "Reconnect YouTube" : "Connect YouTube"}</button>` : ""}
+          <button class="btn quiet" data-test="${p.name}" ${p.connected ? "" : "disabled"}>Test connection</button></div>
+        ${p.name === "youtube" && !p.saved_fields.includes("client_id") ? `<p class="muted" style="font-size:13px;margin:6px 0 0">Save the client ID and secret first, then connect.</p>` : ""}` : ""}
+    </details>`;
+  app.innerHTML = `<h2>Connections</h2>
+    <p class="muted" style="max-width:72ch">Each platform needs different access for finding videos, uploading, and reading results. Keys are stored only on this computer and are never shown again after saving.${cs.stale ? " These guides are more than 90 days old; check each platform's own page for changes." : ""}</p>
+    ${cs.platforms.map(card).join("")}
+    <h2 style="margin-top:32px">AI and voices</h2>
+    ${cs.ai.map(a => `<details class="conn"><summary><h3>${esc(a.label)}</h3><span class="pill ${a.connected ? "ok" : ""}">${a.connected ? "connected" : a.missing.length ? "optional" : "ready"}</span></summary>
+      <p class="muted" style="margin:8px 0">${esc(a.note)}</p>
+      ${a.missing.length || a.saved_fields.length ? `<div class="field"><label for="f_${a.name}_api_key">API key</label><input id="f_${a.name}_api_key" data-conn="${a.name}" data-field="api_key" type="password" autocomplete="off" placeholder="${a.saved_fields.length ? "saved (hidden)" : ""}"></div><button class="btn" data-save="${a.name}">Save</button>` : ""}</details>`).join("")}
+    <h2 style="margin-top:32px">This computer</h2>
+    <ul class="gates" style="font-size:15px;max-width:900px">${doc.checks.map(c => `<li class="${c.ok ? "ok" : "bad"}"><b>${esc(c.name)}</b>: ${c.ok ? "working" : "not available"}${c.fix ? `. To fix: <code>${esc(c.fix)}</code>` : ""}${c.note ? `. ${esc(c.note)}` : ""}${!c.ok && c.needed !== "required" ? ` <span class="muted">(${esc(c.needed)})</span>` : ""}</li>`).join("")}</ul>`;
+  app.querySelectorAll("[data-save]").forEach(b => b.onclick = () => busy(b, async () => {
+    const fields = {};
+    app.querySelectorAll(`[data-conn="${b.dataset.save}"]`).forEach(i => { if (i.value) fields[i.dataset.field] = i.value; });
+    if (!Object.keys(fields).length) throw new Error("Enter at least one value");
+    await api(`/api/connections/${b.dataset.save}`, fields);
+    toast("Saved"); viewConnections();
+  }));
+  const yt = $("#ytsignin");
+  if (yt) yt.onclick = e => busy(e.target, async () => {
+    toast("A browser window is opening. Sign in with the channel's Google account.");
+    const r = await api("/api/connections/youtube/signin", {});
+    toast(`Connected to ${r.channel}`); viewConnections();
+  });
+  app.querySelectorAll("[data-test]").forEach(b => b.onclick = () => busy(b, async () => {
+    const r = await api(`/api/connections/${b.dataset.test}/test`, {});
+    toast(r.ok ? `Working: ${r.account}` : r.ok === false ? `Not working: ${r.error}` : r.note, r.ok === false);
   }));
 }
 

@@ -63,7 +63,28 @@
         ],
         "shape": "hook_early"
       }
-    ]
+    ],
+    "sources": {
+      "platforms": [
+        "youtube",
+        "instagram",
+        "tiktok",
+        "reddit",
+        "facebook"
+      ],
+      "subreddits": [
+        "BuyItForLife",
+        "Cooking",
+        "HomeImprovement"
+      ]
+    },
+    "research": {
+      "queries": [
+        "{topic} gadget tested",
+        "{topic} worth buying review"
+      ],
+      "needs_topic": true
+    }
   },
   "recipes": [
     {

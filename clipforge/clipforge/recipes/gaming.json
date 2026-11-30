@@ -10,12 +10,16 @@
     },
     "sources": {
       "platforms": [
-        "twitch",
         "youtube",
+        "twitch",
         "kick",
         "reddit",
-        "x",
-        "instagram"
+        "x"
+      ],
+      "subreddits": [
+        "GTA6",
+        "gaming",
+        "LivestreamFail"
       ]
     },
     "params": {
@@ -66,7 +70,15 @@
         ],
         "shape": "payoff_late"
       }
-    ]
+    ],
+    "research": {
+      "queries": [
+        "{game} insane moment",
+        "{game} funny moment",
+        "{game} {topic} clip"
+      ],
+      "needs_topic": false
+    }
   },
   "recipes": [
     {
@@ -80,7 +92,7 @@
         "max_per_creator": 2
       },
       "script": {
-        "hook_template": "Top 5 {game} {topic} moments."
+        "hook_template": "Top {n} {game} {topic} moments."
       },
       "judge": {
         "rubric": "A stranger with sound off must see the setup, the turn and the consequence inside the cut. Reject menus, loading screens, idle driving, and anything needing prior context."
@@ -160,7 +172,13 @@
       "label": "Stream highlights (long-form)",
       "archetype": "highlight_reel",
       "summary": "Long-form highlight cut of streams or plain gameplay uploads, chronological, 16:9.",
-      "framing": "fit"
+      "framing": "fit",
+      "sources": {
+        "kinds": [
+          "vod",
+          "live"
+        ]
+      }
     },
     {
       "id": "system-explainer",
@@ -187,7 +205,13 @@
           },
           "shape": "any"
         }
-      ]
+      ],
+      "sources": {
+        "kinds": [
+          "vod",
+          "live"
+        ]
+      }
     },
     {
       "id": "gameplay-moments",

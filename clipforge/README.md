@@ -7,8 +7,8 @@ Finds the best moments in videos and live streams from YouTube, Twitch, Kick, In
 You need Python 3.11+ and ffmpeg on your PATH.
 
 ```
-pip install -e ".[dev,voice]"
-python -m pytest -q                         # 146 tests, about a minute and a half
+pip install -e ".[dev,voice,ocr]"
+python -m pytest -q                         # 209 tests, about five minutes
 python -m clipforge.web --port 8080         # review studio at http://127.0.0.1:8080
 python -m clipforge.mcp_server --http       # MCP server for Claude / ChatGPT connectors
 ```
@@ -22,6 +22,7 @@ Every source is watched end to end by a vision model reading timestamped contact
 ## Docs
 
 - [docs/DESIGN.md](docs/DESIGN.md): requirements, decisions, architecture, model routing, roadmap
+- [docs/AUDIT.md](docs/AUDIT.md): the end-to-end audit, what was fixed and what is still open
 - [docs/EDGE_CASES.md](docs/EDGE_CASES.md): every known edge case, where it is handled and tested
 - [docs/craft/](docs/craft/README.md): the measured editorial standard from gta6-top5-engine
 - [CLAUDE.md](CLAUDE.md) and `.claude/agents/`: the Claude Code build team

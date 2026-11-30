@@ -52,3 +52,31 @@ def test_media_route_blocks_traversal_EC_UI_01(client):
     assert client.get(f"/media/{pid}/project.json").status_code == 200
     assert client.get(f"/media/{pid}/../../../etc/passwd").status_code == 404
     assert client.get(f"/media/{pid}/%2e%2e/%2e%2e/etc/passwd").status_code == 404
+
+
+def test_new_routes(client, vids):
+    assert {r["platform"] for r in client.get("/api/platforms").json()} >= {"youtube", "twitch"}
+    assert client.get("/api/doctor").json()["checks"]
+    c = client.get("/api/connections").json()
+    assert {p["name"] for p in c["platforms"]} >= {"youtube", "instagram", "x"}
+    r = client.post("/api/connections/youtube", json={"client_id": "abc", "client_secret": "shh"})
+    assert r.status_code == 200 and "shh" not in r.text and r.json()["missing"] == ["refresh_token"]
+    assert client.post("/api/connections/youtube", json={"password": "x"}).status_code == 400
+    assert len(client.get("/api/voices").json()) > 10
+    pid = client.post("/api/projects", json={"format_id": "gaming/top5-moments"}).json()["project_id"]
+    n = client.post(f"/api/projects/{pid}/narration", json={"amount": "light", "speed": 1.1}).json()
+    assert n["effective_amount"] == "light" and client.post(f"/api/projects/{pid}/narration", json={"speed": 5}).status_code == 400
+
+
+def test_long_steps_run_as_jobs(client, vids):
+    import time
+    pid = client.post("/api/projects", json={"format_id": "gaming/best-moment"}).json()["project_id"]
+    jid = client.post(f"/api/projects/{pid}/jobs/sources", json={"urls": vids[:1], "rights": "own"}).json()["job_id"]
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{jid}").json()
+        if j["state"] != "running":
+            break
+        time.sleep(0.1)
+    assert j["state"] == "done" and len(j["result"]["added"]) == 1
+    assert client.post(f"/api/projects/{pid}/jobs/nope", json={}).status_code == 400
+    assert client.get(f"/api/projects/{pid}/estimate").json()["watch_sheets"] >= 1

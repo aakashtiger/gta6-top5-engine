@@ -121,6 +121,89 @@ def download(src: Source, out_dir: Path, height: int = 360, sections: list[tuple
     return files[0]
 
 
+# ------------------------------------------------------------------ evidence enrichment
+def chapters_from_info(info: dict) -> list[tuple[float, float, str]]:
+    return [(float(c.get("start_time", 0)), float(c.get("end_time", 0)), str(c.get("title", "")))
+            for c in (info.get("chapters") or []) if c.get("end_time")]
+
+
+def enrich(src: Source, out_dir: Path, cookies: str | None = None, comments: int = 200,
+           whisper_max_s: float = 3 * 3600) -> dict:
+    """Fetch everything that describes the source WITHOUT the video: captions, chapters, comments.
+
+    Returns what was found and what was not, so a missing transcript is a recorded
+    fact rather than a silent hole (gta6-top5-engine scan.py: "absence recorded").
+    Every part is best-effort: one failing never blocks the others (EC-ENRICH-01).
+    """
+    from . import evidence as ev
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report = {"transcript": "absent", "chapters": 0, "comment_marks": 0, "errors": []}
+    info: dict = {}
+    if src.platform != Platform.LOCAL:
+        opts = {"skip_download": True, "writesubtitles": True, "writeautomaticsub": True,
+                "subtitlesformat": "json3", "subtitleslangs": ["en.*", "en", "-live_chat"],
+                "outtmpl": str(out_dir / f"{src.id}_subs.%(ext)s"), "getcomments": comments > 0,
+                "extractor_args": {"youtube": {"max_comments": [str(comments), "all", "0", "0"],
+                                               "comment_sort": ["top"]}}}
+        if cookies:
+            opts["cookiefile"] = cookies
+        try:
+            with _ydl(opts) as y:
+                info = y.extract_info(src.url, download=True) or {}
+        except Exception as e:
+            report["errors"].append(f"metadata: {str(e)[:160]}")
+        for f in sorted(out_dir.glob(f"{src.id}_subs*.json3")):
+            try:
+                words = parse_json3(f)
+            except Exception as e:
+                report["errors"].append(f"captions: {str(e)[:120]}")
+                continue
+            if len(words) > 5:
+                src.words, report["transcript"] = words, "platform_captions"
+                break
+        src.chapters = chapters_from_info(info) or src.chapters
+        report["chapters"] = len(src.chapters)
+        if src.duration and info.get("comments"):
+            src.comment_marks = ev.parse_comment_marks(info["comments"], float(src.duration))
+            report["comment_marks"] = len(src.comment_marks)
+    if not src.words and src.local_path and (src.duration or 0) <= whisper_max_s:
+        try:
+            src.words = transcribe(Path(src.local_path))
+            report["transcript"] = "local_whisper" if src.words else "no_speech"
+        except ImportError:
+            report["transcript"] = "absent (install faster-whisper for local transcripts)"   # EC-ENRICH-02
+        except Exception as e:
+            report["errors"].append(f"whisper: {str(e)[:160]}")
+    src.meta["evidence"] = report
+    return report
+
+
+def fetch_section(src: Source, start: float, end: float, out_dir: Path, height: int = 1080,
+                  cookies: str | None = None, pad: float = 2.0) -> dict:
+    """Full-quality copy of one stretch (SOP 4.4: the finalist is the only 1080p fetch).
+
+    Returns {"path", "t0", "start", "end"} where t0 is the source time of the file's first frame.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    a, b = max(0.0, start - pad), end + pad
+    tag = f"{src.id}_hq_{int(a * 10)}_{int(b * 10)}"
+    done = sorted(out_dir.glob(tag + ".*"))
+    if done:
+        return {"path": str(done[0]), "t0": a, "start": a, "end": b}
+    from yt_dlp.utils import download_range_func
+    opts = {"format": f"bv*[height<={height}]+ba/b[height<={height}]/b", "outtmpl": str(out_dir / (tag + ".%(ext)s")),
+            "merge_output_format": "mp4", "download_ranges": download_range_func(None, [(a, b)]),
+            "force_keyframes_at_cuts": True}
+    if cookies:
+        opts["cookiefile"] = cookies
+    with _ydl(opts) as y:
+        y.download([src.url])
+    files = sorted(out_dir.glob(tag + ".*"))
+    if not files:
+        raise IngestError(f"full-quality section failed for {src.url}")                 # EC-HQ-01
+    return {"path": str(files[0]), "t0": a, "start": a, "end": b}
+
+
 # ------------------------------------------------------------------ chat replay
 def parse_youtube_live_chat(path: Path) -> list[float]:
     """yt-dlp 'live_chat' subtitle: JSON lines with videoOffsetTimeMsec."""

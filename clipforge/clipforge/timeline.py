@@ -91,7 +91,14 @@ def set_narration(tl: Timeline, item_id: str | None, text: str) -> Timeline:
         return _commit(tl, {"op": "hook", "text": text})
     it = tl.items[_find(tl, item_id)]
     it.narration, it.narration_audio = text, None
+    it.narration_by = "user" if text.strip() else ""        # the person's words are never regenerated
     return _commit(tl, {"op": "narration", "item": item_id, "text": text})
+
+
+def set_voice(tl: Timeline, item_id: str, voice: str) -> Timeline:
+    it = tl.items[_find(tl, item_id)]
+    it.voice, it.narration_audio = voice, None
+    return _commit(tl, {"op": "voice", "item": item_id, "voice": voice})
 
 
 def set_audio(tl: Timeline, item_id: str, native_gain: float) -> Timeline:
@@ -115,4 +122,4 @@ def relabel_ranks(tl: Timeline) -> Timeline:
     return tl
 
 
-OPS = {"remove", "move", "replace", "trim", "narration", "hook", "audio", "lock"}
+OPS = {"remove", "move", "replace", "trim", "narration", "hook", "audio", "lock", "voice"}

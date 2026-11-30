@@ -121,6 +121,9 @@ class TimelineItem:
     native_gain: float = 1.0             # 0 mutes source audio
     captions: bool = True
     locked: bool = False                 # user pinned; auto-tuning won't replace it
+    voice: str = ""                      # per-clip voice override ("" = project voice)
+    narration_by: str = ""               # "user" when the person wrote it: never regenerated
+    flags: list[str] = field(default_factory=list)
 
     @property
     def duration(self) -> float:
@@ -135,12 +138,16 @@ class Timeline:
     title: str = ""
     description: str = ""
     hashtags: list[str] = field(default_factory=list)
+    # peak-first cold open: {"source_id", "candidate_id", "start", "end"} or None
+    cold_open: dict | None = None
+    cold_open_audio: str | None = None
     version: int = 1
     history: list[dict[str, Any]] = field(default_factory=list)  # applied edit ops
 
     @property
     def duration(self) -> float:
-        return sum(i.duration for i in self.items)
+        co = (self.cold_open["end"] - self.cold_open["start"]) if self.cold_open else 0.0
+        return co + sum(i.duration for i in self.items)
 
 
 @dataclass

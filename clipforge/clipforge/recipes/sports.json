@@ -9,7 +9,19 @@
       "chat_velocity": 0.6
     },
     "sources": {
-      "max_age_hours": 72
+      "max_age_hours": 72,
+      "platforms": [
+        "youtube",
+        "x",
+        "reddit",
+        "instagram"
+      ],
+      "subreddits": [
+        "sports",
+        "Cricket",
+        "nba",
+        "soccer"
+      ]
     },
     "moment_types": [
       {
@@ -66,6 +78,13 @@
     ],
     "params": {
       "sport": "cricket"
+    },
+    "research": {
+      "queries": [
+        "{sport} {topic} highlights",
+        "{sport} best moments this week"
+      ],
+      "needs_topic": false
     }
   },
   "recipes": [
@@ -89,7 +108,13 @@
       "label": "Match highlights (long-form)",
       "archetype": "highlight_reel",
       "summary": "Every scoring play and key moment from a full match, in order.",
-      "framing": "fit"
+      "framing": "fit",
+      "sources": {
+        "kinds": [
+          "vod",
+          "live"
+        ]
+      }
     }
   ]
 }

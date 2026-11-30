@@ -79,7 +79,23 @@
     ],
     "sources": {
       "max_per_source": 4,
-      "reject_compilations": true
+      "reject_compilations": true,
+      "platforms": [
+        "youtube",
+        "instagram",
+        "reddit"
+      ],
+      "subreddits": [
+        "cars",
+        "Autos"
+      ]
+    },
+    "research": {
+      "queries": [
+        "{topic} car review",
+        "{topic} 0-60 test drive"
+      ],
+      "needs_topic": true
     }
   },
   "recipes": [

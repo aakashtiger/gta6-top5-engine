@@ -53,8 +53,9 @@ def test_ranked_top5_with_hook_narration(tmp_path, catalog, three_streams):
     assert [it.label[:2] for it in tls[0].items] == ["#3", "#2", "#1"]
     tls[0].hook = "Top 3 GTA 6 chaos moments."
     p.narrate(narration.ToneTTS())
-    first = tls[0].items[0]
-    assert first.narration_audio and all(not it.narration for it in tls[0].items[1:])
+    # the opening line is spoken over the peak-first cold open, not over the first clip
+    assert tls[0].cold_open and tls[0].cold_open_audio
+    assert all(not it.narration for it in tls[0].items)
     rep = p.render(small(r))[0]
     assert not rep["failed"]
     assert abs(rep["duration"] - tls[0].duration) < 1.0
@@ -111,7 +112,10 @@ def test_missing_download_fails_one_item_not_export_EC_RENDER_01_04(tmp_path, ca
     tl = p.build_timelines()[0]
     p.sources[tl.items[1].source_id].local_path = "/nope.mp4"
     rep = p.render(small(r))[0]
-    assert len(rep["failed"]) == 1 and media.probe(rep["path"])["duration"] > 0
+    missing = tl.items[1].source_id
+    assert rep["failed"] and all(missing in f["error"] for f in rep["failed"])      # only clips from the missing file
+    assert len(rep["failed"]) <= 2                                                   # the clip, and the cold open if cut from it
+    assert media.probe(rep["path"])["duration"] > 0
 
 
 def test_project_roundtrip(tmp_path, catalog, moment_video):

@@ -21,7 +21,7 @@ class PublishError(RuntimeError):
     pass
 
 
-def rights_gate(tl: Timeline, sources: dict[str, Source], recipe: dict) -> list[str]:
+def rights_gate(tl: Timeline, sources: dict[str, Source], recipe: dict, mode: str | None = None) -> list[str]:
     """Return blocking problems. Empty list = may publish."""
     problems = []
     used = {it.source_id for it in tl.items}
@@ -32,7 +32,8 @@ def rights_gate(tl: Timeline, sources: dict[str, Source], recipe: dict) -> list[
         if s.rights == RightsBasis.UNKNOWN:
             problems.append(f"{s.title or s.url}: rights unknown; mark own/licensed/transformative")  # EC-RIGHTS-01
         if s.rights == RightsBasis.TRANSFORMATIVE:
-            narrated = recipe["narration"] in ("between_items", "wall_to_wall")
+            narrated = (mode or recipe["narration"]) in ("between_items", "wall_to_wall") and \
+                any(it.narration for it in tl.items if it.source_id == sid)
             if not narrated:
                 problems.append(f"{s.title or s.url}: third-party footage with no commentary")       # EC-RIGHTS-02
             share = sum(it.duration for it in tl.items if it.source_id == sid) / max(tl.duration, 1)

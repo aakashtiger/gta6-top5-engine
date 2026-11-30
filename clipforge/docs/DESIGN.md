@@ -41,6 +41,18 @@ The stages, per source:
 
 Formats define what a moment is. A kitchen-finds recipe looks for a product named or shown, demonstrated, with the result visible; a cricket recipe for a scoring play from build-up to celebration; a podcast recipe for a complete thought with a strong opening line; a car-review recipe for a driving moment, a feature demo, a spec or price reveal, and the verdict; plain gameplay for a game event found from picture and game audio.
 
+## 2a. Sources, narration and publishing (added after the December audit)
+
+The full findings are in [AUDIT.md](AUDIT.md). The design consequences:
+
+**Sources.** `platforms.py` records, per platform, the kinds of source it has, how discovery works there and whether that needs an account, and which categories it suits. Research runs every method a format's platforms offer and returns a coverage row for each, so a method that could not run is never reported as an empty result. Leads are screened on metadata once (age, length, kind, compilations) before any download. Every added source is enriched without downloading the video: platform captions, chapters and timestamped comments, with what is absent recorded. On-screen text is read only for formats that use it, within a frame budget. The same event from several channels is kept once, matched on picture and sound, preferring the original.
+
+**Narration.** The user sets the amount (none, opening line, a line before each clip, throughout), speed, tone, language and voices; the format supplies the default and the script style. Scripts are built from what the watcher and judge recorded about each clip, fit a word budget that ends before the action, and never state a number the clip does not show or say. They are written once and rewritten only on request; the user's own lines are never replaced. Without a model, plain lines are built from recorded facts. Videos open on 2 to 3 seconds of their strongest event's payoff when the format calls for it.
+
+**Publishing.** `connections.py` holds, per platform and per job (finding, uploading, reading results), whether access is needed, the setup steps, costs and warnings. YouTube and Instagram upload through the original repo's clients; platforms without a tested or permitted API route get an upload kit. Platforms without native scheduling are queued locally. Receipts record what was observed, including the privacy YouTube actually stored.
+
+**Operating.** Long steps run as background jobs with progress. A system check reports what is installed, and an estimate reports how many images a run will send to a model before it starts. Renders fetch only the final clips at full quality.
+
 ## 3. Delivery: a desktop app, driven by the user's own assistant
 
 **Decision.** ClipForge ships as a desktop app that runs the engine locally and registers itself as a local MCP server. The user's own assistant (Claude Desktop, or OpenAI's Codex, Google's Gemini CLI or any MCP client) drives it with the user's subscription.
@@ -146,8 +158,8 @@ Retention is the teacher, measured against each video's natural decay. Ridge reg
 
 Tests prove the engine behaves; they do not prove clips are good. Before launch, build a replay benchmark of real sources across categories with human-marked events and boundaries, scored on whether the chosen clip contains the event, starts within two seconds of the marked setup, and passes the gates. Recalibrate gate thresholds there, starting with the settle rule (EC-GATE-13).
 
-**Done.** Locate (profile, accelerators, watch, events, proposals), judge with code-side thresholds, frame gates, memory, timelines, narration, captions, rendering, review studio, MCP server, rights gate, learning loop. 146 tests.
+**Done.** Locate (profile, accelerators, watch, events, proposals), judge with code-side thresholds, frame gates, memory, timelines, narration with user settings and voices, captions, cold open, full-quality rendering, titles and descriptions, multi-platform research with coverage, live clipping, YouTube and Instagram publishing with a queue, upload kits, analytics fetch, review studio with connections and jobs, MCP server, rights gate, learning loop. 209 tests.
 
-**Next.** Desktop packaging with local MCP registration and BYO API keys; real-source runs per category and the replay benchmark; peak-first cold open; port the social uploaders; coverage ledger in research; a second watch pass at 4 fps around hinted spans; action-following crops.
+**Next.** First runs on real sources and real accounts per category, then the replay benchmark; desktop packaging with local MCP registration; verify each voice provider; uploaders for Facebook, X and Reddit; a second watch pass at 4 fps around hinted spans; action-following crops; watermark and burned-in caption detection.
 
 **Then.** Licence and recipe sync server, learning promotion pipeline, published ChatGPT app, team workspaces.

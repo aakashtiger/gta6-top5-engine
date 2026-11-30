@@ -12,7 +12,12 @@
       "platforms": [
         "twitch",
         "kick",
-        "youtube"
+        "youtube",
+        "reddit",
+        "x"
+      ],
+      "subreddits": [
+        "LivestreamFail"
       ]
     },
     "moment_types": [
@@ -44,7 +49,14 @@
         },
         "shape": "hook_early"
       }
-    ]
+    ],
+    "research": {
+      "queries": [
+        "{topic} stream funny moment",
+        "{topic} streamer reaction"
+      ],
+      "needs_topic": true
+    }
   },
   "recipes": [
     {
@@ -64,6 +76,11 @@
         "buffer_seconds": 300,
         "analyse_every_seconds": 30,
         "cooldown_seconds": 90
+      },
+      "sources": {
+        "kinds": [
+          "live"
+        ]
       }
     }
   ]

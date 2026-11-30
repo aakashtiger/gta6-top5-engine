@@ -12,7 +12,12 @@
     },
     "sources": {
       "max_per_source": 10,
-      "reject_compilations": false
+      "reject_compilations": false,
+      "platforms": [
+        "youtube",
+        "x"
+      ],
+      "subreddits": []
     },
     "captions": {
       "style": "karaoke",
@@ -57,7 +62,14 @@
         },
         "shape": "payoff_late"
       }
-    ]
+    ],
+    "research": {
+      "queries": [
+        "{topic} podcast",
+        "{topic} interview"
+      ],
+      "needs_topic": true
+    }
   },
   "recipes": [
     {
@@ -67,6 +79,12 @@
       "summary": "Self-contained 20-90 s thoughts with a hook in the first 3 seconds.",
       "judge": {
         "rubric": "Does the first sentence create curiosity, and does the clip finish the thought? Reject clips that reference earlier context ('like I said')."
+      },
+      "sources": {
+        "kinds": [
+          "vod",
+          "live"
+        ]
       }
     },
     {
@@ -83,6 +101,12 @@
       },
       "judge": {
         "rubric": "A strong, specific, arguable claim stated clearly. Reject vague or hedged statements."
+      },
+      "sources": {
+        "kinds": [
+          "vod",
+          "live"
+        ]
       }
     }
   ]

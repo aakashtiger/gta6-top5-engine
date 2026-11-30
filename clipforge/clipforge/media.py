@@ -110,6 +110,69 @@ def histogram_series(path: str | Path, duration: float, bins: int = 16) -> np.nd
     return out[: int(np.ceil(duration)) or 1]
 
 
+def signature(path: str | Path, start: float, end: float, n: int = 8) -> list[int]:
+    """Perceptual fingerprint of a clip: n average-hashes (64-bit) at even intervals.
+
+    Compared on the middle 60% of the frame so different crops, borders and overlays
+    of the same footage still match."""
+    step = max(0.2, (end - start) / n)
+    r = _run(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{end - start:.3f}", "-i", str(path), "-an",
+              "-vf", f"fps=1/{step:.3f},crop=iw*0.6:ih*0.6,scale=8:8,format=gray", "-f", "rawvideo", "-"])
+    raw = np.frombuffer(r.stdout, dtype=np.uint8)
+    out = []
+    for i in range(min(n, raw.size // 64)):
+        px = raw[i * 64:(i + 1) * 64].astype(np.int32)
+        bits = px > px.mean()
+        out.append(int("".join("1" if b else "0" for b in bits), 2))
+    return out
+
+
+def same_footage(a: list[int] | None, b: list[int] | None, max_bits: int = 10, share: float = 0.6) -> bool:
+    """True when most frames of one clip have a near-identical frame in the other, in any alignment."""
+    if not a or not b:
+        return False
+    flat = sum(1 for x in a if bin(x).count("1") in (0, 64)) / len(a)
+    if flat > 0.5:
+        return False                      # blank/flat frames match anything: not evidence (EC-SEL-08)
+    hits = sum(1 for x in a if min(bin(x ^ y).count("1") for y in b) <= max_bits)
+    return hits / len(a) >= share
+
+
+def audio_signature(path: str | Path, start: float, end: float, sr: int = 8000) -> np.ndarray:
+    """Robust audio fingerprint (Haitsma-Kalker style): 0.4 s frames every 0.05 s, the sign of energy
+    differences across 17 log-spaced bands and time -> (frames, 16) bits. Heavy frame overlap makes it
+    survive small time offsets, re-encoding, volume changes and mild EQ; different events give ~50%
+    differing bits."""
+    pcm = audio_pcm(path, sr, start, end - start)
+    win, hop = int(sr * 0.4), int(sr * 0.05)
+    n = (pcm.size - win) // hop + 1
+    if n < 8:
+        return np.zeros((0, 16), dtype=bool)
+    idx = np.arange(win)[None, :] + hop * np.arange(n)[:, None]
+    spec = np.abs(np.fft.rfft(pcm[idx] * np.hanning(win), axis=1)) ** 2
+    edges = np.unique(np.geomspace(12, spec.shape[1] - 1, 18).astype(int))
+    bands = np.log(np.stack([spec[:, a:b].sum(axis=1) for a, b in zip(edges, edges[1:])], axis=1) + 1e-9)
+    d = np.diff(bands, axis=1)                       # across bands
+    k = 4                                            # compare frames 0.2 s apart (adjacent ones overlap too much)
+    return (d[k:] - d[:-k]) > 0
+
+
+def same_audio(a: np.ndarray, b: np.ndarray, max_ber: float = 0.32, min_overlap: int = 60) -> bool:
+    """Best bit-error rate over all alignments with enough overlap. Random audio sits near 0.5."""
+    if len(a) < min_overlap or len(b) < min_overlap or a.shape[1] != b.shape[1]:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    best = 1.0
+    for lag in range(-(len(a) - min_overlap), len(b) - min_overlap + 1):
+        a0, b0 = max(0, -lag), max(0, lag)
+        m = min(len(a) - a0, len(b) - b0)
+        if m < min_overlap:
+            continue
+        best = min(best, float(np.mean(a[a0:a0 + m] != b[b0:b0 + m])))
+    return best <= max_ber
+
+
 def extract_frames(path: str | Path, times: list[float], out_dir: str | Path, width: int = 480) -> list[Path]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

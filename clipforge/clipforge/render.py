@@ -76,7 +76,12 @@ def render_item(item: TimelineItem, src: Source, out: Path, opts: RenderOpts, st
                 narration_words: list[Word] | None = None) -> dict:
     if not src.local_path or not Path(src.local_path).exists():
         raise MediaError(f"source {src.id} not downloaded")      # EC-RENDER-01
-    info = probe(src.local_path)
+    media_path, seek = src.local_path, item.start
+    for hq in src.meta.get("hq", []):                             # full-quality section covering this item
+        if hq["start"] <= item.start and hq["end"] >= item.end and Path(hq["path"]).exists():
+            media_path, seek = hq["path"], item.start - hq["t0"]
+            break
+    info = probe(media_path)
     W, H = opts.size
     dur = round(item.end - item.start, 3)
     if dur <= 0.2:
@@ -84,7 +89,8 @@ def render_item(item: TimelineItem, src: Source, out: Path, opts: RenderOpts, st
     vgraph, mode = framing_filter(src.meta.get("framing", opts.framing), info["width"], info["height"], W, H, src.meta)
     vgraph += f";[v]fps={opts.fps},setsar=1,format=yuv420p[v2]"
 
-    report = {"item": item.id, "framing": mode, "flags": []}
+    report = {"item": item.id, "framing": mode, "flags": [], "source_height": info["height"],
+              "quality": "full" if media_path != src.local_path else "analysis_copy"}
     # captions: narration words take priority over native speech
     words = narration_words if narration_words else cap.words_in_range(src.words, item.start, item.end)
     if item.captions and words and style.get("style", "pop") != "none":
@@ -97,7 +103,7 @@ def render_item(item: TimelineItem, src: Source, out: Path, opts: RenderOpts, st
     else:
         vgraph += ";[v2]null[vout]"
 
-    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{item.start:.3f}", "-t", f"{dur:.3f}", "-i", src.local_path]
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, seek):.3f}", "-t", f"{dur:.3f}", "-i", media_path]
     n_inputs = 1
     if info["has_audio"]:
         native = f"[0:a]aresample=48000,aformat=channel_layouts=stereo,volume={item.native_gain}[na]"
@@ -134,7 +140,13 @@ def render_timeline(tl: Timeline, sources: dict[str, Source], out_path: str | Pa
     work = out_path.parent / (out_path.stem + "_parts")
     work.mkdir(parents=True, exist_ok=True)
     reports, parts = [], []
-    for i, item in enumerate(tl.items):
+    items = list(tl.items)
+    if tl.cold_open:                                  # peak-first open, rendered like any clip
+        co = tl.cold_open
+        items.insert(0, TimelineItem(co["candidate_id"], co["source_id"], co["start"], co["end"], id="cold_open",
+                                     label="cold open", narration_audio=tl.cold_open_audio,
+                                     native_gain=0.35 if tl.cold_open_audio else 1.0))
+    for i, item in enumerate(items):
         part = work / f"{i:03d}.mp4"
         try:
             reports.append(render_item(item, sources[item.source_id], part, opts, style,

@@ -6,7 +6,10 @@ put its best clip around 30-34 s with setup before 30 s.
 """
 from __future__ import annotations
 
+import os
 import subprocess
+
+os.environ.setdefault("CLIPFORGE_OCR", "off")     # half a second per frame; tests that need OCR enable it
 from pathlib import Path
 
 import pytest
